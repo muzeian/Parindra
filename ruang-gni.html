@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ruang utama Gedung Nasional Indonesia." />
+    <title>Parindra — Ruang Utama GNI</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+      :root { --ink: #211d1a; --paper: #f2ebdc; --gold: #e3b64e; --red: #9e4f32; }
+      * { box-sizing: border-box; }
+      html, body { width: 100%; min-height: 100%; margin: 0; }
+      body {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        overflow: hidden;
+        color: var(--paper);
+        background: #211d1a;
+        font-family: "PixelOperator", monospace;
+      }
+      .room {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background:
+          linear-gradient(90deg, rgba(0, 0, 0, .12) 2px, transparent 2px) 0 0 / 55px 100%,
+          linear-gradient(#7e725d 0 18%, #b7a783 18% 21%, #d5c5a2 21% 73%, #8d795e 73% 100%);
+      }
+      .ceiling-line, .floor-line { position: absolute; left: 0; width: 100%; background: var(--ink); }
+      .ceiling-line { top: 18%; height: 8px; box-shadow: 0 12px 0 #b7a783; }
+      .floor-line { top: 73%; height: 7px; }
+      .portrait {
+        position: absolute;
+        top: 30%;
+        width: min(15vw, 170px);
+        height: min(21vw, 230px);
+        border: 9px solid var(--ink);
+        background: linear-gradient(135deg, #d9c59a, #786956);
+        box-shadow: inset 0 0 0 8px #eee1be, 8px 8px 0 rgba(0, 0, 0, .2);
+      }
+      .portrait::after { content: "GNI"; position: absolute; inset: 0; display: grid; place-items: center; color: #5b4b38; font-size: clamp(20px, 4vw, 50px); font-weight: bold; letter-spacing: .1em; }
+      .portrait.left { left: 9%; } .portrait.right { right: 9%; }
+      .door {
+        position: absolute;
+        left: 50%;
+        bottom: 27%;
+        width: min(18vw, 230px);
+        height: min(35vw, 360px);
+        transform: translateX(-50%);
+        border: 10px solid var(--ink);
+        background: linear-gradient(90deg, #655b4a 0 48%, #2c2924 48% 52%, #655b4a 52%);
+        box-shadow: 0 11px 0 rgba(0, 0, 0, .22);
+      }
+      .door::before { content: ""; position: absolute; inset: 12% 13%; border: 4px solid #b7a783; }
+      .lamp { position: absolute; top: 13%; left: 50%; width: clamp(46px, 8vw, 100px); height: clamp(20px, 4vw, 48px); transform: translateX(-50%); border: 6px solid var(--ink); border-radius: 50% 50% 18% 18%; background: var(--gold); box-shadow: 0 16px 35px rgba(255, 218, 104, .42); }
+      .lamp::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 6px; height: 56px; transform: translateX(-50%); background: var(--ink); }
+      .panel {
+        position: absolute;
+        top: clamp(18px, 4vw, 56px);
+        left: 50%;
+        width: min(92vw, 540px);
+        transform: translateX(-50%);
+        padding: 12px 17px;
+        border: 3px solid var(--ink);
+        background: rgba(33, 29, 26, .91);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, .35);
+        text-align: center;
+      }
+      .panel p { margin: 0; color: var(--gold); font-size: clamp(11px, 1.4vw, 15px); font-weight: bold; letter-spacing: .09em; text-transform: uppercase; }
+      .panel h1 { margin: 6px 0 0; font-size: clamp(19px, 3.3vw, 38px); line-height: 1; text-transform: uppercase; }
+      .back {
+        position: absolute;
+        right: clamp(16px, 3vw, 48px);
+        bottom: clamp(16px, 3vw, 36px);
+        z-index: 1;
+        padding: 10px 13px;
+        border: 3px solid var(--ink);
+        background: var(--paper);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .35);
+        color: var(--ink);
+        font: 700 clamp(10px, 1.2vw, 14px)/1 "PixelOperator", monospace;
+        letter-spacing: .03em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      .back:hover, .back:focus-visible { background: var(--gold); outline: 3px solid white; outline-offset: 2px; }
+      .welcome { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); color: var(--ink); font-size: clamp(11px, 1.5vw, 16px); font-weight: bold; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+      @media (max-width: 560px) { .portrait { display: none; } .door { width: 155px; height: 260px; } }
+    </style>
+  </head>
+  <body>
+    <main class="room" aria-labelledby="roomTitle">
+      <div class="ceiling-line"></div><div class="floor-line"></div><div class="lamp" aria-hidden="true"></div>
+      <div class="portrait left" aria-hidden="true"></div><div class="portrait right" aria-hidden="true"></div><div class="door" aria-hidden="true"></div>
+      <header class="panel"><p>Gedung Nasional Indonesia</p><h1 id="roomTitle">Ruang Utama</h1></header>
+      <p class="welcome">Karakter telah memasuki gedung.</p>
+      <a class="back" href="opening-gedung-nasional.html">← Kembali ke halaman luar</a>
+    </main>
+  </body>
+</html>

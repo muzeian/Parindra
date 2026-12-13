@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ruang album foto Kongres Fusi B.O.-P.B.I." />
+    <title>Parindra — Album Solo</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --ink: #1d1715;
+        --paper: #f0dfb3;
+        --gold: #f5c65a;
+        --red: #8f4937;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; min-height: 100%; margin: 0; }
+      body {
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "PixelOperator", monospace;
+      }
+
+      button { font: inherit; }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .hud {
+        position: fixed;
+        z-index: 2;
+        top: clamp(14px, 2.5vw, 30px);
+        left: 50%;
+        width: min(540px, calc(100vw - 32px));
+        transform: translateX(-50%);
+        pointer-events: none;
+        text-align: center;
+      }
+
+      .title-card {
+        display: inline-block;
+        padding: 8px 15px 9px;
+        border: 3px solid var(--ink);
+        background: rgba(34, 25, 21, .88);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, .34);
+      }
+
+      .eyebrow {
+        color: var(--gold);
+        font-size: clamp(10px, 1.25vw, 14px);
+        font-weight: 700;
+        letter-spacing: .11em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 3px 0 0;
+        color: var(--paper);
+        font-size: clamp(19px, 2.8vw, 32px);
+        line-height: .95;
+        letter-spacing: .045em;
+        text-transform: uppercase;
+      }
+
+      .hint {
+        display: inline-block;
+        margin: 10px 0 0;
+        padding: 6px 10px;
+        color: var(--ink);
+        background: rgba(240, 223, 179, .9);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .25);
+        font-size: clamp(10px, 1.2vw, 14px);
+        font-weight: 700;
+        letter-spacing: .035em;
+        text-transform: uppercase;
+      }
+
+      .zone-message {
+        position: fixed;
+        z-index: 2;
+        bottom: clamp(17px, 3vw, 38px);
+        left: 50%;
+        max-width: min(500px, calc(100vw - 36px));
+        margin: 0;
+        padding: 8px 11px;
+        transform: translate(-50%, 18px);
+        border: 3px solid var(--ink);
+        background: rgba(34, 25, 21, .91);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, .34);
+        color: var(--gold);
+        font-size: clamp(11px, 1.35vw, 15px);
+        font-weight: 700;
+        letter-spacing: .045em;
+        opacity: 0;
+        text-align: center;
+        text-transform: uppercase;
+        transition: opacity .16s ease, transform .16s ease;
+      }
+
+      .zone-message.visible { opacity: 1; transform: translate(-50%, 0); }
+
+      .controls {
+        position: fixed;
+        z-index: 3;
+        right: clamp(16px, 3vw, 40px);
+        bottom: clamp(16px, 3vw, 36px);
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        grid-template-rows: repeat(2, 44px);
+        gap: 4px;
+        touch-action: none;
+      }
+
+      .control {
+        display: grid;
+        width: 48px;
+        height: 44px;
+        padding: 0;
+        place-items: center;
+        border: 3px solid var(--ink);
+        background: var(--red);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .42);
+        color: var(--paper);
+        cursor: pointer;
+        font-size: 21px;
+        line-height: 1;
+        transition: transform .06s ease, box-shadow .06s ease, background .12s ease;
+      }
+
+      .control:hover, .control:focus-visible { background: #b86443; }
+      .control:active, .control.active {
+        transform: translate(3px, 3px);
+        box-shadow: none;
+        background: #613123;
+      }
+      .control:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .up { grid-column: 2; grid-row: 1; }
+      .left { grid-column: 1; grid-row: 2; }
+      .down { grid-column: 2; grid-row: 2; }
+      .right { grid-column: 3; grid-row: 2; }
+
+      .album-modal {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        padding: clamp(16px, 3vw, 42px);
+        place-items: center;
+        background: rgba(18, 12, 11, .86);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .16s ease;
+      }
+
+      .album-modal.open { opacity: 1; pointer-events: auto; }
+
+      .album-dialog {
+        position: relative;
+        display: grid;
+        width: min(900px, 100%);
+        max-height: calc(100vh - 32px);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        padding: clamp(9px, 1.6vw, 16px);
+        border: 5px solid var(--ink);
+        background: #c9af78;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, .55);
+      }
+
+      .album-header, .album-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .album-header { padding-bottom: 9px; }
+      .album-header h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: clamp(17px, 2.5vw, 26px);
+        letter-spacing: .05em;
+        text-transform: uppercase;
+      }
+
+      .slide-count {
+        color: #4a3223;
+        font-size: clamp(12px, 1.6vw, 16px);
+        font-weight: 700;
+      }
+
+      .photo-wrap {
+        display: grid;
+        min-height: 0;
+        place-items: center;
+        border: 4px solid var(--ink);
+        background: #33251e;
+      }
+
+      .photo-wrap img {
+        display: block;
+        max-width: 100%;
+        max-height: min(65vh, 690px);
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .album-controls { padding-top: 10px; }
+
+      .album-button, .close-button {
+        min-height: 38px;
+        padding: 8px 11px;
+        border: 3px solid var(--ink);
+        background: var(--red);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .32);
+        color: var(--paper);
+        cursor: pointer;
+        font-size: clamp(12px, 1.5vw, 16px);
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+      }
+
+      .album-button:hover, .album-button:focus-visible, .close-button:hover, .close-button:focus-visible { background: #b86443; }
+      .album-button:disabled { background: #765d49; box-shadow: none; color: #cbbca1; cursor: default; transform: translate(2px, 2px); }
+      .album-button:focus-visible, .close-button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+      .close-button { background: #38271f; }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 620px) {
+        .hud { top: 10px; }
+        .hint { margin-top: 6px; }
+        .controls { right: 10px; bottom: 10px; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 39px); gap: 3px; }
+        .control { width: 42px; height: 39px; font-size: 18px; }
+        .zone-message { bottom: 108px; }
+        .album-modal { padding: 10px; }
+        .album-dialog { max-height: calc(100vh - 20px); border-width: 4px; }
+        .photo-wrap img { max-height: 61vh; }
+        .album-button, .close-button { min-height: 36px; padding: 7px 8px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Ruang album Kongres Fusi B.O.-P.B.I. dengan karakter yang dapat dijalankan"></canvas>
+
+    <div class="hud" aria-hidden="true">
+      <div class="title-card">
+        <div class="eyebrow">Kongres Fusi B.O.-P.B.I.</div>
+        <h1>Album Solo</h1>
+      </div>
+      <p class="hint">Jelajahi ruangan · WASD / panah</p>
+    </div>
+
+    <p class="zone-message" id="zoneMessage" aria-live="polite"></p>
+
+    <div class="controls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
+    </div>
+
+    <section class="album-modal" id="albumModal" role="dialog" aria-modal="true" aria-labelledby="albumTitle" aria-hidden="true">
+      <div class="album-dialog">
+        <header class="album-header">
+          <h2 id="albumTitle">Album Foto</h2>
+          <span class="slide-count" id="slideCount">1 / 6</span>
+        </header>
+        <div class="photo-wrap">
+          <img id="albumPhoto" src="Berdirinya%20Parindra/Solo/Pixelated/1.png" alt="Foto album 1 dari 6" />
+        </div>
+        <footer class="album-controls">
+          <button class="album-button" id="previousSlide" type="button">← Sebelumnya</button>
+          <button class="close-button" id="closeAlbum" type="button">Tutup</button>
+          <button class="album-button" id="nextSlide" type="button">Berikutnya →</button>
+        </footer>
+      </div>
+    </section>
+
+    <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah atau WASD untuk menjelajah ruangan.</p>
+
+    <script>
+      (() => {
+        'use strict';
+
+        // Seluruh aset Solo memakai kanvas 3884 × 2184 px.
+        const WORLD = { width: 3884, height: 2184 };
+        // Kanvas Solo dua kali ukuran adegan GNI (1920 × 1080), sehingga sprite
+        // juga dibuat dua kali lebih besar agar tinggi tampaknya sama di layar.
+        const PLAYER = { width: 382, height: 512, speed: 300 };
+        const CELL = { width: 448, height: 600 };
+        const MASK_WHITE = 242;
+
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const zoneMessage = document.getElementById('zoneMessage');
+        const status = document.getElementById('status');
+        const controls = [...document.querySelectorAll('[data-direction]')];
+        const albumModal = document.getElementById('albumModal');
+        const albumPhoto = document.getElementById('albumPhoto');
+        const slideCount = document.getElementById('slideCount');
+        const previousSlide = document.getElementById('previousSlide');
+        const nextSlide = document.getElementById('nextSlide');
+        const closeAlbumButton = document.getElementById('closeAlbum');
+
+        const layerBottom = new Image();
+        layerBottom.src = 'Berdirinya%20Parindra/Solo/bottom%20layer.png';
+        const layerTop = new Image();
+        layerTop.src = 'Berdirinya%20Parindra/Solo/top%20layer.png';
+        const bookLayer = new Image();
+        bookLayer.src = 'Berdirinya%20Parindra/Solo/book-album.png';
+        const walkMask = new Image();
+        walkMask.src = 'Berdirinya%20Parindra/Solo/walk%20area.jpg';
+        const sprite = new Image();
+        sprite.src = 'char.png';
+
+        const animation = {
+          down: { row: 0, frames: [0, 1, 2, 3], flip: false },
+          right: { row: 1, frames: [1, 2, 3, 2], flip: false },
+          left: { row: 1, frames: [1, 2, 3, 2], flip: true },
+          up: { row: 3, frames: [0, 1, 2, 3], flip: false },
+        };
+
+        const player = {
+          x: WORLD.width / 2,
+          footY: 2010,
+          direction: 'up',
+          frame: 0,
+          frameElapsed: 0,
+          moving: false,
+        };
+
+        const pressed = new Set();
+        const slides = [
+          'Berdirinya%20Parindra/Solo/Pixelated/1.png',
+          'Berdirinya%20Parindra/Solo/Pixelated/2.png',
+          'Berdirinya%20Parindra/Solo/Pixelated/3.png',
+          'Berdirinya%20Parindra/Solo/Pixelated/4.jpg',
+          'Berdirinya%20Parindra/Solo/Pixelated/5.png',
+          'Berdirinya%20Parindra/Solo/Pixelated/6.png',
+        ];
+
+        let view = { scale: 1, x: 0, y: 0 };
+        let maskPixels = null;
+        let bookBounds = { x: 730, y: 775, width: 340, height: 390 };
+        let lastTime = performance.now();
+        let zoneMessageTimeout;
+        let slideIndex = 0;
+        let albumOpen = false;
+        let blueArmed = true;
+        let teleportArmed = true;
+        let elapsed = 0;
+
+        function loadMaskPixels() {
+          const maskCanvas = document.createElement('canvas');
+          maskCanvas.width = WORLD.width;
+          maskCanvas.height = WORLD.height;
+          const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+          maskCtx.drawImage(walkMask, 0, 0, WORLD.width, WORLD.height);
+          maskPixels = maskCtx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+        }
+
+        function findBookBounds() {
+          const sample = document.createElement('canvas');
+          sample.width = WORLD.width;
+          sample.height = WORLD.height;
+          const sampleCtx = sample.getContext('2d', { willReadFrequently: true });
+          sampleCtx.drawImage(bookLayer, 0, 0, WORLD.width, WORLD.height);
+          const data = sampleCtx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+          let left = WORLD.width;
+          let top = WORLD.height;
+          let right = 0;
+          let bottom = 0;
+
+          // Menelusuri tiap 4 px cukup untuk sinar, sekaligus menghindari kerja berlebih.
+          for (let y = 0; y < WORLD.height; y += 4) {
+            for (let x = 0; x < WORLD.width; x += 4) {
+              if (data[(y * WORLD.width + x) * 4 + 3] < 20) continue;
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+          if (right > left && bottom > top) bookBounds = { x: left, y: top, width: right - left, height: bottom - top };
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+          const scale = Math.max(canvas.width / WORLD.width, canvas.height / WORLD.height);
+          view = {
+            scale,
+            x: (canvas.width - WORLD.width * scale) / 2,
+            y: (canvas.height - WORLD.height * scale) / 2,
+          };
+          draw();
+        }
+
+        function pixelAt(x, y) {
+          if (!maskPixels) return { r: 255, g: 0, b: 0 };
+          const px = Math.max(0, Math.min(WORLD.width - 1, Math.round(x)));
+          const py = Math.max(0, Math.min(WORLD.height - 1, Math.round(y)));
+          const index = (py * WORLD.width + px) * 4;
+          return { r: maskPixels[index], g: maskPixels[index + 1], b: maskPixels[index + 2] };
+        }
+
+        function isWhite({ r, g, b }) {
+          return r >= MASK_WHITE && g >= MASK_WHITE && b >= MASK_WHITE;
+        }
+
+        function zoneAt(x, y) {
+          const { r, g, b } = pixelAt(x, y);
+          if (r > 180 && g > 155 && b < 115) return 'yellow';
+          if (r > 125 && b > 125 && g < 145 && Math.abs(r - b) < 120) return 'purple';
+          if (b > r * 1.32 && b > g * 1.2) return 'blue';
+          return null;
+        }
+
+        function isWalkable(x, y) {
+          if (x < 0 || x >= WORLD.width || y < 0 || y >= WORLD.height) return false;
+          // walk area.jpg adalah satu-satunya sumber tabrakan: setiap warna bisa
+          // diinjak, dan hanya putih yang menghentikan kaki karakter.
+          return !isWhite(pixelAt(x, y));
+        }
+
+        function findZoneCenter(name) {
+          if (!maskPixels) return null;
+          let count = 0;
+          let sumX = 0;
+          let sumY = 0;
+          // Peta zona terdiri atas bidang blok warna. Sampling 4 px mempertahankan
+          // pusatnya tanpa membaca 8,4 juta piksel pada setiap perpindahan.
+          for (let y = 0; y < WORLD.height; y += 4) {
+            for (let x = 0; x < WORLD.width; x += 4) {
+              if (zoneAt(x, y) !== name) continue;
+              count += 1;
+              sumX += x;
+              sumY += y;
+            }
+          }
+          return count ? { x: sumX / count, y: sumY / count } : null;
+        }
+
+        const zoneCenters = { yellow: null, purple: null };
+
+        function showMessage(message) {
+          zoneMessage.textContent = message;
+          zoneMessage.classList.add('visible');
+          window.clearTimeout(zoneMessageTimeout);
+          zoneMessageTimeout = window.setTimeout(() => zoneMessage.classList.remove('visible'), 1800);
+        }
+
+        function teleport(destination, message) {
+          const point = zoneCenters[destination];
+          if (!point) return;
+          player.x = point.x;
+          player.footY = Math.min(WORLD.height, point.y + 4);
+          // Zona tujuan sengaja tidak langsung memicu teleport balik. Pemain perlu
+          // keluar lebih dulu, lalu menginjak salah satu jalur berwarna lagi.
+          teleportArmed = false;
+          showMessage(message);
+          status.textContent = message;
+        }
+
+        function openAlbum() {
+          if (albumOpen) return;
+          albumOpen = true;
+          pressed.clear();
+          updateControls();
+          albumModal.classList.add('open');
+          albumModal.setAttribute('aria-hidden', 'false');
+          updateSlide();
+          nextSlide.focus();
+          status.textContent = 'Album foto dibuka. Gunakan tombol berikutnya untuk melihat foto.';
+        }
+
+        function closeAlbum() {
+          if (!albumOpen) return;
+          albumOpen = false;
+          albumModal.classList.remove('open');
+          albumModal.setAttribute('aria-hidden', 'true');
+          blueArmed = false;
+          closeAlbumButton.blur();
+          status.textContent = 'Album ditutup. Lanjutkan menjelajah ruangan.';
+        }
+
+        function updateSlide() {
+          albumPhoto.src = slides[slideIndex];
+          albumPhoto.alt = `Foto album ${slideIndex + 1} dari ${slides.length}`;
+          slideCount.textContent = `${slideIndex + 1} / ${slides.length}`;
+          previousSlide.disabled = slideIndex === 0;
+          nextSlide.disabled = slideIndex === slides.length - 1;
+        }
+
+        function getMovement() {
+          let x = 0;
+          let y = 0;
+          if (pressed.has('left')) x -= 1;
+          if (pressed.has('right')) x += 1;
+          if (pressed.has('up')) y -= 1;
+          if (pressed.has('down')) y += 1;
+          const length = Math.hypot(x, y);
+          return length ? { x: x / length, y: y / length } : { x: 0, y: 0 };
+        }
+
+        function processActiveZone() {
+          const activeZone = zoneAt(player.x, player.footY);
+          if (activeZone !== 'blue') blueArmed = true;
+          if (activeZone !== 'yellow' && activeZone !== 'purple') teleportArmed = true;
+
+          if (!albumOpen && activeZone === 'blue' && blueArmed) {
+            openAlbum();
+            blueArmed = false;
+            return true;
+          }
+          if (teleportArmed && activeZone === 'yellow') {
+            teleport('purple', 'Jalur kuning mengantar ke jalur ungu.');
+            return true;
+          }
+          if (teleportArmed && activeZone === 'purple') {
+            teleport('yellow', 'Jalur ungu mengantar ke jalur kuning.');
+            return true;
+          }
+          return false;
+        }
+
+        function update(dt) {
+          elapsed += dt;
+          const movement = getMovement();
+          player.moving = !albumOpen && (movement.x !== 0 || movement.y !== 0);
+          let enteredZone = false;
+
+          if (player.moving) {
+            if (Math.abs(movement.x) > Math.abs(movement.y)) player.direction = movement.x > 0 ? 'right' : 'left';
+            else player.direction = movement.y > 0 ? 'down' : 'up';
+
+            const amount = PLAYER.speed * dt;
+            // Langkah kecil memastikan garis zona yang tipis tetap terdeteksi,
+            // termasuk saat frame rate perangkat sedang rendah.
+            const steps = Math.max(1, Math.ceil(amount / 6));
+            const stepX = movement.x * amount / steps;
+            const stepY = movement.y * amount / steps;
+            for (let step = 0; step < steps; step += 1) {
+              // Memeriksa sumbu terpisah agar pemain dapat menyusuri tepi area putih.
+              if (isWalkable(player.x + stepX, player.footY)) player.x += stepX;
+              if (isWalkable(player.x, player.footY + stepY)) player.footY += stepY;
+              if (processActiveZone()) {
+                enteredZone = true;
+                break;
+              }
+            }
+
+            player.frameElapsed += dt;
+            if (player.frameElapsed >= .12) {
+              player.frame = (player.frame + 1) % 4;
+              player.frameElapsed = 0;
+            }
+          } else {
+            player.frame = 0;
+            player.frameElapsed = 0;
+          }
+
+          if (!enteredZone) processActiveZone();
+        }
+
+        function drawCharacter() {
+          if (!sprite.complete || !sprite.naturalWidth) return;
+          const pose = animation[player.direction];
+          const sourceX = pose.frames[player.frame] * CELL.width;
+          const sourceY = pose.row * CELL.height;
+          const drawY = Math.round(player.footY - PLAYER.height);
+          ctx.save();
+          if (pose.flip) {
+            ctx.translate(Math.round(player.x), 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(sprite, sourceX, sourceY, CELL.width, CELL.height, -PLAYER.width / 2, drawY, PLAYER.width, PLAYER.height);
+          } else {
+            ctx.drawImage(sprite, sourceX, sourceY, CELL.width, CELL.height, Math.round(player.x - PLAYER.width / 2), drawY, PLAYER.width, PLAYER.height);
+          }
+          ctx.restore();
+        }
+
+        function drawBookGlow() {
+          const bob = Math.sin(elapsed * 2.25) * 8;
+          const { x, y, width, height } = bookBounds;
+          const pixels = [
+            [-18, 14, 9, 0], [width + 13, 25, 8, .7], [-10, height * .42, 7, 1.3], [width + 17, height * .53, 10, 1.9],
+            [16, -15, 7, 2.5], [width * .7, -18, 10, 3.2], [width * .47, height + 18, 9, 3.8], [width * .84, height + 12, 6, 4.4],
+            [-28, height * .72, 6, 5], [width + 27, height * .8, 7, 5.6], [width * .2, height + 30, 5, 6.1], [width * .95, -2, 5, 6.7],
+          ];
+          ctx.save();
+          for (const [offsetX, offsetY, size, phase] of pixels) {
+            const pulse = .35 + Math.max(0, Math.sin(elapsed * 5 + phase)) * .65;
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = phase % 1 ? '#f5c65a' : '#fff0a2';
+            ctx.fillRect(Math.round(x + offsetX), Math.round(y + offsetY + bob), size, size);
+          }
+          ctx.globalAlpha = 1;
+          ctx.shadowColor = '#f5c65a';
+          ctx.shadowBlur = 11;
+          ctx.translate(0, bob);
+          ctx.drawImage(bookLayer, 0, 0, WORLD.width, WORLD.height);
+          ctx.restore();
+        }
+
+        function draw() {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#1d1715';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+
+          // Urutan layer: alas → karakter → foreground → buku album paling atas.
+          if (layerBottom.complete && layerBottom.naturalWidth) ctx.drawImage(layerBottom, 0, 0, WORLD.width, WORLD.height);
+          ctx.fillStyle = 'rgba(0, 0, 0, .28)';
+          ctx.fillRect(Math.round(player.x - PLAYER.width * .6), Math.round(player.footY - 9), Math.round(PLAYER.width * 1.2), 18);
+          drawCharacter();
+          if (layerTop.complete && layerTop.naturalWidth) ctx.drawImage(layerTop, 0, 0, WORLD.width, WORLD.height);
+          if (bookLayer.complete && bookLayer.naturalWidth) drawBookGlow();
+        }
+
+        function updateControls() {
+          controls.forEach((control) => control.classList.toggle('active', pressed.has(control.dataset.direction)));
+        }
+
+        function press(direction) {
+          if (albumOpen) return;
+          pressed.add(direction);
+          updateControls();
+        }
+
+        function release(direction) {
+          pressed.delete(direction);
+          updateControls();
+        }
+
+        function loop(now) {
+          const dt = Math.min((now - lastTime) / 1000, .05);
+          lastTime = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        const keyMap = {
+          ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+          w: 'up', a: 'left', s: 'down', d: 'right', W: 'up', A: 'left', S: 'down', D: 'right',
+        };
+
+        window.addEventListener('keydown', (event) => {
+          if (albumOpen) {
+            if (event.key === 'Escape') { event.preventDefault(); closeAlbum(); }
+            else if (event.key === 'ArrowRight' && slideIndex < slides.length - 1) { event.preventDefault(); slideIndex += 1; updateSlide(); }
+            else if (event.key === 'ArrowLeft' && slideIndex > 0) { event.preventDefault(); slideIndex -= 1; updateSlide(); }
+            return;
+          }
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          press(direction);
+        });
+
+        window.addEventListener('keyup', (event) => {
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          release(direction);
+        });
+
+        window.addEventListener('blur', () => { pressed.clear(); updateControls(); });
+        window.addEventListener('resize', resize);
+
+        controls.forEach((control) => {
+          const direction = control.dataset.direction;
+          control.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            control.setPointerCapture?.(event.pointerId);
+            press(direction);
+          });
+          ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => control.addEventListener(type, () => release(direction)));
+        });
+
+        previousSlide.addEventListener('click', () => {
+          if (slideIndex === 0) return;
+          slideIndex -= 1;
+          updateSlide();
+        });
+        nextSlide.addEventListener('click', () => {
+          if (slideIndex === slides.length - 1) return;
+          slideIndex += 1;
+          updateSlide();
+        });
+        closeAlbumButton.addEventListener('click', closeAlbum);
+        albumModal.addEventListener('pointerdown', (event) => { if (event.target === albumModal) closeAlbum(); });
+
+        walkMask.addEventListener('load', () => {
+          loadMaskPixels();
+          zoneCenters.yellow = findZoneCenter('yellow');
+          zoneCenters.purple = findZoneCenter('purple');
+          draw();
+        });
+        bookLayer.addEventListener('load', () => { findBookBounds(); draw(); });
+        [layerBottom, layerTop, sprite].forEach((image) => image.addEventListener('load', draw));
+
+        resize();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+﻿Berikut adalah Blueprint Gaya Visual (Style Guide) yang sangat rinci berdasarkan iterasi yang telah kita buat. Anda dapat menggunakan panduan ini sebagai prompt dasar untuk meng-generate aset lain (karakter, objek, bangunan, atau latar belakang) agar gayanya tetap konsisten:
+📐 BLUEPRINT VISUAL: "HISTORICAL RETRO PIXEL ART"
+1. Gaya Visual Utama (Art Style)
+* Genre: 2D Pixel Art, 8-bit / 16-bit retro klasik ala game RPG jadul (seperti EarthBound atau Pokemon klasik).
+* Perspektif (Sangat Penting): Murni Flat Front View (tampak depan datar). Sama sekali tidak boleh ada perspektif garis hilang (vanishing point), foreshortening, atau sudut 3D, terutama pada arsitektur bangunan dan objek lingkungan.
+2. Aturan Garis & Warna (Linework & Shading)
+* Outline: Wajib menggunakan garis tepi (outline) berwarna hitam pekat tebal 1-piksel yang mengelilingi seluruh bentuk luar karakter, bangunan, dan objek utama.
+* Shading: Pewarnaan flat (datar) dengan maksimal 2-3 tingkat bayangan (cel-shading sederhana) per warna dasar.
+* Tekstur: Tidak ada anti-aliasing (gradasi halus). Setiap kotak piksel harus terlihat tegas, tajam, dan crisp.
+3. Palet Warna (Color Tone: "Arsip Sejarah")
+* Tone Keseluruhan: Sepia-aged, muted colors (warna-warna pudar bernuansa zaman dulu/arsip sejarah).
+* Warna Alam: Hijau zaitun kusam (pepohonan), biru langit keabu-abuan, awan krem pucat, dan tanah/jalan berbatu berwarna cokelat keabuan.
+* Warna Bangunan/Objek: Putih tulang/krem yang sedikit menguning (bukan putih bersih Murni), dengan aksen kayu dan bata merah terakota pudar.
+4. Aturan Desain Karakter
+* Proporsi: Gaya Chibi/Super Deformed (SD) dengan rasio Kepala : Badan = 1 : 1.
+* Wajah: Fitur wajah disederhanakan. Mata berupa 1-2 piksel hitam vertikal, fitur wajah khas (seperti kumis lebat atau garis dahi mundur) dibuat menonjol (exaggerated) menggunakan blok piksel tebal.
+5. Standar Skala & Resolusi
+* Rasio Background: 16:9 (Kanvas 1920x1080 px).
+* Render Karakter: Tinggi akhir karakter di dalam game adalah 256 px (dari kanvas dasar sprite 448 × 600 px).
+* Rasio Piksel Dunia (World Scale):
+   * 1 px karakter = ~0,4267 px background.
+   * 1 px background = ~2,34375 px karakter.(Artinya, detail piksel pada background/lingkungan harus terlihat lebih besar/kasar dibandingkan detail piksel pada karakter agar proporsinya sesuai perhitungan engine game Anda).
+📝 TEMPLATE PROMPT AI GENERATOR (Untuk Midjourney / DALL-E / Stable Diffusion)
+Untuk meng-generate aset baru menggunakan AI (dalam bahasa Inggris agar lebih akurat), Anda bisa menggunakan template prompt ini dengan mengganti bagian di dalam kurung siku [ ]:
+Untuk Latar Belakang / Bangunan:
+Prompt: 2D pixel art, 16-bit retro video game style, [DESKRIPSI OBJEK/BANGUNAN, misal: a vintage 1930s colonial train station], flat front view, absolutely no 3D perspective, straight orthographic, thick 1-pixel solid black outlines, historical archive color palette, muted sepia tone, faded olive green and aged cream colors, sharp pixel edges, no anti-aliasing, clear pixel grid, nostalgic classic RPG town aesthetic --ar 16:9
+Untuk Karakter / NPC:
+Prompt: 2D pixel art sprite sheet, 8-bit retro RPG character, [DESKRIPSI KARAKTER, misal: an old historical postman wearing a vintage uniform], chibi proportion 1:1 head to body ratio, facing forward, thick 1-pixel solid black outline, flat solid colors, minimal cel-shading, historical muted color palette, white background, no anti-aliasing, sharp clear pixels.
+Untuk Objek Kecil / Properti (misal: Mobil antik, Tiang lampu):
+Prompt: 2D pixel art, retro video game asset, [DESKRIPSI OBJEK, misal: a vintage 1920s bicycle], flat front view, perfectly straight on, thick 1-pixel black outline, muted historical color palette, solid colors without gradient, clear pixel art style, transparent background.
+Apakah Anda ingin saya membuatkan contoh sprite objek lain (seperti lampu jalan antik, mobil jadul, atau NPC lain) menggunakan blueprint ini untuk melihat penerapannya?
