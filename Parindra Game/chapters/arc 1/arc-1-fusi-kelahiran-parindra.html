@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Adegan pembuka: memasuki Gedung Nasional Indonesia." />
+    <title>Parindra — Gedung Nasional Indonesia</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+      :root {
+        --ink: #1d1b18;
+        --paper: #f2ebdc;
+        --red: #9e4f32;
+        --gold: #e3b64e;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { width: 100%; min-height: 100%; margin: 0; overflow: hidden; }
+
+      body {
+        color: var(--paper);
+        background: #1d1b18;
+        font-family: "PixelOperator", monospace;
+      }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .hud {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .title-card {
+        position: absolute;
+        border: 2px solid var(--ink);
+        background: rgba(29, 27, 24, .88);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .42);
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .title-card {
+        top: clamp(16px, 3vw, 38px);
+        left: clamp(16px, 3vw, 48px);
+        padding: 10px 13px 9px;
+        max-width: min(340px, calc(100vw - 32px));
+      }
+
+      .eyebrow {
+        color: var(--gold);
+        font-size: clamp(9px, 1vw, 13px);
+        font-weight: bold;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 5px 0 0;
+        font-size: clamp(16px, 2vw, 27px);
+        line-height: 1;
+        letter-spacing: -.05em;
+        text-transform: uppercase;
+      }
+
+      .door-prompt {
+        position: absolute;
+        left: 50%;
+        bottom: 29%;
+        display: none;
+        transform: translateX(-50%);
+        padding: 7px 10px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .42);
+        font-size: clamp(9px, 1vw, 13px);
+        font-weight: bold;
+        letter-spacing: .08em;
+        text-align: center;
+        text-transform: uppercase;
+        white-space: nowrap;
+        animation: pulse 1.05s ease-in-out infinite;
+      }
+
+      .door-prompt.visible { display: block; }
+
+      .controls {
+        position: fixed;
+        bottom: max(15px, env(safe-area-inset-bottom));
+        left: max(15px, env(safe-area-inset-left));
+        z-index: 4;
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 42px);
+        gap: 4px;
+        touch-action: none;
+      }
+
+      .control {
+        width: 44px;
+        height: 42px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, .93);
+        color: var(--ink);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, .45);
+        cursor: pointer;
+        font: 700 18px/1 "PixelOperator", monospace;
+        transition: transform .06s ease, box-shadow .06s ease, background .12s ease;
+      }
+
+      .control:hover, .control:focus-visible { background: var(--gold); }
+      .control:active, .control.active { transform: translate(2px, 2px); box-shadow: none; background: #c99038; }
+      .control:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+      .up { grid-column: 2; grid-row: 1; }
+      .left { grid-column: 1; grid-row: 2; }
+      .down { grid-column: 2; grid-row: 2; }
+      .right { grid-column: 3; grid-row: 2; }
+
+      .transition {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #1d1b18;
+        color: var(--paper);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .55s ease;
+      }
+
+      .transition.active { opacity: 1; pointer-events: auto; }
+      .transition p {
+        margin: 0;
+        color: var(--gold);
+        font-size: clamp(17px, 3vw, 34px);
+        font-weight: bold;
+        letter-spacing: .08em;
+        line-height: 1.45;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-5px); }
+      }
+
+      @media (max-width: 640px) {
+        .title-card { max-width: 250px; }
+        .instruction { display: none; }
+        .controls { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 38px); }
+        .control { width: 40px; height: 38px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Karakter utama berjalan menuju pintu Gedung Nasional Indonesia"></canvas>
+
+    <div class="hud" aria-hidden="true">
+      <div class="title-card">
+        <div class="eyebrow">Adegan pembuka</div>
+        <h1>Gedung Nasional Indonesia</h1>
+      </div>
+      <div class="door-prompt" id="doorPrompt">Tekan <strong>E</strong> untuk masuk</div>
+    </div>
+
+    <div class="controls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
+    </div>
+
+    <div class="transition" id="transition" aria-live="polite"><p>Memasuki Gedung<br />Nasional Indonesia</p></div>
+    <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah untuk menyusuri halaman menuju pintu gedung, tekan Spasi untuk melompat, lalu tekan E untuk masuk.</p>
+
+    <script>
+      (() => {
+        'use strict';
+
+        // Semua koordinat memakai ruang dunia 1920 × 1080. Latar dan gedung
+        // (2636 × 1472) diskalakan ke ukuran ini.
+        const WORLD = { width: 1920, height: 1080 };
+        const ASSETS = '../../assets/';
+
+        // Mask "arc1-halaman-gedung-instruction.png": merah = jalur, hijau = pintu.
+        const DOOR = { left: 898, right: 1020, top: 709, bottom: 930 };
+        // Gedung digambar di depan karakter selama kaki berada di atas garis trotoar.
+        const BUILDING_BASELINE = 928;
+
+        // Tinggi 256 px; lebar menjaga proporsi sel sprite 448:600.
+        const PLAYER = { width: 191, height: 256, speed: 300 };
+        // Lompatan rendah: kaki terangkat setengah tinggi karakter (128 px).
+        const JUMP = { peak: PLAYER.height * .5, gravity: 2400 };
+        JUMP.velocity = Math.sqrt(2 * JUMP.gravity * JUMP.peak);
+
+        // Posisi bangku diukur dari adegan asli "Gedung Nasional Indonesia.jpeg".
+        const benches = [
+          { image: loadImage('buildingandstuff/left_bench.png'), x: 342, y: 704, width: 277, height: 120 },
+          { image: loadImage('buildingandstuff/right_bench.png'), x: 1312, y: 704, width: 268, height: 120 },
+        ];
+        // Kaki karakter tidak boleh masuk ke pijakan bangku; tepi belakangnya tetap
+        // bisa dilewati sehingga karakter dapat berjalan di belakang bangku.
+        const BENCH_FOOTPRINT = { depth: 18, inset: 8, footPadding: 28 };
+
+        // Sheet kucing berisi 5 frame horizontal dengan jarak ±537,75 px.
+        const CAT = {
+          image: loadImage('character/sleeping_cat_char.png'),
+          source: { x: 78, y: 616, width: 383, height: 337, stride: 537.75 },
+          frames: 5,
+          frameTime: .32,
+          x: 484, y: 717, width: 111, height: 98,
+        };
+
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const doorPrompt = document.getElementById('doorPrompt');
+        const transition = document.getElementById('transition');
+        const status = document.getElementById('status');
+        const buttons = [...document.querySelectorAll('[data-direction]')];
+
+        const background = loadImage('background/background_gedung_nasional_indonesia.jpeg');
+        const building = loadImage('buildingandstuff/gedung_nasional_indonesia.png');
+        const sprite = loadImage('character/drsoetomo_char.png');
+        const walkMask = loadImage('AI%20instruction/arc1-halaman-gedung-instruction.png');
+
+        const frames = {
+          down:  { row: 0, frames: [0, 1, 2, 3], flip: false },
+          // Frame pertama pada baris samping menghadap ke arah sebaliknya.
+          right: { row: 1, frames: [1, 2, 3, 2], flip: false },
+          left:  { row: 1, frames: [1, 2, 3, 2], flip: true },
+          up:    { row: 3, frames: [0, 1, 2, 3], flip: false },
+        };
+        const sourceCell = { width: 448, height: 600 };
+
+        const player = {
+          x: 760,
+          footY: 1014,
+          direction: 'right',
+          frame: 0,
+          frameElapsed: 0,
+          moving: false,
+          jumpHeight: 0,
+          jumpVelocity: 0,
+        };
+
+        const pressed = new Set();
+        let view = { scale: 1, x: 0, y: 0, dpr: 1 };
+        let lastTime = performance.now();
+        let entering = false;
+        let maskPixels = null;
+        let maskBlocked = false;
+        let elapsed = 0;
+
+        function loadImage(path) {
+          const image = new Image();
+          image.src = ASSETS + path;
+          image.addEventListener('load', draw);
+          return image;
+        }
+
+        function isReady(image) {
+          return image.complete && image.naturalWidth > 0;
+        }
+
+        function loadMaskPixels() {
+          const maskCanvas = document.createElement('canvas');
+          maskCanvas.width = WORLD.width;
+          maskCanvas.height = WORLD.height;
+          const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+          maskCtx.drawImage(walkMask, 0, 0, WORLD.width, WORLD.height);
+          try {
+            maskPixels = maskCtx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+          } catch {
+            // Browser memblokir pembacaan piksel saat halaman dibuka lewat file://.
+            maskBlocked = true;
+          }
+        }
+
+        // Perkiraan kotak dari mask, dipakai hanya bila piksel mask tidak bisa dibaca.
+        function fallbackZoneAt(x, y) {
+          if (x >= DOOR.left && x <= DOOR.right && y >= DOOR.top && y <= DOOR.bottom) return 'green';
+          if (y < 773 || y >= WORLD.height) return null;
+          if (x >= 615 && x <= 1305 && y < 940) return null;
+          return 'red';
+        }
+
+        function zoneAt(x, y) {
+          if (maskBlocked) return fallbackZoneAt(x, y);
+          if (!maskPixels) return null;
+          const px = Math.round(x);
+          const py = Math.round(y);
+          if (px < 0 || py < 0 || px >= WORLD.width || py >= WORLD.height) return null;
+          const index = (py * WORLD.width + px) * 4;
+          const r = maskPixels[index];
+          const g = maskPixels[index + 1];
+          const b = maskPixels[index + 2];
+          // Garis retakan trotoar pada mask berwarna merah tua, jadi ambangnya longgar.
+          if (r > 120 && g < 70 && b < 70) return 'red';
+          if (g > 130 && r < 110 && b < 60) return 'green';
+          return null;
+        }
+
+        function hitsBench(x, footY) {
+          return benches.some((bench) => {
+            const baseline = bench.y + bench.height;
+            const left = bench.x + BENCH_FOOTPRINT.inset - BENCH_FOOTPRINT.footPadding;
+            const right = bench.x + bench.width - BENCH_FOOTPRINT.inset + BENCH_FOOTPRINT.footPadding;
+            return x >= left && x <= right && footY >= baseline - BENCH_FOOTPRINT.depth && footY <= baseline + 4;
+          });
+        }
+
+        function isWalkable(x, footY) {
+          // Batas horizontal memakai setengah lebar karakter agar sprite tidak terpotong.
+          const withinScene = x >= PLAYER.width / 2 && x <= WORLD.width - PLAYER.width / 2;
+          return withinScene && zoneAt(x, footY) === 'red' && !hitsBench(x, footY);
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+          const scale = Math.max(canvas.width / WORLD.width, canvas.height / WORLD.height);
+          view = {
+            scale,
+            x: (canvas.width - WORLD.width * scale) / 2,
+            y: (canvas.height - WORLD.height * scale) / 2,
+            dpr,
+          };
+          draw();
+        }
+
+        function isAirborne() {
+          return player.jumpHeight > 0 || player.jumpVelocity > 0;
+        }
+
+        function jump() {
+          if (entering || isAirborne()) return;
+          player.jumpVelocity = JUMP.velocity;
+        }
+
+        function updateJump(dt) {
+          if (!isAirborne()) return;
+          player.jumpHeight += player.jumpVelocity * dt;
+          player.jumpVelocity -= JUMP.gravity * dt;
+          if (player.jumpHeight <= 0) {
+            player.jumpHeight = 0;
+            player.jumpVelocity = 0;
+          }
+        }
+
+        function isTouchingDoor() {
+          if (isAirborne()) return false;
+          // Area hijau tidak bisa diinjak, jadi periksa sedikit di atas kaki karakter.
+          return zoneAt(player.x, player.footY - 20) === 'green';
+        }
+
+        function getMovement() {
+          let x = 0;
+          let y = 0;
+          if (pressed.has('left')) x -= 1;
+          if (pressed.has('right')) x += 1;
+          if (pressed.has('up')) y -= 1;
+          if (pressed.has('down')) y += 1;
+          const length = Math.hypot(x, y);
+          return length ? { x: x / length, y: y / length } : { x: 0, y: 0 };
+        }
+
+        function move(dt) {
+          const movement = getMovement();
+          player.moving = movement.x !== 0 || movement.y !== 0;
+          if (!player.moving || entering) return;
+
+          if (Math.abs(movement.x) > Math.abs(movement.y)) player.direction = movement.x > 0 ? 'right' : 'left';
+          else player.direction = movement.y > 0 ? 'down' : 'up';
+
+          const amount = PLAYER.speed * dt;
+          // Langkah kecil menjaga pijakan bangku yang tipis tetap terdeteksi saat frame rate rendah.
+          const steps = Math.max(1, Math.ceil(amount / 4));
+          const stepX = movement.x * amount / steps;
+          const stepY = movement.y * amount / steps;
+          for (let step = 0; step < steps; step += 1) {
+            // Sumbu dicoba terpisah agar karakter tetap bisa menyusuri tepi jalur.
+            if (isWalkable(player.x + stepX, player.footY)) player.x += stepX;
+            if (isWalkable(player.x, player.footY + stepY)) player.footY += stepY;
+          }
+
+          if (isAirborne()) return;
+          player.frameElapsed += dt;
+          if (player.frameElapsed >= .12) {
+            player.frame = (player.frame + 1) % 4;
+            player.frameElapsed = 0;
+          }
+        }
+
+        function drawShadow() {
+          // Bayangan tetap di tanah, mengecil dan memudar saat karakter naik.
+          const lift = Math.min(player.jumpHeight / JUMP.peak, 1);
+          const shadowWidth = 114 * (1 - lift * .45);
+          ctx.fillStyle = `rgba(0, 0, 0, ${.32 * (1 - lift * .5)})`;
+          ctx.fillRect(Math.round(player.x - shadowWidth / 2), Math.round(player.footY - 4), Math.round(shadowWidth), 9);
+        }
+
+        function drawCharacter() {
+          if (!isReady(sprite)) return;
+          drawShadow();
+          const pose = frames[player.direction];
+          // Di udara, tahan satu pose tengah langkah agar tidak tampak berjalan di udara.
+          const frameIndex = isAirborne() ? 1 : player.frame;
+          const cellX = pose.frames[frameIndex] * sourceCell.width;
+          const cellY = pose.row * sourceCell.height;
+          const drawX = Math.round(player.x - PLAYER.width / 2);
+          const drawY = Math.round(player.footY - PLAYER.height - player.jumpHeight);
+
+          ctx.save();
+          if (pose.flip) {
+            ctx.translate(Math.round(player.x), 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(sprite, cellX, cellY, sourceCell.width, sourceCell.height, -PLAYER.width / 2, drawY, PLAYER.width, PLAYER.height);
+          } else {
+            ctx.drawImage(sprite, cellX, cellY, sourceCell.width, sourceCell.height, drawX, drawY, PLAYER.width, PLAYER.height);
+          }
+          ctx.restore();
+        }
+
+        function drawBuilding() {
+          if (isReady(building)) ctx.drawImage(building, 0, 0, WORLD.width, WORLD.height);
+          // Saat masuk, pintu berubah gelap sebelum transisi ke ruang utama selesai.
+          if (entering) {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(DOOR.left, DOOR.top, DOOR.right - DOOR.left, DOOR.bottom - DOOR.top);
+          }
+        }
+
+        function drawCat() {
+          if (!isReady(CAT.image)) return;
+          const frame = Math.floor(elapsed / CAT.frameTime) % CAT.frames;
+          const { source } = CAT;
+          ctx.drawImage(CAT.image, source.x + frame * source.stride, source.y, source.width, source.height, CAT.x, CAT.y, CAT.width, CAT.height);
+        }
+
+        function drawBench(bench) {
+          if (isReady(bench.image)) ctx.drawImage(bench.image, bench.x, bench.y, bench.width, bench.height);
+          if (bench === benches[0]) drawCat();
+        }
+
+        function draw() {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#1d1b18';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+          if (isReady(background)) ctx.drawImage(background, 0, 0, WORLD.width, WORLD.height);
+
+          // Urutkan berdasarkan garis dasar: yang lebih bawah di layar digambar paling depan.
+          const layers = [
+            { baseline: BUILDING_BASELINE, draw: drawBuilding },
+            ...benches.map((bench) => ({ baseline: bench.y + bench.height, draw: () => drawBench(bench) })),
+          ];
+          layers.push({ baseline: player.footY, draw: drawCharacter });
+          layers.sort((a, b) => a.baseline - b.baseline);
+          layers.forEach((layer) => layer.draw());
+
+          doorPrompt.classList.toggle('visible', isTouchingDoor() && !entering);
+        }
+
+        function enterBuilding() {
+          if (entering) return;
+          entering = true;
+          pressed.clear();
+          updateButtons();
+          doorPrompt.classList.remove('visible');
+          status.textContent = 'Karakter memasuki Gedung Nasional Indonesia.';
+          transition.classList.add('active');
+          window.setTimeout(() => { window.location.href = '../../../ruang-gni.html'; }, 850);
+        }
+
+        async function toggleFullscreen() {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+          } catch {
+            status.textContent = 'Mode layar penuh tidak tersedia pada perangkat ini.';
+          }
+        }
+
+        function updateButtons() {
+          buttons.forEach((button) => button.classList.toggle('active', pressed.has(button.dataset.direction)));
+        }
+
+        function press(direction) { if (!entering) { pressed.add(direction); updateButtons(); } }
+        function release(direction) { pressed.delete(direction); updateButtons(); }
+
+        function loop(now) {
+          const dt = Math.min((now - lastTime) / 1000, .05);
+          lastTime = now;
+          elapsed += dt;
+          move(dt);
+          updateJump(dt);
+          if (!player.moving) { player.frame = 0; player.frameElapsed = 0; }
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        const keyMap = {
+          ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+          w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
+        };
+
+        window.addEventListener('keydown', (event) => {
+          if (event.code === 'Space') {
+            event.preventDefault();
+            if (!event.repeat) jump();
+            return;
+          }
+          if (event.key.toLowerCase() === 'e' && isTouchingDoor() && !entering) {
+            event.preventDefault();
+            enterBuilding();
+            return;
+          }
+          if (event.key.toLowerCase() === 'f') {
+            event.preventDefault();
+            void toggleFullscreen();
+            return;
+          }
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          press(direction);
+        });
+        window.addEventListener('keyup', (event) => {
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          release(direction);
+        });
+        window.addEventListener('blur', () => { pressed.clear(); updateButtons(); });
+        window.addEventListener('resize', resize);
+
+        buttons.forEach((button) => {
+          const direction = button.dataset.direction;
+          button.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            button.setPointerCapture?.(event.pointerId);
+            press(direction);
+          });
+          ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => button.addEventListener(type, () => release(direction)));
+        });
+
+        walkMask.addEventListener('load', loadMaskPixels);
+        resize();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
