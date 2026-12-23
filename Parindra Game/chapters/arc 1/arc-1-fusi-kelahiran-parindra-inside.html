@@ -247,6 +247,39 @@
       .album-button:focus-visible, .close-button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
       .close-button { background: #38271f; }
 
+      .transition {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #000;
+        color: var(--paper);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .65s ease;
+      }
+
+      .transition.active { opacity: 1; pointer-events: auto; }
+      .transition p {
+        margin: 0;
+        color: var(--gold);
+        font-size: clamp(22px, 3.6vw, 44px);
+        font-weight: 700;
+        letter-spacing: .1em;
+        line-height: 1.4;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .transition span {
+        display: block;
+        margin-top: 6px;
+        color: var(--paper);
+        font-size: clamp(15px, 2.2vw, 26px);
+        letter-spacing: .12em;
+      }
+
       .sr-only {
         position: absolute;
         width: 1px;
@@ -313,60 +346,39 @@
       </div>
     </section>
 
+    <div class="transition" id="exitTransition" aria-live="polite">
+      <p>Surakarta<span>Februari 1936</span></p>
+    </div>
+
     <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah atau WASD untuk menjelajah ruangan, dan Spasi untuk melompat.</p>
 
+    <script src="../../js/player.js"></script>
     <script>
       (() => {
         'use strict';
 
         // Semua koordinat memakai ruang dunia 1920 × 1080 agar selaras dengan halaman depan.
-        const WORLD = { width: 1920, height: 1080 };
+        const { WORLD, SIZE: PLAYER, KEY_MAP: keyMap } = window.ParindraPlayer;
         const ASSETS = '../../assets/';
-        const PLAYER = { width: 191, height: 256, speed: 300 };
-        const CELL = { width: 448, height: 600 };
-
-        // Tinggi lompatan 145 px memberi ruang lega di atas bibir panggung (125 px).
-        const JUMP = { peak: 145, gravity: 2400 };
-        JUMP.velocity = Math.sqrt(2 * JUMP.gravity * JUMP.peak);
 
         // Geometri panggung & lantai mengikuti "arc1-congres-instruction.png".
         const STAGE = { left: 327, right: 1572, top: 758, bottom: 788, frontY: 918 };
 
-        // Posisi properti dicocokkan langsung dengan "arc1-congres-instruction.png".
-        const STAGE_PROP = {
-          image: loadImage('buildingandstuff/congress-stage.png'),
-          sx: 326, sy: 1016, sw: 1996, sh: 242,
-          x: 294, y: 755, width: 1308, height: 155,
-        };
+        // Semua lapisan ruang kongres sudah sejajar pada kanvas 16:9 penuh.
+        const stageLayer = loadImage('buildingandstuff/congress-stage.png');
+        const chairsLayer = loadImage('buildingandstuff/leftright_chair.png');
         const PODIUM = {
           image: loadImage('buildingandstuff/congress-podium.png'),
-          sx: 240, sy: 368, sw: 1582, sh: 1406,
-          x: 480, y: 612, width: 202, height: 179,
-          baseline: 791,
+          x: 484, width: 205, baseline: 780,
         };
         const TABLE = {
           image: loadImage('buildingandstuff/congress-table.png'),
-          sx: 582, sy: 632, sw: 1610, sh: 462,
-          x: 900, y: 635, width: 464, height: 133,
-          baseline: 768,
+          x: 897, width: 474, baseline: 776,
         };
-        const chairImage = loadImage('buildingandstuff/right_chair.png');
-        const CHAIRS = [
-          {
-            image: chairImage,
-            sx: 108, sy: 272, sw: 2140, sh: 1348,
-            x: -55, y: 800, width: 444, height: 280, flip: true,
-          },
-          {
-            image: chairImage,
-            sx: 108, sy: 272, sw: 2140, sh: 1348,
-            x: 1531, y: 800, width: 444, height: 280, flip: false,
-          },
-        ];
         const BOOK = {
           image: loadImage('background/book-album.png'),
           sx: 708, sy: 788, sw: 328, sh: 374,
-          x: 540, y: 512, width: 82, height: 94,
+          x: 545, y: 500, width: 82, height: 94,
         };
 
         const canvas = document.getElementById('scene');
@@ -380,32 +392,21 @@
         const previousSlide = document.getElementById('previousSlide');
         const nextSlide = document.getElementById('nextSlide');
         const closeAlbumButton = document.getElementById('closeAlbum');
+        const exitTransition = document.getElementById('exitTransition');
 
         const background = loadImage('background/background_congresfusie.jpeg');
-        const sprite = loadImage('character/drsoetomo_char.png');
         const walkMask = loadImage('AI%20instruction/arc1-congres-instruction.png');
 
-        const animation = {
-          down:  { row: 0, frames: [0, 1, 2, 3], flip: false },
-          right: { row: 1, frames: [1, 2, 3, 2], flip: false },
-          left:  { row: 1, frames: [1, 2, 3, 2], flip: true },
-          up:    { row: 3, frames: [0, 1, 2, 3], flip: false },
-        };
-
-        const player = {
-          // Ditempatkan di celah antara podium dan meja agar bisa langsung melompat naik panggung.
+        // Ditempatkan di celah antara podium dan meja agar bisa langsung melompat naik panggung.
+        const player = window.ParindraPlayer.create({
           x: 790,
           footY: 1015,
           direction: 'up',
-          frame: 0,
-          frameElapsed: 0,
-          moving: false,
-          onStage: false,
-          jumpHeight: 0,
-          jumpVelocity: 0,
-        };
+          spriteSrc: ASSETS + 'character/drsoetomo_char.png',
+          onLoad: draw,
+        });
+        player.onStage = false;
 
-        const pressed = new Set();
         const slides = [
           '../../../Berdirinya%20Parindra/Solo/Pixelated/1.png',
           '../../../Berdirinya%20Parindra/Solo/Pixelated/2.png',
@@ -418,10 +419,16 @@
         let view = { scale: 1, x: 0, y: 0 };
         let maskPixels = null;
         let maskBlocked = false;
+        let chairPixels = null;
+        let chairBlocked = false;
         let lastTime = performance.now();
         let slideIndex = 0;
         let albumOpen = false;
+        let exiting = false;
         let elapsed = 0;
+        const viewedSlides = new Set();
+        const inventory = window.ParindraPlayer.inventory;
+        let bookCollected = inventory.has('album-solo');
 
         function loadImage(path) {
           const image = new Image();
@@ -472,21 +479,51 @@
           return r > 120 && g < 70 && b < 70;
         }
 
+        function loadChairPixels() {
+          const chairCanvas = document.createElement('canvas');
+          chairCanvas.width = WORLD.width;
+          chairCanvas.height = WORLD.height;
+          const chairCtx = chairCanvas.getContext('2d', { willReadFrequently: true });
+          chairCtx.drawImage(chairsLayer, 0, 0, WORLD.width, WORLD.height);
+          try {
+            chairPixels = chairCtx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+          } catch {
+            chairBlocked = true;
+          }
+        }
+
+        function chairSolidAt(x, y) {
+          const px = Math.round(x);
+          const py = Math.round(y);
+          if (px < 0 || py < 0 || px >= WORLD.width || py >= WORLD.height) return false;
+          if (chairBlocked || !chairPixels) {
+            if (py < 830) return false;
+            const edge = py >= 1050 ? 385 : py >= 940 ? 328 : 275;
+            return px <= edge || px >= WORLD.width - edge;
+          }
+          return chairPixels[(py * WORLD.width + px) * 4 + 3] > 40;
+        }
+
+        function hitsFloorChairs(x, footY) {
+          // Periksa rentang telapak kaki agar karakter tidak menembus tepi kursi kiri/kanan.
+          return chairSolidAt(x - 28, footY) || chairSolidAt(x, footY) || chairSolidAt(x + 28, footY);
+        }
+
         function hitsPodium(x, footY) {
-          // Bagian depan/alas podium solid; celah di belakangnya (y <= 773) tetap bisa dilewati.
+          // Bagian depan/alas podium solid; celah di belakangnya (y <= 770) tetap bisa dilewati.
           return x >= PODIUM.x - 10 && x <= PODIUM.x + PODIUM.width + 10
-            && footY >= 774 && footY <= PODIUM.baseline + 4;
+            && footY >= 771 && footY <= PODIUM.baseline + 4;
         }
 
         function hitsTable(x, footY) {
-          // Meja panitia memblokir penuh kedalaman panggung sehingga tidak bisa dilewati di belakangnya.
-          return x >= TABLE.x - 18 && x <= TABLE.x + TABLE.width + 18
-            && footY >= STAGE.top - 8 && footY <= STAGE.bottom + 8;
+          // Bagian depan/alas meja solid; celah di belakangnya (y <= 770) tetap bisa dilewati.
+          return x >= TABLE.x - 14 && x <= TABLE.x + TABLE.width + 14
+            && footY >= 771 && footY <= TABLE.baseline + 4;
         }
 
         function isWalkableOnFloor(x, footY) {
           const withinScene = x >= PLAYER.width / 2 && x <= WORLD.width - PLAYER.width / 2;
-          return withinScene && footY >= 913 && footY <= WORLD.height && isRedMask(x, footY);
+          return withinScene && footY >= 913 && footY <= WORLD.height && !hitsFloorChairs(x, footY);
         }
 
         function isWalkableOnStage(x, footY) {
@@ -511,27 +548,8 @@
           draw();
         }
 
-        function isAirborne() {
-          return player.jumpHeight > 0 || player.jumpVelocity > 0;
-        }
-
-        function jump() {
-          if (albumOpen || isAirborne()) return;
-          player.jumpVelocity = JUMP.velocity;
-        }
-
-        function updateJump(dt) {
-          if (!isAirborne()) return;
-          player.jumpHeight += player.jumpVelocity * dt;
-          player.jumpVelocity -= JUMP.gravity * dt;
-          if (player.jumpHeight <= 0) {
-            player.jumpHeight = 0;
-            player.jumpVelocity = 0;
-          }
-        }
-
         function tryMountStage(movingUp) {
-          if (player.onStage || !isAirborne()) return;
+          if (player.onStage || !player.isAirborne()) return;
           // Kaki visual harus sudah naik setinggi bibir panggung sebelum mendarat di atasnya.
           const visualFootY = player.footY - player.jumpHeight;
           const nearFront = player.footY <= 955;
@@ -539,7 +557,7 @@
           if (!movingUp && player.jumpVelocity > 0) return;
 
           // Cari titik mendarat valid di tepi depan panggung (hindari masuk ke alas podium/meja).
-          const landingY = hitsPodium(player.x, STAGE.bottom - 2) ? 770 : STAGE.bottom - 2;
+          const landingY = (hitsPodium(player.x, STAGE.bottom - 2) || hitsTable(player.x, STAGE.bottom - 2)) ? 768 : STAGE.bottom - 2;
           if (!isWalkableOnStage(player.x, landingY)) return;
 
           const liftUsed = player.footY - landingY;
@@ -556,15 +574,34 @@
         }
 
         function isNearPodium() {
-          if (!player.onStage || isAirborne() || albumOpen) return false;
+          if (bookCollected || !player.onStage || player.isAirborne() || albumOpen || exiting) return false;
           return player.x >= PODIUM.x - 45 && player.x <= PODIUM.x + PODIUM.width + 45;
         }
 
+        function isAtExit() {
+          if (!bookCollected || player.onStage || player.isAirborne() || albumOpen || exiting) return false;
+          return player.footY >= 1045;
+        }
+
+        function buildBookIcon() {
+          if (!isReady(BOOK.image)) return 'background/book-album.png';
+          try {
+            const c = document.createElement('canvas');
+            c.width = 48;
+            c.height = 54;
+            const cctx = c.getContext('2d');
+            cctx.imageSmoothingEnabled = false;
+            cctx.drawImage(BOOK.image, BOOK.sx, BOOK.sy, BOOK.sw, BOOK.sh, 0, 0, c.width, c.height);
+            return c.toDataURL('image/png');
+          } catch {
+            return 'background/book-album.png';
+          }
+        }
+
         function openAlbum() {
-          if (albumOpen) return;
+          if (albumOpen || exiting) return;
           albumOpen = true;
-          pressed.clear();
-          updateControls();
+          player.clear();
           albumModal.classList.add('open');
           albumModal.setAttribute('aria-hidden', 'false');
           updateSlide();
@@ -578,10 +615,33 @@
           albumModal.classList.remove('open');
           albumModal.setAttribute('aria-hidden', 'true');
           closeAlbumButton.blur();
+          // Buku masuk inventaris dan menghilang dari podium setelah keenam foto dilihat.
+          if (!bookCollected && viewedSlides.size >= slides.length) {
+            bookCollected = true;
+            inventory.add({
+              id: 'album-solo',
+              name: 'Album Solo 1935',
+              icon: 'background/book-album.png',
+              crop: { sx: BOOK.sx, sy: BOOK.sy, sw: BOOK.sw, sh: BOOK.sh },
+            });
+            status.textContent = 'Album Solo masuk inventaris. Berjalan ke bagian bawah layar dan tekan E untuk keluar gedung.';
+            return;
+          }
           status.textContent = 'Album ditutup. Lanjutkan menjelajah ruangan.';
         }
 
+        function exitBuilding() {
+          if (exiting) return;
+          exiting = true;
+          player.clear();
+          zoneMessage.classList.remove('visible');
+          status.textContent = 'Keluar gedung menuju Surakarta, Februari 1936.';
+          exitTransition.classList.add('active');
+          window.setTimeout(() => { window.location.href = '../arc%202/arc-2-rapat-akbar-gni.html'; }, 1900);
+        }
+
         function updateSlide() {
+          viewedSlides.add(slideIndex);
           albumPhoto.src = slides[slideIndex];
           albumPhoto.alt = `Foto album ${slideIndex + 1} dari ${slides.length}`;
           slideCount.textContent = `${slideIndex + 1} / ${slides.length}`;
@@ -589,39 +649,18 @@
           nextSlide.disabled = slideIndex === slides.length - 1;
         }
 
-        function getMovement() {
-          let x = 0;
-          let y = 0;
-          if (pressed.has('left')) x -= 1;
-          if (pressed.has('right')) x += 1;
-          if (pressed.has('up')) y -= 1;
-          if (pressed.has('down')) y += 1;
-          const length = Math.hypot(x, y);
-          return length ? { x: x / length, y: y / length } : { x: 0, y: 0 };
-        }
-
         function update(dt) {
           elapsed += dt;
-          updateJump(dt);
-          const movement = getMovement();
-          player.moving = !albumOpen && (movement.x !== 0 || movement.y !== 0);
-
-          if (player.moving) {
-            if (Math.abs(movement.x) > Math.abs(movement.y)) player.direction = movement.x > 0 ? 'right' : 'left';
-            else player.direction = movement.y > 0 ? 'down' : 'up';
-
-            const amount = PLAYER.speed * dt;
-            const steps = Math.max(1, Math.ceil(amount / 4));
-            const stepX = movement.x * amount / steps;
-            const stepY = movement.y * amount / steps;
-
-            for (let step = 0; step < steps; step += 1) {
+          player.updateJump(dt);
+          player.stepMove(dt, {
+            locked: albumOpen || exiting,
+            moveStep(stepX, stepY, movement) {
               if (player.onStage) {
                 const nextX = player.x + stepX;
                 const nextY = player.footY + stepY;
                 if (nextY > STAGE.bottom) {
                   dropFromStage();
-                  break;
+                  return false;
                 }
                 if (isWalkableOnStage(nextX, player.footY)) player.x = nextX;
                 if (isWalkableOnStage(player.x, nextY)) player.footY = nextY;
@@ -632,72 +671,28 @@
                 if (isWalkableOnFloor(player.x, nextY)) player.footY = nextY;
                 tryMountStage(movement.y < 0);
               }
-            }
+            },
+          });
 
-            if (!isAirborne()) {
-              player.frameElapsed += dt;
-              if (player.frameElapsed >= .12) {
-                player.frame = (player.frame + 1) % 4;
-                player.frameElapsed = 0;
-              }
-            }
-          } else {
-            player.frame = 0;
-            player.frameElapsed = 0;
-            tryMountStage(false);
-          }
+          if (!player.moving) tryMountStage(false);
 
           if (isNearPodium()) {
             zoneMessage.textContent = 'Tekan E untuk membuka album';
+            zoneMessage.classList.add('visible');
+          } else if (isAtExit()) {
+            zoneMessage.textContent = 'Tekan E untuk keluar gedung';
             zoneMessage.classList.add('visible');
           } else {
             zoneMessage.classList.remove('visible');
           }
         }
 
-        function drawShadow() {
-          // Bayangan rapat tepat di bawah kaki karakter, mengecil & memudar saat melompat.
-          const lift = Math.min(player.jumpHeight / JUMP.peak, 1);
-          const shadowWidth = 114 * (1 - lift * .45);
-          ctx.fillStyle = `rgba(0, 0, 0, ${.32 * (1 - lift * .5)})`;
-          ctx.fillRect(Math.round(player.x - shadowWidth / 2), Math.round(player.footY - 4), Math.round(shadowWidth), 9);
-        }
-
-        function drawCharacter() {
-          if (!isReady(sprite)) return;
-          drawShadow();
-          const pose = animation[player.direction];
-          // Di udara, tahan satu pose tengah langkah agar tidak tampak berjalan di udara.
-          const frameIndex = isAirborne() ? 1 : player.frame;
-          const sourceX = pose.frames[frameIndex] * CELL.width;
-          const sourceY = pose.row * CELL.height;
-          const drawY = Math.round(player.footY - PLAYER.height - player.jumpHeight);
-          ctx.save();
-          if (pose.flip) {
-            ctx.translate(Math.round(player.x), 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(sprite, sourceX, sourceY, CELL.width, CELL.height, -PLAYER.width / 2, drawY, PLAYER.width, PLAYER.height);
-          } else {
-            ctx.drawImage(sprite, sourceX, sourceY, CELL.width, CELL.height, Math.round(player.x - PLAYER.width / 2), drawY, PLAYER.width, PLAYER.height);
-          }
-          ctx.restore();
-        }
-
-        function drawCropped(prop) {
-          if (!isReady(prop.image)) return;
-          if (prop.flip) {
-            ctx.save();
-            ctx.translate(prop.x + prop.width, prop.y);
-            ctx.scale(-1, 1);
-            ctx.drawImage(prop.image, prop.sx, prop.sy, prop.sw, prop.sh, 0, 0, prop.width, prop.height);
-            ctx.restore();
-            return;
-          }
-          ctx.drawImage(prop.image, prop.sx, prop.sy, prop.sw, prop.sh, prop.x, prop.y, prop.width, prop.height);
+        function drawLayer(image) {
+          if (isReady(image)) ctx.drawImage(image, 0, 0, WORLD.width, WORLD.height);
         }
 
         function drawBookGlow() {
-          if (!isReady(BOOK.image)) return;
+          if (bookCollected || !isReady(BOOK.image)) return;
           const bob = Math.sin(elapsed * 2.25) * 4;
           const { x, y, width, height } = BOOK;
           const pixels = [
@@ -719,7 +714,7 @@
         }
 
         function drawPodiumWithBook() {
-          drawCropped(PODIUM);
+          drawLayer(PODIUM.image);
           drawBookGlow();
         }
 
@@ -730,36 +725,21 @@
           ctx.imageSmoothingEnabled = false;
           ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
 
-          if (isReady(background)) ctx.drawImage(background, 0, 0, WORLD.width, WORLD.height);
-          drawCropped(STAGE_PROP);
+          drawLayer(background);
+          drawLayer(stageLayer);
 
           // Urutkan properti panggung berdasarkan baseline; karakter di panggung ikut disortir
           // sehingga bisa berjalan di belakang podium namun tetap di depan panggung.
           const stageLayers = [
-            { baseline: TABLE.baseline, draw: () => drawCropped(TABLE) },
+            { baseline: TABLE.baseline, draw: () => drawLayer(TABLE.image) },
             { baseline: PODIUM.baseline, draw: drawPodiumWithBook },
           ];
-          if (player.onStage) stageLayers.push({ baseline: player.footY, draw: drawCharacter });
+          if (player.onStage) stageLayers.push({ baseline: player.footY, draw: () => player.draw(ctx) });
           stageLayers.sort((a, b) => a.baseline - b.baseline);
           stageLayers.forEach((layer) => layer.draw());
 
-          if (!player.onStage) drawCharacter();
-          CHAIRS.forEach(drawCropped);
-        }
-
-        function updateControls() {
-          controls.forEach((control) => control.classList.toggle('active', pressed.has(control.dataset.direction)));
-        }
-
-        function press(direction) {
-          if (albumOpen) return;
-          pressed.add(direction);
-          updateControls();
-        }
-
-        function release(direction) {
-          pressed.delete(direction);
-          updateControls();
+          if (!player.onStage) player.draw(ctx);
+          drawLayer(chairsLayer);
         }
 
         function loop(now) {
@@ -770,11 +750,6 @@
           requestAnimationFrame(loop);
         }
 
-        const keyMap = {
-          ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-          w: 'up', a: 'left', s: 'down', d: 'right', W: 'up', A: 'left', S: 'down', D: 'right',
-        };
-
         window.addEventListener('keydown', (event) => {
           if (albumOpen) {
             if (event.key === 'Escape') { event.preventDefault(); closeAlbum(); }
@@ -784,39 +759,47 @@
           }
           if (event.code === 'Space') {
             event.preventDefault();
-            if (!event.repeat) jump();
+            if (!event.repeat) player.jump(albumOpen || exiting);
             return;
           }
-          if (event.key.toLowerCase() === 'e' && isNearPodium()) {
-            event.preventDefault();
-            openAlbum();
-            return;
+          if (event.key.toLowerCase() === 'e' && !event.repeat) {
+            if (isNearPodium()) {
+              event.preventDefault();
+              openAlbum();
+              return;
+            }
+            if (isAtExit()) {
+              event.preventDefault();
+              exitBuilding();
+              return;
+            }
           }
           const direction = keyMap[event.key];
           if (!direction) return;
           event.preventDefault();
-          press(direction);
+          player.press(direction);
         });
 
         window.addEventListener('keyup', (event) => {
           const direction = keyMap[event.key];
           if (!direction) return;
           event.preventDefault();
-          release(direction);
+          player.release(direction);
         });
 
-        window.addEventListener('blur', () => { pressed.clear(); updateControls(); });
+        window.addEventListener('blur', () => player.clear());
         window.addEventListener('resize', resize);
 
-        controls.forEach((control) => {
-          const direction = control.dataset.direction;
-          control.addEventListener('pointerdown', (event) => {
-            event.preventDefault();
-            control.setPointerCapture?.(event.pointerId);
-            press(direction);
-          });
-          ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => control.addEventListener(type, () => release(direction)));
+        inventory.mount({
+          assetPrefix: ASSETS,
+          onItemClick(item) {
+            if (item.id === 'album-solo') {
+              inventory.close();
+              openAlbum();
+            }
+          },
         });
+        player.bindControls(controls, { isLocked: () => albumOpen || exiting });
 
         previousSlide.addEventListener('click', () => {
           if (slideIndex === 0) return;
@@ -832,6 +815,7 @@
         albumModal.addEventListener('pointerdown', (event) => { if (event.target === albumModal) closeAlbum(); });
 
         walkMask.addEventListener('load', () => { loadMaskPixels(); draw(); });
+        chairsLayer.addEventListener('load', loadChairPixels);
 
         resize();
         requestAnimationFrame(loop);

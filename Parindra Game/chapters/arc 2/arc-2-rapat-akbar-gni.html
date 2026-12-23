@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Arc 2: Rapat Akbar di Pendopo Gedung Nasional Indonesia, Surakarta Februari 1936." />
+    <title>Parindra — Arc 2: Rapat Akbar GNI</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --ink: #1d1b18;
+        --paper: #f2ebdc;
+        --red: #9e4f32;
+        --gold: #e3b64e;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; min-height: 100%; margin: 0; overflow: hidden; }
+      body {
+        color: var(--paper);
+        background: #1d1b18;
+        font-family: "PixelOperator", monospace;
+      }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .hud {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .title-card {
+        position: absolute;
+        top: clamp(16px, 3vw, 38px);
+        left: clamp(16px, 3vw, 48px);
+        padding: 10px 13px 9px;
+        max-width: min(360px, calc(100vw - 32px));
+        border: 2px solid var(--ink);
+        background: rgba(29, 27, 24, .88);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .42);
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .eyebrow {
+        color: var(--gold);
+        font-size: clamp(9px, 1vw, 13px);
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 5px 0 0;
+        font-size: clamp(16px, 2vw, 27px);
+        line-height: 1;
+        letter-spacing: -.04em;
+        text-transform: uppercase;
+      }
+
+      .prompt {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(22px, 4vw, 48px);
+        z-index: 4;
+        display: none;
+        transform: translateX(-50%);
+        padding: 7px 12px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, .42);
+        font-size: clamp(10px, 1.15vw, 14px);
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-align: center;
+        text-transform: uppercase;
+        white-space: nowrap;
+        animation: pulse 1.05s ease-in-out infinite;
+      }
+
+      .prompt.visible { display: block; }
+
+      .dialogue {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(20px, 3.5vw, 42px);
+        z-index: 6;
+        display: none;
+        width: min(680px, calc(100vw - 36px));
+        transform: translateX(-50%);
+        padding: 14px 18px 12px;
+        border: 3px solid var(--ink);
+        background: rgba(29, 23, 21, .95);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, .52);
+        color: var(--paper);
+      }
+
+      .dialogue.open { display: block; }
+
+      .dialogue-speaker {
+        color: var(--gold);
+        font-size: clamp(11px, 1.2vw, 15px);
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .dialogue-text {
+        margin: 6px 0 10px;
+        font-size: clamp(15px, 1.65vw, 21px);
+        line-height: 1.35;
+      }
+
+      .dialogue-next {
+        text-align: right;
+        color: var(--gold);
+        font-size: clamp(10px, 1.05vw, 13px);
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+
+      .controls {
+        position: fixed;
+        bottom: max(15px, env(safe-area-inset-bottom));
+        left: max(15px, env(safe-area-inset-left));
+        z-index: 4;
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 42px);
+        gap: 4px;
+        touch-action: none;
+      }
+
+      .control {
+        width: 44px;
+        height: 42px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, .93);
+        color: var(--ink);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, .45);
+        cursor: pointer;
+        font: 700 18px/1 "PixelOperator", monospace;
+        transition: transform .06s ease, box-shadow .06s ease, background .12s ease;
+      }
+
+      .control:hover, .control:focus-visible { background: var(--gold); }
+      .control:active, .control.active { transform: translate(2px, 2px); box-shadow: none; background: #c99038; }
+      .control:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+      .up { grid-column: 2; grid-row: 1; }
+      .left { grid-column: 1; grid-row: 2; }
+      .down { grid-column: 2; grid-row: 2; }
+      .right { grid-column: 3; grid-row: 2; }
+
+      .area-fade {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .18s ease;
+      }
+      .area-fade.active { opacity: 1; }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-5px); }
+      }
+
+      @media (max-width: 640px) {
+        .title-card { max-width: 250px; }
+        .controls { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 38px); }
+        .control { width: 40px; height: 38px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Arc 2: perjalanan Dr. Soetomo menuju Rapat Akbar di Pendopo Gedung Nasional Indonesia"></canvas>
+
+    <div class="hud" aria-hidden="true">
+      <div class="title-card">
+        <div class="eyebrow" id="sceneEyebrow">Surakarta · Februari 1936</div>
+        <h1 id="sceneTitle">Halaman Gedung Nasional</h1>
+      </div>
+    </div>
+
+    <div class="prompt" id="actionPrompt" aria-live="polite"></div>
+
+    <div class="dialogue" id="dialogueBox" role="dialog" aria-modal="false" aria-live="polite">
+      <div class="dialogue-speaker" id="dialogueSpeaker">Warga</div>
+      <div class="dialogue-text" id="dialogueText">NULL</div>
+      <div class="dialogue-next">Tekan E untuk lanjut ▸</div>
+    </div>
+
+    <div class="controls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
+    </div>
+
+    <div class="area-fade" id="areaFade"></div>
+    <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah atau WASD untuk berjalan ke kiri menuju Pendopo, Spasi untuk melompat, E untuk berinteraksi, dan I untuk inventaris.</p>
+
+    <script src="../../js/player.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const { WORLD, SIZE: PLAYER, KEY_MAP: keyMap, inventory } = window.ParindraPlayer;
+        const ASSETS = '../../assets/';
+
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const sceneTitle = document.getElementById('sceneTitle');
+        const actionPrompt = document.getElementById('actionPrompt');
+        const dialogueBox = document.getElementById('dialogueBox');
+        const dialogueSpeaker = document.getElementById('dialogueSpeaker');
+        const dialogueText = document.getElementById('dialogueText');
+        const areaFade = document.getElementById('areaFade');
+        const status = document.getElementById('status');
+        const buttons = [...document.querySelectorAll('[data-direction]')];
+
+        function loadImage(path) {
+          const image = new Image();
+          image.src = ASSETS + path;
+          image.addEventListener('load', draw);
+          return image;
+        }
+
+        function isReady(image) {
+          return image.complete && image.naturalWidth > 0;
+        }
+
+        const images = {
+          bgGni: loadImage('background/background_gedung_nasional_indonesia.jpeg'),
+          bgPendopo: loadImage('background/arc2_background_pendopo_gni.jpeg'),
+          bgPendopoInside: loadImage('background/arc2_background_pendopo_gni_inside.jpeg'),
+          pendopoPillars: loadImage('buildingandstuff/pendopo-pillars.png'),
+          npcPuzzle: loadImage('character/npc-puzzle.png'),
+          megaphone: loadImage('items/megaphone.png'),
+          building: loadImage('buildingandstuff/gedung_nasional_indonesia.png'),
+          leftBench: loadImage('buildingandstuff/left_bench.png'),
+          rightBench: loadImage('buildingandstuff/right_bench.png'),
+          sleepingCat: loadImage('character/sleeping_cat_char.png'),
+          playingCat: loadImage('character/playing-cat.png'),
+          crowd: loadImage('character/npc-crowd-1.png'),
+          male1: loadImage('character/npc-male-1.png'),
+          male2: loadImage('character/npc-male-2.png'),
+          male3: loadImage('character/npc-male-3.png'),
+          female1: loadImage('character/npc-female-1.png'),
+          female2: loadImage('character/npc-female-2.png'),
+          female3: loadImage('character/npc-female-3.png'),
+        };
+
+        // Zoom latar & pilar pendopo bagian dalam agar selaras dengan instruksi (1,34×).
+        const MAZE_VIEW = { x: -326, y: -266, width: 2573, height: 1447 };
+        const PILLAR_SRC = { width: 2688, height: 1512 };
+        // 32 pilar individual dari pendopo-pillars.png agar bisa disortir kedalaman (Y) & memiliki kolisi.
+        const MAZE_PILLARS = [
+          { sx: 744,  sy: 140,  sw: 76,  sh: 220, bx: 800,  bw: 32 },
+          { sx: 1188, sy: 140,  sw: 48,  sh: 376, bx: 1206, bw: 37 },
+          { sx: 1452, sy: 140,  sw: 52,  sh: 376, bx: 1482, bw: 41 },
+          { sx: 1872, sy: 140,  sw: 76,  sh: 220, bx: 1909, bw: 75 },
+          { sx: 972,  sy: 144,  sw: 56,  sh: 216, bx: 998,  bw: 53 },
+          { sx: 1664, sy: 144,  sw: 52,  sh: 216, bx: 1689, bw: 51 },
+          { sx: 948,  sy: 276,  sw: 64,  sh: 240, bx: 979,  bw: 63 },
+          { sx: 1676, sy: 276,  sw: 68,  sh: 240, bx: 1709, bw: 67 },
+          { sx: 704,  sy: 304,  sw: 84,  sh: 212, bx: 771,  bw: 31 },
+          { sx: 1900, sy: 304,  sw: 88,  sh: 212, bx: 1943, bw: 87 },
+          { sx: 1136, sy: 392,  sw: 84,  sh: 308, bx: 1180, bw: 69 },
+          { sx: 1472, sy: 392,  sw: 80,  sh: 308, bx: 1506, bw: 69 },
+          { sx: 920,  sy: 464,  sw: 72,  sh: 212, bx: 954,  bw: 69 },
+          { sx: 1700, sy: 464,  sw: 68,  sh: 212, bx: 1733, bw: 67 },
+          { sx: 1928, sy: 468,  sw: 96,  sh: 208, bx: 1944, bw: 33 },
+          { sx: 664,  sy: 472,  sw: 96,  sh: 204, bx: 742,  bw: 34 },
+          { sx: 892,  sy: 652,  sw: 80,  sh: 212, bx: 951,  bw: 33 },
+          { sx: 1720, sy: 652,  sw: 76,  sh: 212, bx: 1736, bw: 32 },
+          { sx: 620,  sy: 660,  sw: 108, sh: 204, bx: 706,  bw: 36 },
+          { sx: 1964, sy: 660,  sw: 108, sh: 204, bx: 1981, bw: 35 },
+          { sx: 1108, sy: 748,  sw: 96,  sh: 296, bx: 1161, bw: 74 },
+          { sx: 1488, sy: 748,  sw: 92,  sh: 296, bx: 1525, bw: 75 },
+          { sx: 860,  sy: 856,  sw: 88,  sh: 204, bx: 928,  bw: 34 },
+          { sx: 1744, sy: 856,  sw: 84,  sh: 204, bx: 1759, bw: 31 },
+          { sx: 572,  sy: 864,  sw: 116, sh: 196, bx: 667,  bw: 39 },
+          { sx: 2000, sy: 864,  sw: 120, sh: 200, bx: 2018, bw: 37 },
+          { sx: 512,  sy: 1112, sw: 128, sh: 192, bx: 618,  bw: 42 },
+          { sx: 816,  sy: 1112, sw: 96,  sh: 192, bx: 890,  bw: 37 },
+          { sx: 1132, sy: 1112, sw: 60,  sh: 192, bx: 1171, bw: 34 },
+          { sx: 1500, sy: 1112, sw: 56,  sh: 192, bx: 1516, bw: 33 },
+          { sx: 1780, sy: 1112, sw: 92,  sh: 192, bx: 1797, bw: 35 },
+          { sx: 2048, sy: 1112, sw: 132, sh: 192, bx: 2068, bw: 41 },
+        ].map((p) => {
+          const sxScale = MAZE_VIEW.width / PILLAR_SRC.width;
+          const syScale = MAZE_VIEW.height / PILLAR_SRC.height;
+          return {
+            sx: p.sx, sy: p.sy, sw: p.sw, sh: p.sh,
+            x: MAZE_VIEW.x + p.sx * sxScale,
+            y: MAZE_VIEW.y + p.sy * syScale,
+            width: p.sw * sxScale,
+            height: p.sh * syScale,
+            baseX: MAZE_VIEW.x + p.bx * sxScale,
+            baseY: MAZE_VIEW.y + (p.sy + p.sh) * syScale,
+            halfW: (p.bw * sxScale) / 2,
+          };
+        });
+
+        function hitsMazePillars(x, footY, padX = 12, padY = 14) {
+          return MAZE_PILLARS.some((p) => Math.abs(x - p.baseX) < p.halfW + padX && Math.abs(footY - p.baseY) < padY);
+        }
+        // 6 sprite NPC menghadap belakang pada npc-puzzle.png (2816 × 1408).
+        const NPC_PUZZLE_CELLS = [
+          { sx: 44,   sy: 376, sw: 384, sh: 764 },
+          { sx: 509,  sy: 388, sw: 392, sh: 752 },
+          { sx: 978,  sy: 388, sw: 396, sh: 752 },
+          { sx: 1452, sy: 364, sw: 384, sh: 768 },
+          { sx: 1917, sy: 364, sw: 392, sh: 776 },
+          { sx: 2378, sy: 332, sw: 404, sh: 808 },
+        ];
+        const MEGAPHONE = {
+          sx: 104, sy: 584, sw: 1832, sh: 968,
+          x: 904, y: 136, width: 112, height: 60,
+        };
+        // Jalur labirin diluruskan secara ortogonal di dalam lantai ubin pendopo (tidak menyentuh jalan berbatu).
+        const MAZE_CORRIDORS = [
+          { x1: 915,  y1: 880, x2: 1005, y2: 1052 }, // Pintu masuk bawah tengah
+          { x1: 915,  y1: 880, x2: 1545, y2: 955  }, // Koridor bawah ke kanan
+          { x1: 1460, y1: 365, x2: 1545, y2: 955  }, // Koridor vertikal kanan
+          { x1: 1215, y1: 365, x2: 1545, y2: 445  }, // Belok kiri atas kanan
+          { x1: 1215, y1: 365, x2: 1300, y2: 635  }, // Turun ke koridor tengah
+          { x1: 640,  y1: 555, x2: 1300, y2: 635  }, // Koridor horizontal tengah
+          { x1: 640,  y1: 455, x2: 725,  y2: 635  }, // Naik sedikit di kiri tengah
+          { x1: 410,  y1: 455, x2: 725,  y2: 535  }, // Sambungan ke koridor vertikal kiri
+          { x1: 410,  y1: 270, x2: 495,  y2: 900  }, // Koridor vertikal kiri (bawah buntu, atas solusi)
+          { x1: 410,  y1: 270, x2: 1005, y2: 350  }, // Koridor horizontal kiri atas ke tengah
+          { x1: 915,  y1: 170, x2: 1005, y2: 350  }, // Lorong akhir menuju megafon
+        ];
+
+        function inMazeCorridor(x, y, pad = 0) {
+          return MAZE_CORRIDORS.some((c) => x >= c.x1 - pad && x <= c.x2 + pad && y >= c.y1 - pad && y <= c.y2 + pad);
+        }
+
+        // Sebar NPC secara acak dan organik (tanpa pola baris kaku) di luar jalur labirin.
+        function generateMazeCrowd() {
+          const list = [];
+          const attempts = 2400;
+          for (let i = 0; i < attempts; i += 1) {
+            const footY = Math.round(220 + Math.random() * 815);
+            const t = (footY - 200) / 850;
+            const minX = 365 - t * 35;
+            const maxX = 1555 + t * 35;
+            const x = Math.round(minX + Math.random() * (maxX - minX));
+
+            if (footY < 235 && x > 860 && x < 1060) continue;
+            if (inMazeCorridor(x, footY, 22)) continue;
+            if (hitsMazePillars(x, footY, 24, 28)) continue;
+
+            // Jarak elips minimum mencegah NPC saling menumpuk tepat di titik yang sama, namun tetap rapat alami.
+            const tooClose = list.some((other) => {
+              const dx = (x - other.x) / 38;
+              const dy = (footY - other.footY) / 34;
+              return dx * dx + dy * dy < 1;
+            });
+            if (tooClose) continue;
+
+            list.push({
+              x,
+              footY,
+              variant: Math.floor(Math.random() * NPC_PUZZLE_CELLS.length),
+              flip: Math.random() < .5,
+              scale: .94 + Math.random() * .12,
+            });
+          }
+          return list;
+        }
+        const mazeCrowd = generateMazeCrowd();
+
+        // Semua sheet NPC berukuran 1728 × 2304 (4×4 sel 432 × 576).
+        const NPC_CELL = { width: 432, height: 576 };
+        const NPC_DRAW = { width: 192, height: 256 };
+        const NPC_POSE = {
+          down:  { row: 0, col: 1 },
+          right: { row: 1, col: 1 },
+          left:  { row: 2, col: 0 },
+          up:    { row: 3, col: 1 },
+        };
+
+        const BENCH_FOOTPRINT = { depth: 18, inset: 8, footPadding: 28 };
+        const SLEEPING_CAT = {
+          source: { x: 78, y: 616, width: 383, height: 337, stride: 537.75 },
+          frames: 5,
+          frameTime: .32,
+          x: 484, y: 717, width: 111, height: 98,
+        };
+        const PLAYING_CAT = {
+          cell: 512,
+          cols: 4,
+          frames: 16,
+          frameTime: .18,
+          x: 1365, footY: 882, size: 164,
+        };
+
+        // Mask jalan tiap area mengikuti folder "AI instruction" (merah = jalur, hijau = pintu).
+        function createMask(path, fallbackRed, fallbackGreen) {
+          const state = { pixels: null, blocked: false };
+          const img = new Image();
+          img.src = ASSETS + path;
+          img.addEventListener('load', () => {
+            const c = document.createElement('canvas');
+            c.width = WORLD.width;
+            c.height = WORLD.height;
+            const cctx = c.getContext('2d', { willReadFrequently: true });
+            cctx.drawImage(img, 0, 0, WORLD.width, WORLD.height);
+            try {
+              state.pixels = cctx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+            } catch {
+              state.blocked = true;
+            }
+          });
+          return {
+            isRed(x, y) {
+              const px = Math.round(x);
+              const py = Math.round(y);
+              if (px < 0 || py < 0 || px >= WORLD.width || py >= WORLD.height) return false;
+              if (state.blocked || !state.pixels) return fallbackRed(px, py);
+              const i = (py * WORLD.width + px) * 4;
+              const r = state.pixels[i];
+              const g = state.pixels[i + 1];
+              const b = state.pixels[i + 2];
+              // Pakai selisih r-g dan r-b agar merah semi-transparan di atas tangga putih tetap terbaca.
+              return r > 120 && r - g > 70 && r - b > 70;
+            },
+            isGreen(x, y) {
+              const px = Math.round(x);
+              const py = Math.round(y);
+              if (px < 0 || py < 0 || px >= WORLD.width || py >= WORLD.height) return false;
+              if (state.blocked || !state.pixels) return fallbackGreen ? fallbackGreen(px, py) : false;
+              const i = (py * WORLD.width + px) * 4;
+              const r = state.pixels[i];
+              const g = state.pixels[i + 1];
+              const b = state.pixels[i + 2];
+              return g > 130 && r < 110 && b < 70;
+            },
+          };
+        }
+
+        const masks = {
+          gni: createMask(
+            'AI%20instruction/arc-2-fusi-kelahiran-parindra%20copy.png',
+            (x, y) => y >= 774 && y < WORLD.height && !(x >= 615 && x <= 1305 && y < 940),
+            (x, y) => x >= 898 && x <= 1020 && y >= 709 && y <= 930
+          ),
+          transisi: createMask(
+            'AI%20instruction/arc2-rapat-akbar-gni-transisi.png',
+            (x, y) => y >= 776 && y < WORLD.height,
+            null
+          ),
+          pendopo: createMask(
+            'AI%20instruction/arc2-rapat-akbar-gni.png',
+            (x, y) => {
+              if (y >= 1005 && y < WORLD.height && x >= 270) return true;
+              if (y >= 810 && y < 1005) {
+                const t = (y - 810) / 195;
+                const left = 825 - t * 110;
+                const right = 1095 + t * 110;
+                return x >= left && x <= right;
+              }
+              return false;
+            },
+            (x, y) => x >= 832 && x <= 1086 && y >= 564 && y <= 810
+          ),
+        };
+
+        const areas = [
+          {
+            id: 'gni',
+            title: 'Halaman Gedung Nasional',
+            mask: masks.gni,
+            background: images.bgGni,
+            hasBuilding: true,
+            benches: [
+              { image: images.leftBench, x: 342, y: 704, width: 277, height: 120, hasSleepingCat: true },
+              { image: images.rightBench, x: 1312, y: 704, width: 268, height: 120 },
+            ],
+            npcs: [
+              {
+                image: images.male2,
+                pose: 'down',
+                x: 1464,
+                footY: 874,
+                solid: true,
+                interactable: true,
+                speaker: 'Warga',
+                dialog: ['NULL'],
+              },
+            ],
+            canGoLeft: true,
+            canGoRight: false,
+            hasGreenPrompt: false,
+          },
+          {
+            id: 'transisi',
+            title: 'Taman Menuju Pendopo',
+            mask: masks.transisi,
+            background: images.bgGni,
+            hasBuilding: false,
+            benches: [
+              { image: images.leftBench, x: 342, y: 704, width: 277, height: 120 },
+              { image: images.rightBench, x: 1312, y: 704, width: 268, height: 120 },
+            ],
+            hasPlayingCat: true,
+            npcs: [
+              {
+                image: images.female2,
+                pose: 'right',
+                x: 565,
+                footY: 878,
+                solid: true,
+                interactable: true,
+                speaker: 'Warga',
+                dialog: ['NULL'],
+              },
+              {
+                image: images.female3,
+                pose: 'left',
+                x: 745,
+                footY: 878,
+                solid: true,
+                interactable: true,
+                speaker: 'Warga',
+                dialog: ['NULL'],
+              },
+            ],
+            canGoLeft: true,
+            canGoRight: true,
+            hasGreenPrompt: false,
+          },
+          {
+            id: 'pendopo',
+            title: 'Pendopo Rapat Akbar GNI',
+            mask: masks.pendopo,
+            background: images.bgPendopo,
+            hasBuilding: false,
+            hasCrowd: true,
+            benches: [],
+            npcs: [
+              // Kerumunan kiri menghadap pendopo.
+              { image: images.male3,   pose: 'up', x: 315,  footY: 915, solid: false },
+              { image: images.male2,   pose: 'up', x: 265,  footY: 960, solid: false },
+              { image: images.male1,   pose: 'up', x: 460,  footY: 930, solid: false },
+              { image: images.female1, pose: 'up', x: 635,  footY: 915, solid: false },
+              { image: images.female3, pose: 'up', x: 425,  footY: 1005, solid: false },
+              { image: images.male3,   pose: 'up', x: 550,  footY: 990, solid: false },
+              { image: images.female2, pose: 'up', x: 680,  footY: 1005, solid: false },
+              // Kerumunan kanan menghadap pendopo.
+              { image: images.female1, pose: 'up', x: 1255, footY: 920, solid: false },
+              { image: images.male2,   pose: 'up', x: 1390, footY: 940, solid: false },
+              { image: images.male3,   pose: 'up', x: 1495, footY: 930, solid: false },
+              { image: images.male1,   pose: 'up', x: 1585, footY: 935, solid: false },
+              { image: images.female3, pose: 'up', x: 1305, footY: 1005, solid: false },
+              { image: images.male3,   pose: 'up', x: 1490, footY: 1005, solid: false },
+              { image: images.female2, pose: 'up', x: 1650, footY: 1005, solid: false },
+              // NPC kuning yang dapat diajak bicara di kiri bawah.
+              {
+                image: images.male3,
+                pose: 'right',
+                x: 225,
+                footY: 1066,
+                solid: true,
+                interactable: true,
+                speaker: 'Warga',
+                dialog: ['NULL'],
+              },
+            ],
+            canGoLeft: false,
+            canGoRight: true,
+            hasGreenPrompt: true,
+          },
+          {
+            id: 'pendopo-inside',
+            title: 'Dalam Pendopo · Rapat Akbar',
+            isMaze: true,
+            background: images.bgPendopoInside,
+            benches: [],
+            npcs: [],
+            canGoLeft: false,
+            canGoRight: false,
+            hasGreenPrompt: false,
+          },
+        ];
+
+        const player = window.ParindraPlayer.create({
+          x: 960,
+          footY: 965,
+          direction: 'down',
+          spriteSrc: ASSETS + 'character/drsoetomo_char.png',
+          onLoad: draw,
+        });
+
+        let areaIndex = 0;
+        let view = { scale: 1, x: 0, y: 0, dpr: 1 };
+        let lastTime = performance.now();
+        let elapsed = 0;
+        let transitioning = false;
+        let levelEnded = false;
+        let megaphoneCollected = inventory.has('megaphone');
+        let activeDialog = null;
+
+        function currentArea() {
+          return areas[areaIndex];
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+          const scale = Math.max(canvas.width / WORLD.width, canvas.height / WORLD.height);
+          view = {
+            scale,
+            x: (canvas.width - WORLD.width * scale) / 2,
+            y: (canvas.height - WORLD.height * scale) / 2,
+            dpr,
+          };
+          draw();
+        }
+
+        function hitsBenches(area, x, footY) {
+          return area.benches.some((bench) => {
+            const baseline = bench.y + bench.height;
+            const left = bench.x + BENCH_FOOTPRINT.inset - BENCH_FOOTPRINT.footPadding;
+            const right = bench.x + bench.width - BENCH_FOOTPRINT.inset + BENCH_FOOTPRINT.footPadding;
+            return x >= left && x <= right && footY >= baseline - BENCH_FOOTPRINT.depth && footY <= baseline + 4;
+          });
+        }
+
+        function hitsNpcs(area, x, footY) {
+          return area.npcs.some((npc) => {
+            if (!npc.solid) return false;
+            return Math.abs(x - npc.x) <= 70 && Math.abs(footY - npc.footY) <= 22;
+          });
+        }
+
+        function hitsPlayingCat(area, x, footY) {
+          if (!area.hasPlayingCat) return false;
+          return Math.abs(x - PLAYING_CAT.x) <= 68 && Math.abs(footY - PLAYING_CAT.footY) <= 22;
+        }
+
+        function isWalkable(x, footY) {
+          const area = currentArea();
+          if (area.isMaze) {
+            // Di dalam pendopo, karakter hanya boleh berjalan di jalur labirin lurus dan tidak boleh menembus pilar.
+            return inMazeCorridor(x, footY, 0) && !hitsMazePillars(x, footY, 12, 14);
+          }
+          const minX = area.canGoLeft ? 60 : PLAYER.width / 2;
+          const maxX = area.canGoRight ? WORLD.width - 60 : WORLD.width - PLAYER.width / 2;
+          if (x < minX || x > maxX || footY < 0 || footY >= WORLD.height) return false;
+          if (!area.mask.isRed(x, footY)) return false;
+          if (hitsBenches(area, x, footY)) return false;
+          if (hitsNpcs(area, x, footY)) return false;
+          if (hitsPlayingCat(area, x, footY)) return false;
+          return true;
+        }
+
+        function isNearMegaphone() {
+          const area = currentArea();
+          if (!area.isMaze || megaphoneCollected || player.isAirborne() || transitioning || levelEnded) return false;
+          return Math.hypot(player.x - 960, player.footY - 190) <= 90;
+        }
+
+        function collectMegaphone() {
+          if (megaphoneCollected || levelEnded) return;
+          megaphoneCollected = true;
+          levelEnded = true;
+          player.clear();
+          actionPrompt.classList.remove('visible');
+          inventory.add({
+            id: 'megaphone',
+            name: 'Megafon Rapat Akbar',
+            icon: 'items/megaphone.png',
+            crop: { sx: MEGAPHONE.sx, sy: MEGAPHONE.sy, sw: MEGAPHONE.sw, sh: MEGAPHONE.sh },
+          });
+          status.textContent = 'Megafon berhasil diambil dan masuk ke inventaris.';
+          areaFade.style.transition = 'opacity .9s ease';
+          areaFade.classList.add('active');
+        }
+
+        function findNearbyNpc() {
+          if (player.isAirborne() || activeDialog || transitioning) return null;
+          const area = currentArea();
+          let closest = null;
+          let bestDist = Infinity;
+          for (const npc of area.npcs) {
+            if (!npc.interactable) continue;
+            const dist = Math.hypot(player.x - npc.x, (player.footY - npc.footY) * 1.4);
+            if (dist <= 185 && dist < bestDist) {
+              bestDist = dist;
+              closest = npc;
+            }
+          }
+          return closest;
+        }
+
+        function isAtPendopoDoor() {
+          const area = currentArea();
+          if (!area.hasGreenPrompt || player.isAirborne() || activeDialog || transitioning) return false;
+          return area.mask.isGreen(player.x, player.footY - 26);
+        }
+
+        function faceTowardPlayer(npc) {
+          const dx = player.x - npc.x;
+          const dy = player.footY - npc.footY;
+          if (Math.abs(dx) > Math.abs(dy)) npc.pose = dx >= 0 ? 'right' : 'left';
+          else npc.pose = dy >= 0 ? 'down' : 'up';
+        }
+
+        function openDialog(npc) {
+          const originalPose = npc.pose;
+          faceTowardPlayer(npc);
+          activeDialog = { npc, originalPose, speaker: npc.speaker || 'Warga', lines: npc.dialog || ['NULL'], index: 0 };
+          player.clear();
+          dialogueSpeaker.textContent = activeDialog.speaker;
+          dialogueText.textContent = activeDialog.lines[0];
+          dialogueBox.classList.add('open');
+          actionPrompt.classList.remove('visible');
+          status.textContent = `${activeDialog.speaker}: ${activeDialog.lines[0]}`;
+        }
+
+        function advanceDialog() {
+          if (!activeDialog) return;
+          activeDialog.index += 1;
+          if (activeDialog.index >= activeDialog.lines.length) {
+            activeDialog.npc.pose = activeDialog.originalPose;
+            activeDialog = null;
+            dialogueBox.classList.remove('open');
+            status.textContent = 'Percakapan selesai.';
+            return;
+          }
+          const line = activeDialog.lines[activeDialog.index];
+          dialogueText.textContent = line;
+          status.textContent = `${activeDialog.speaker}: ${line}`;
+        }
+
+        function switchArea(nextIndex, spawnX, spawnY, direction) {
+          if (transitioning || nextIndex < 0 || nextIndex >= areas.length) return;
+          transitioning = true;
+          player.clear();
+          areaFade.classList.add('active');
+          window.setTimeout(() => {
+            areaIndex = nextIndex;
+            player.x = spawnX;
+            player.footY = spawnY;
+            player.direction = direction;
+            player.scale = currentArea().isMaze ? .4 : 1;
+            player.speedScale = currentArea().isMaze ? .78 : 1;
+            player.jumpHeight = 0;
+            player.jumpVelocity = 0;
+            sceneTitle.textContent = currentArea().title;
+            status.textContent = `Memasuki area: ${currentArea().title}.`;
+            draw();
+            areaFade.classList.remove('active');
+            window.setTimeout(() => { transitioning = false; }, 140);
+          }, 180);
+        }
+
+        function checkEdgeTransitions() {
+          if (transitioning || activeDialog) return;
+          const area = currentArea();
+          if (area.canGoLeft && player.x <= 105) {
+            const next = areaIndex + 1;
+            const targetY = next === 2 ? 1036 : Math.max(945, Math.min(1055, player.footY));
+            switchArea(next, 1790, targetY, 'left');
+          } else if (area.canGoRight && player.x >= WORLD.width - 105) {
+            const prev = areaIndex - 1;
+            const targetY = Math.max(945, Math.min(1055, player.footY));
+            switchArea(prev, 135, targetY, 'right');
+          }
+        }
+
+        function drawNpc(npc) {
+          if (!isReady(npc.image)) return;
+          const pose = NPC_POSE[npc.pose] || NPC_POSE.down;
+          const sx = pose.col * NPC_CELL.width;
+          const sy = pose.row * NPC_CELL.height;
+          // Sel NPC punya ruang kosong ±8 px di bawah sepatu; geser sedikit agar sepatu tepat menapak bayangan.
+          const drawX = Math.round(npc.x - NPC_DRAW.width / 2);
+          const drawY = Math.round(npc.footY - NPC_DRAW.height + 8);
+          ctx.fillStyle = 'rgba(0, 0, 0, .28)';
+          ctx.fillRect(Math.round(npc.x - 52), Math.round(npc.footY - 4), 104, 8);
+          ctx.drawImage(npc.image, sx, sy, NPC_CELL.width, NPC_CELL.height, drawX, drawY, NPC_DRAW.width, NPC_DRAW.height);
+        }
+
+        function drawSleepingCat() {
+          if (!isReady(images.sleepingCat)) return;
+          const frame = Math.floor(elapsed / SLEEPING_CAT.frameTime) % SLEEPING_CAT.frames;
+          const { source } = SLEEPING_CAT;
+          ctx.drawImage(
+            images.sleepingCat,
+            source.x + frame * source.stride, source.y, source.width, source.height,
+            SLEEPING_CAT.x, SLEEPING_CAT.y, SLEEPING_CAT.width, SLEEPING_CAT.height
+          );
+        }
+
+        function drawPlayingCat() {
+          if (!isReady(images.playingCat)) return;
+          const frame = Math.floor(elapsed / PLAYING_CAT.frameTime) % PLAYING_CAT.frames;
+          const col = frame % PLAYING_CAT.cols;
+          const row = Math.floor(frame / PLAYING_CAT.cols);
+          // Piksel terbawah kucing berada di y=463/512 (sisa 49 px ≈ 16 px); geser agar menapak tepat di bayangan.
+          const drawX = Math.round(PLAYING_CAT.x - PLAYING_CAT.size / 2);
+          const drawY = Math.round(PLAYING_CAT.footY - PLAYING_CAT.size + 16);
+          ctx.fillStyle = 'rgba(0, 0, 0, .24)';
+          ctx.fillRect(Math.round(PLAYING_CAT.x - 42), Math.round(PLAYING_CAT.footY - 4), 84, 7);
+          ctx.drawImage(
+            images.playingCat,
+            col * PLAYING_CAT.cell, row * PLAYING_CAT.cell, PLAYING_CAT.cell, PLAYING_CAT.cell,
+            drawX, drawY, PLAYING_CAT.size, PLAYING_CAT.size
+          );
+        }
+
+        function drawBench(bench) {
+          if (isReady(bench.image)) ctx.drawImage(bench.image, bench.x, bench.y, bench.width, bench.height);
+          if (bench.hasSleepingCat) drawSleepingCat();
+        }
+
+        function drawMazeNpc(npc) {
+          if (!isReady(images.npcPuzzle)) return;
+          const cell = NPC_PUZZLE_CELLS[npc.variant];
+          const s = npc.scale || 1;
+          const drawW = Math.round(54 * s);
+          const drawH = Math.round(104 * s);
+          const drawY = Math.round(npc.footY - drawH);
+          ctx.fillStyle = 'rgba(0, 0, 0, .28)';
+          ctx.fillRect(Math.round(npc.x - 21 * s), Math.round(npc.footY - 3), Math.round(42 * s), 5);
+          ctx.save();
+          if (npc.flip) {
+            ctx.translate(Math.round(npc.x), 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(images.npcPuzzle, cell.sx, cell.sy, cell.sw, cell.sh, -Math.round(drawW / 2), drawY, drawW, drawH);
+          } else {
+            ctx.drawImage(images.npcPuzzle, cell.sx, cell.sy, cell.sw, cell.sh, Math.round(npc.x - drawW / 2), drawY, drawW, drawH);
+          }
+          ctx.restore();
+        }
+
+        function drawMegaphone() {
+          if (megaphoneCollected || !isReady(images.megaphone)) return;
+          const bob = Math.sin(elapsed * 2.5) * 4;
+          const { x, y, width, height } = MEGAPHONE;
+          const pixels = [
+            [-8, 6, 4, 0], [width + 5, 10, 4, .8], [16, -8, 4, 1.7], [width - 14, -7, 4, 2.5],
+            [width * .45, height + 6, 4, 3.3], [width + 6, height - 8, 3, 4.1],
+          ];
+          ctx.save();
+          for (const [ox, oy, size, phase] of pixels) {
+            ctx.globalAlpha = .35 + Math.max(0, Math.sin(elapsed * 5 + phase)) * .65;
+            ctx.fillStyle = phase % 1 ? '#f5c65a' : '#fff0a2';
+            ctx.fillRect(Math.round(x + ox), Math.round(y + oy + bob), size, size);
+          }
+          ctx.globalAlpha = 1;
+          ctx.shadowColor = '#f5c65a';
+          ctx.shadowBlur = 9;
+          ctx.drawImage(images.megaphone, MEGAPHONE.sx, MEGAPHONE.sy, MEGAPHONE.sw, MEGAPHONE.sh, x, Math.round(y + bob), width, height);
+          ctx.restore();
+        }
+
+        function draw() {
+          const area = currentArea();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#1d1b18';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+
+          if (area.isMaze) {
+            if (isReady(area.background)) {
+              ctx.drawImage(area.background, MAZE_VIEW.x, MAZE_VIEW.y, MAZE_VIEW.width, MAZE_VIEW.height);
+            }
+            const mazeLayers = mazeCrowd.map((npc) => ({ baseline: npc.footY, draw: () => drawMazeNpc(npc) }));
+            MAZE_PILLARS.forEach((p) => {
+              mazeLayers.push({
+                baseline: p.baseY,
+                draw: () => {
+                  if (isReady(images.pendopoPillars)) {
+                    ctx.drawImage(images.pendopoPillars, p.sx, p.sy, p.sw, p.sh, p.x, p.y, p.width, p.height);
+                  }
+                },
+              });
+            });
+            mazeLayers.push({ baseline: 185, draw: drawMegaphone });
+            mazeLayers.push({ baseline: player.footY, draw: () => player.draw(ctx) });
+            mazeLayers.sort((a, b) => a.baseline - b.baseline);
+            mazeLayers.forEach((layer) => layer.draw());
+
+            if (isNearMegaphone()) {
+              actionPrompt.innerHTML = 'Tekan <strong>E</strong> untuk mengambil megafon';
+              actionPrompt.classList.add('visible');
+            } else {
+              actionPrompt.classList.remove('visible');
+            }
+            return;
+          }
+
+          if (isReady(area.background)) ctx.drawImage(area.background, 0, 0, WORLD.width, WORLD.height);
+
+          const layers = [];
+          if (area.hasBuilding) {
+            layers.push({
+              baseline: 928,
+              draw: () => { if (isReady(images.building)) ctx.drawImage(images.building, 0, 0, WORLD.width, WORLD.height); },
+            });
+          }
+          if (area.hasCrowd) {
+            layers.push({
+              baseline: 895,
+              draw: () => {
+                if (!isReady(images.crowd)) return;
+                // Kerumunan siluet di sisi kiri & kanan hingga tepi layar mengikuti arc2-rapat-akbar-gni.png.
+                ctx.drawImage(images.crowd, 0, 0, 610, 331, -45, 616, 600, 326);
+                ctx.drawImage(images.crowd, 916, 0, 610, 331, 1365, 616, 600, 326);
+                ctx.drawImage(images.crowd, 205, 612, 1510, 328);
+              },
+            });
+          }
+          area.benches.forEach((bench) => {
+            layers.push({ baseline: bench.y + bench.height, draw: () => drawBench(bench) });
+          });
+          if (area.hasPlayingCat) {
+            layers.push({ baseline: PLAYING_CAT.footY, draw: drawPlayingCat });
+          }
+          area.npcs.forEach((npc) => {
+            layers.push({ baseline: npc.footY, draw: () => drawNpc(npc) });
+          });
+          layers.push({ baseline: player.footY, draw: () => player.draw(ctx) });
+
+          layers.sort((a, b) => a.baseline - b.baseline);
+          layers.forEach((layer) => layer.draw());
+
+          const nearbyNpc = findNearbyNpc();
+          if (nearbyNpc) {
+            actionPrompt.innerHTML = 'Tekan <strong>E</strong> untuk berbicara';
+            actionPrompt.classList.add('visible');
+          } else if (isAtPendopoDoor()) {
+            actionPrompt.innerHTML = 'Tekan <strong>E</strong> untuk masuk';
+            actionPrompt.classList.add('visible');
+          } else {
+            actionPrompt.classList.remove('visible');
+          }
+        }
+
+        function loop(now) {
+          const dt = Math.min((now - lastTime) / 1000, .05);
+          lastTime = now;
+          elapsed += dt;
+          const locked = Boolean(activeDialog) || transitioning || levelEnded;
+          player.stepMove(dt, { locked, isWalkable });
+          player.updateJump(dt);
+          checkEdgeTransitions();
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('keydown', (event) => {
+          if (event.key.toLowerCase() === 'e' && !event.repeat) {
+            if (levelEnded) return;
+            if (activeDialog) {
+              event.preventDefault();
+              advanceDialog();
+              return;
+            }
+            if (isNearMegaphone()) {
+              event.preventDefault();
+              collectMegaphone();
+              return;
+            }
+            if (isAtPendopoDoor()) {
+              event.preventDefault();
+              switchArea(3, 960, 1030, 'up');
+              return;
+            }
+            const npc = findNearbyNpc();
+            if (npc) {
+              event.preventDefault();
+              openDialog(npc);
+              return;
+            }
+            return;
+          }
+          if (event.code === 'Space') {
+            event.preventDefault();
+            if (!event.repeat) player.jump(Boolean(activeDialog) || transitioning || levelEnded);
+            return;
+          }
+          if (activeDialog || transitioning || levelEnded) return;
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          player.press(direction);
+        });
+
+        window.addEventListener('keyup', (event) => {
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          player.release(direction);
+        });
+
+        window.addEventListener('blur', () => player.clear());
+        window.addEventListener('resize', resize);
+
+        inventory.mount({ assetPrefix: ASSETS });
+        player.bindControls(buttons, { isLocked: () => Boolean(activeDialog) || transitioning || levelEnded });
+        resize();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

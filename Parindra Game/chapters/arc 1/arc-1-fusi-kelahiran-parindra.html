@@ -212,25 +212,20 @@
     <div class="transition" id="transition" aria-live="polite"><p>Memasuki Gedung<br />Nasional Indonesia</p></div>
     <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah untuk menyusuri halaman menuju pintu gedung, tekan Spasi untuk melompat, lalu tekan E untuk masuk.</p>
 
+    <script src="../../js/player.js"></script>
     <script>
       (() => {
         'use strict';
 
         // Semua koordinat memakai ruang dunia 1920 × 1080. Latar dan gedung
         // (2636 × 1472) diskalakan ke ukuran ini.
-        const WORLD = { width: 1920, height: 1080 };
+        const { WORLD, SIZE: PLAYER, KEY_MAP: keyMap } = window.ParindraPlayer;
         const ASSETS = '../../assets/';
 
         // Mask "arc1-halaman-gedung-instruction.png": merah = jalur, hijau = pintu.
         const DOOR = { left: 898, right: 1020, top: 709, bottom: 930 };
         // Gedung digambar di depan karakter selama kaki berada di atas garis trotoar.
         const BUILDING_BASELINE = 928;
-
-        // Tinggi 256 px; lebar menjaga proporsi sel sprite 448:600.
-        const PLAYER = { width: 191, height: 256, speed: 300 };
-        // Lompatan rendah: kaki terangkat setengah tinggi karakter (128 px).
-        const JUMP = { peak: PLAYER.height * .5, gravity: 2400 };
-        JUMP.velocity = Math.sqrt(2 * JUMP.gravity * JUMP.peak);
 
         // Posisi bangku diukur dari adegan asli "Gedung Nasional Indonesia.jpeg".
         const benches = [
@@ -259,30 +254,16 @@
 
         const background = loadImage('background/background_gedung_nasional_indonesia.jpeg');
         const building = loadImage('buildingandstuff/gedung_nasional_indonesia.png');
-        const sprite = loadImage('character/drsoetomo_char.png');
         const walkMask = loadImage('AI%20instruction/arc1-halaman-gedung-instruction.png');
 
-        const frames = {
-          down:  { row: 0, frames: [0, 1, 2, 3], flip: false },
-          // Frame pertama pada baris samping menghadap ke arah sebaliknya.
-          right: { row: 1, frames: [1, 2, 3, 2], flip: false },
-          left:  { row: 1, frames: [1, 2, 3, 2], flip: true },
-          up:    { row: 3, frames: [0, 1, 2, 3], flip: false },
-        };
-        const sourceCell = { width: 448, height: 600 };
-
-        const player = {
+        const player = window.ParindraPlayer.create({
           x: 760,
           footY: 1014,
           direction: 'right',
-          frame: 0,
-          frameElapsed: 0,
-          moving: false,
-          jumpHeight: 0,
-          jumpVelocity: 0,
-        };
+          spriteSrc: ASSETS + 'character/drsoetomo_char.png',
+          onLoad: draw,
+        });
 
-        const pressed = new Set();
         let view = { scale: 1, x: 0, y: 0, dpr: 1 };
         let lastTime = performance.now();
         let entering = false;
@@ -370,97 +351,10 @@
           draw();
         }
 
-        function isAirborne() {
-          return player.jumpHeight > 0 || player.jumpVelocity > 0;
-        }
-
-        function jump() {
-          if (entering || isAirborne()) return;
-          player.jumpVelocity = JUMP.velocity;
-        }
-
-        function updateJump(dt) {
-          if (!isAirborne()) return;
-          player.jumpHeight += player.jumpVelocity * dt;
-          player.jumpVelocity -= JUMP.gravity * dt;
-          if (player.jumpHeight <= 0) {
-            player.jumpHeight = 0;
-            player.jumpVelocity = 0;
-          }
-        }
-
         function isTouchingDoor() {
-          if (isAirborne()) return false;
+          if (player.isAirborne()) return false;
           // Area hijau tidak bisa diinjak, jadi periksa sedikit di atas kaki karakter.
           return zoneAt(player.x, player.footY - 20) === 'green';
-        }
-
-        function getMovement() {
-          let x = 0;
-          let y = 0;
-          if (pressed.has('left')) x -= 1;
-          if (pressed.has('right')) x += 1;
-          if (pressed.has('up')) y -= 1;
-          if (pressed.has('down')) y += 1;
-          const length = Math.hypot(x, y);
-          return length ? { x: x / length, y: y / length } : { x: 0, y: 0 };
-        }
-
-        function move(dt) {
-          const movement = getMovement();
-          player.moving = movement.x !== 0 || movement.y !== 0;
-          if (!player.moving || entering) return;
-
-          if (Math.abs(movement.x) > Math.abs(movement.y)) player.direction = movement.x > 0 ? 'right' : 'left';
-          else player.direction = movement.y > 0 ? 'down' : 'up';
-
-          const amount = PLAYER.speed * dt;
-          // Langkah kecil menjaga pijakan bangku yang tipis tetap terdeteksi saat frame rate rendah.
-          const steps = Math.max(1, Math.ceil(amount / 4));
-          const stepX = movement.x * amount / steps;
-          const stepY = movement.y * amount / steps;
-          for (let step = 0; step < steps; step += 1) {
-            // Sumbu dicoba terpisah agar karakter tetap bisa menyusuri tepi jalur.
-            if (isWalkable(player.x + stepX, player.footY)) player.x += stepX;
-            if (isWalkable(player.x, player.footY + stepY)) player.footY += stepY;
-          }
-
-          if (isAirborne()) return;
-          player.frameElapsed += dt;
-          if (player.frameElapsed >= .12) {
-            player.frame = (player.frame + 1) % 4;
-            player.frameElapsed = 0;
-          }
-        }
-
-        function drawShadow() {
-          // Bayangan tetap di tanah, mengecil dan memudar saat karakter naik.
-          const lift = Math.min(player.jumpHeight / JUMP.peak, 1);
-          const shadowWidth = 114 * (1 - lift * .45);
-          ctx.fillStyle = `rgba(0, 0, 0, ${.32 * (1 - lift * .5)})`;
-          ctx.fillRect(Math.round(player.x - shadowWidth / 2), Math.round(player.footY - 4), Math.round(shadowWidth), 9);
-        }
-
-        function drawCharacter() {
-          if (!isReady(sprite)) return;
-          drawShadow();
-          const pose = frames[player.direction];
-          // Di udara, tahan satu pose tengah langkah agar tidak tampak berjalan di udara.
-          const frameIndex = isAirborne() ? 1 : player.frame;
-          const cellX = pose.frames[frameIndex] * sourceCell.width;
-          const cellY = pose.row * sourceCell.height;
-          const drawX = Math.round(player.x - PLAYER.width / 2);
-          const drawY = Math.round(player.footY - PLAYER.height - player.jumpHeight);
-
-          ctx.save();
-          if (pose.flip) {
-            ctx.translate(Math.round(player.x), 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(sprite, cellX, cellY, sourceCell.width, sourceCell.height, -PLAYER.width / 2, drawY, PLAYER.width, PLAYER.height);
-          } else {
-            ctx.drawImage(sprite, cellX, cellY, sourceCell.width, sourceCell.height, drawX, drawY, PLAYER.width, PLAYER.height);
-          }
-          ctx.restore();
         }
 
         function drawBuilding() {
@@ -497,7 +391,7 @@
             { baseline: BUILDING_BASELINE, draw: drawBuilding },
             ...benches.map((bench) => ({ baseline: bench.y + bench.height, draw: () => drawBench(bench) })),
           ];
-          layers.push({ baseline: player.footY, draw: drawCharacter });
+          layers.push({ baseline: player.footY, draw: () => player.draw(ctx) });
           layers.sort((a, b) => a.baseline - b.baseline);
           layers.forEach((layer) => layer.draw());
 
@@ -507,12 +401,11 @@
         function enterBuilding() {
           if (entering) return;
           entering = true;
-          pressed.clear();
-          updateButtons();
+          player.clear();
           doorPrompt.classList.remove('visible');
           status.textContent = 'Karakter memasuki Gedung Nasional Indonesia.';
           transition.classList.add('active');
-          window.setTimeout(() => { window.location.href = '../../../ruang-gni.html'; }, 850);
+          window.setTimeout(() => { window.location.href = 'arc-1-fusi-kelahiran-parindra-inside.html'; }, 850);
         }
 
         async function toggleFullscreen() {
@@ -524,33 +417,20 @@
           }
         }
 
-        function updateButtons() {
-          buttons.forEach((button) => button.classList.toggle('active', pressed.has(button.dataset.direction)));
-        }
-
-        function press(direction) { if (!entering) { pressed.add(direction); updateButtons(); } }
-        function release(direction) { pressed.delete(direction); updateButtons(); }
-
         function loop(now) {
           const dt = Math.min((now - lastTime) / 1000, .05);
           lastTime = now;
           elapsed += dt;
-          move(dt);
-          updateJump(dt);
-          if (!player.moving) { player.frame = 0; player.frameElapsed = 0; }
+          player.stepMove(dt, { locked: entering, isWalkable });
+          player.updateJump(dt);
           draw();
           requestAnimationFrame(loop);
         }
 
-        const keyMap = {
-          ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-          w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
-        };
-
         window.addEventListener('keydown', (event) => {
           if (event.code === 'Space') {
             event.preventDefault();
-            if (!event.repeat) jump();
+            if (!event.repeat) player.jump(entering);
             return;
           }
           if (event.key.toLowerCase() === 'e' && isTouchingDoor() && !entering) {
@@ -566,26 +446,19 @@
           const direction = keyMap[event.key];
           if (!direction) return;
           event.preventDefault();
-          press(direction);
+          player.press(direction);
         });
         window.addEventListener('keyup', (event) => {
           const direction = keyMap[event.key];
           if (!direction) return;
           event.preventDefault();
-          release(direction);
+          player.release(direction);
         });
-        window.addEventListener('blur', () => { pressed.clear(); updateButtons(); });
+        window.addEventListener('blur', () => player.clear());
         window.addEventListener('resize', resize);
 
-        buttons.forEach((button) => {
-          const direction = button.dataset.direction;
-          button.addEventListener('pointerdown', (event) => {
-            event.preventDefault();
-            button.setPointerCapture?.(event.pointerId);
-            press(direction);
-          });
-          ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => button.addEventListener(type, () => release(direction)));
-        });
+        window.ParindraPlayer.inventory.mount({ assetPrefix: ASSETS });
+        player.bindControls(buttons, { isLocked: () => entering });
 
         walkMask.addEventListener('load', loadMaskPixels);
         resize();
