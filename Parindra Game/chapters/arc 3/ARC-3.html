@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Misi Diplomatik & Studi Lintas Benua Maret 1936 – Maret 1937 bersama kapal Nagoya Maru." />
+    <title>Parindra — Pelayaran Nagoya Maru</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --ink: #1d1b18;
+        --paper: #f2ebdc;
+        --paper-warm: #e8d5a8;
+        --red: #9e4f32;
+        --crimson: #c23b3b;
+        --gold: #e3b64e;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+      body {
+        color: var(--paper);
+        background: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        user-select: none;
+      }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      /* ── HUD ─────────────────────────────────────────────────────────── */
+      .hud {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+      }
+      .hud.hidden { display: none; }
+
+      .hearts-box {
+        position: absolute;
+        top: clamp(12px, 2vw, 22px);
+        left: clamp(12px, 2vw, 22px);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.9);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .heart {
+        width: 24px;
+        height: 22px;
+        display: inline-block;
+        image-rendering: pixelated;
+        transition: transform 0.14s steps(2, end), opacity 0.18s ease;
+      }
+      .heart.lost { opacity: 0.25; transform: scale(0.84); filter: grayscale(1); }
+
+      .voyage-bar {
+        position: absolute;
+        top: clamp(12px, 2vw, 22px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px 10px;
+        min-width: min(440px, calc(100vw - 260px));
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.9);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .voyage-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        width: 100%;
+      }
+
+      .voyage-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gold);
+        font-size: clamp(13px, 1.3vw, 17px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .scroll-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .voyage-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--paper);
+        font-size: clamp(14px, 1.35vw, 18px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .voyage-timer {
+        color: var(--paper-warm);
+        padding: 1px 7px;
+        border: 2px solid rgba(227, 182, 78, 0.45);
+        background: rgba(0, 0, 0, 0.35);
+      }
+
+      .scroll-slots {
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 5px;
+        width: 100%;
+      }
+
+      .scroll-slot {
+        height: 14px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, 0.14);
+        box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+      }
+
+      .scroll-slot.filled {
+        background: linear-gradient(180deg, #f6d573 0%, var(--gold) 55%, #c78b2f 100%);
+        animation: slotPop 0.32s steps(4, end);
+      }
+
+      .voyage-status {
+        color: var(--paper-warm);
+        font-size: clamp(12px, 1.15vw, 15px);
+        letter-spacing: 0.06em;
+        text-align: center;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      /* Country banner toast */
+      .country-banner {
+        position: absolute;
+        top: clamp(114px, 14vh, 134px);
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        opacity: 0;
+        padding: 7px 18px;
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.92);
+        box-shadow: 0 0 0 2px var(--gold), 4px 4px 0 rgba(0, 0, 0, 0.45);
+        color: var(--gold);
+        font-size: clamp(15px, 1.6vw, 21px);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-shadow: 1px 1px 0 #000;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        white-space: nowrap;
+      }
+      .country-banner.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* Countdown 3 - 2 - 1 - GO! */
+      .countdown-banner {
+        position: absolute;
+        top: 44%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+        padding: 12px 34px;
+        border: 4px solid var(--ink);
+        background: rgba(29, 27, 24, 0.92);
+        box-shadow: 0 0 0 3px var(--gold), 8px 8px 0 rgba(0, 0, 0, 0.6);
+        color: var(--gold);
+        font-size: clamp(48px, 7vw, 88px);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-shadow: 4px 4px 0 #000;
+        pointer-events: none;
+        transition: opacity 0.14s ease, transform 0.14s steps(3, end);
+      }
+      .countdown-banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      .countdown-banner.go { color: #f6e7b8; box-shadow: 0 0 0 3px #f6e7b8, 8px 8px 0 rgba(0, 0, 0, 0.6); }
+
+      /* Checkpoint / Splash Toast */
+      .checkpoint-toast {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 0;
+        padding: 14px 24px;
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.94);
+        box-shadow: 0 0 0 2px var(--crimson), 6px 6px 0 rgba(0, 0, 0, 0.55);
+        color: var(--paper);
+        font-size: clamp(16px, 1.8vw, 24px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: center;
+        text-transform: uppercase;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      .checkpoint-toast.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+      /* On-screen Jump button (bottom-left, matching Arc 1/2 control placement) */
+      .jump-btn {
+        position: fixed;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        left: max(18px, env(safe-area-inset-left));
+        z-index: 6;
+        padding: 12px 22px;
+        border: 3px solid var(--ink);
+        background: rgba(242, 235, 220, 0.94);
+        color: var(--ink);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+        font: 700 clamp(15px, 1.5vw, 19px)/1 "PixelOperator", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        touch-action: manipulation;
+        transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+      }
+      .jump-btn.hidden { display: none; }
+      .jump-btn:hover, .jump-btn:focus-visible { background: var(--gold); }
+      .jump-btn:active, .jump-btn.active { transform: translate(3px, 3px); box-shadow: none; background: #c99038; }
+
+      /* ── PROLOG & VICTORY OVERLAY (pixel-matched to Homepage / ARC-1) ── */
+      .next-prologue {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: clamp(16px, 3vw, 36px);
+      }
+      .next-prologue.hidden { display: none; }
+
+      #prologBgCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .next-prologue-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(16px, 2.5vh, 26px);
+        width: min(760px, 94vw);
+        max-height: 94vh;
+      }
+
+      .emblem-showcase {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(190px, 29vh, 256px);
+        height: clamp(190px, 29vh, 256px);
+      }
+
+      #prologGlowCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        pointer-events: none;
+      }
+
+      .emblem-medallion {
+        position: relative;
+        z-index: 2;
+        width: 68%;
+        height: 68%;
+        padding: clamp(18px, 2.8vh, 26px);
+        display: grid;
+        place-items: center;
+        border: none;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 42%, #faf4e6 0%, #f2ebdc 74%, #e2d3b1 100%);
+        overflow: hidden;
+        animation: logoHover 2.6s steps(4, end) infinite;
+      }
+
+      .emblem-medallion img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .interlude-card {
+        width: 100%;
+        padding: clamp(16px, 2.4vw, 24px) clamp(20px, 3.2vw, 32px);
+        background: rgba(24, 19, 16, 0.72);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+        cursor: pointer;
+      }
+
+      .interlude-body {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(12px, 1.8vh, 18px);
+        min-height: clamp(118px, 18vh, 164px);
+        text-align: center;
+      }
+
+      .interlude-body p {
+        margin: 0;
+        color: #f2ebdc;
+        font-size: clamp(17px, 1.85vw, 24px);
+        line-height: 1.46;
+        text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.78);
+      }
+
+      .interlude-body p.cta-line { color: #e8d5a8; }
+
+      .type-cursor {
+        display: inline-block;
+        width: 0.55em;
+        height: 0.92em;
+        margin-left: 3px;
+        vertical-align: -0.08em;
+        background: var(--gold);
+        animation: cursorBlink 0.7s steps(2, end) infinite;
+      }
+
+      .interlude-start-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .interlude-start-row.ready {
+        pointer-events: auto;
+        animation: fadeStepIn 0.45s steps(4, end) forwards;
+      }
+
+      .interlude-start-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: clamp(11px, 1.6vh, 15px) clamp(22px, 3vw, 34px);
+        border: 3px solid var(--ink);
+        background: #f2ebdc;
+        color: var(--ink);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.6);
+        font: 700 clamp(17px, 1.9vw, 24px)/1 "PixelOperator", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        animation: promptPulse 1.15s steps(3, end) infinite;
+      }
+
+      .interlude-start-btn:hover,
+      .interlude-start-btn:focus-visible {
+        background: var(--gold);
+      }
+
+      .keycap {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.55em;
+        padding: 3px 7px 2px;
+        border: 2px solid var(--ink);
+        background: #8f2d2a;
+        color: #f2ebdc;
+        box-shadow: 2px 2px 0 var(--ink);
+        font-family: inherit;
+        font-weight: 700;
+      }
+
+      @keyframes fadeStepIn {
+        0% { opacity: 0; transform: translateY(8px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes logoHover {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes promptPulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes cursorBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px; height: 1px;
+        padding: 0; overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap; border: 0;
+      }
+
+      @keyframes slotPop {
+        0% { transform: scaleY(0.4); filter: brightness(1.5); }
+        100% { transform: scaleY(1); filter: brightness(1); }
+      }
+
+      @media (max-width: 720px) {
+        .voyage-bar { min-width: calc(100vw - 20px); top: 64px; }
+        .hearts-box { padding: 6px 10px; gap: 5px; }
+        .heart { width: 18px; height: 17px; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Pelayaran Kapal Nagoya Maru melintasi 9 negara, Maret 1936 sampai Maret 1937"></canvas>
+
+    <!-- HUD -->
+    <div class="hud hidden" id="hud">
+      <div class="hearts-box" id="heartsBox" aria-label="Nyawa kapal"></div>
+
+      <div class="voyage-bar" role="status">
+        <div class="voyage-top">
+          <span class="voyage-label">
+            <img class="scroll-icon" src="map-scroll.png" alt="" />
+            <span id="voyageBarLabel">Surat Diplomatik</span>
+          </span>
+          <span class="voyage-meta">
+            <span id="scrollCount">0 / 9</span>
+            <span class="voyage-timer" id="voyageTimer">02:30</span>
+          </span>
+        </div>
+        <div class="scroll-slots" id="scrollSlots"></div>
+        <div class="voyage-status" id="voyageStatus">Berlayar menuju Jepang...</div>
+      </div>
+
+      <div class="country-banner" id="countryBanner"></div>
+      <div class="countdown-banner" id="countdownBanner"></div>
+      <div class="checkpoint-toast" id="checkpointToast"></div>
+    </div>
+
+    <button class="jump-btn hidden" id="jumpBtn" type="button" aria-label="Lompat">▲ LOMPAT</button>
+
+    <!-- PROLOG / VICTORY OVERLAY (pixel-matched to Homepage / ARC-1) -->
+    <section class="next-prologue" id="prologueOverlay" aria-label="Prolog Arc 3 Pelayaran Nagoya Maru">
+      <canvas id="prologBgCanvas" aria-hidden="true"></canvas>
+      <div class="next-prologue-wrap">
+        <div class="emblem-showcase">
+          <canvas id="prologGlowCanvas" width="72" height="72" aria-hidden="true"></canvas>
+          <div class="emblem-medallion">
+            <img src="map-scroll.png" alt="Surat Diplomatik Pelayaran Nagoya Maru" />
+          </div>
+        </div>
+        <div class="interlude-card" id="prologCard">
+          <div class="interlude-body">
+            <p id="prologP1"></p>
+            <p id="prologP2" class="cta-line"></p>
+          </div>
+        </div>
+        <div class="interlude-start-row" id="prologStartRow">
+          <button class="interlude-start-btn" id="startBtn" type="button" disabled>
+            <span id="startPrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="startSuffix">untuk Mulai</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <script src="../../js/i18n.js"></script>
+    <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const { inventory } = window.ParindraPlayer;
+        const i18n = window.ParindraI18n;
+        const isEn = i18n ? i18n.getLang() === 'en' : false;
+        const ASSETS = '../../assets/';
+
+        // ── BILINGUAL UI STRINGS ──────────────────────────────────────────
+        const UI = isEn ? {
+          pageTitle: 'Parindra — Voyage of Nagoya Maru',
+          prologParagraphs: [
+            'Diplomatic Mission & Cross-Continental Study, March 1936 – March 1937. Sailing aboard the Nagoya Maru, Dr. Soetomo carried the ideals of Indonesia Raya to Ceylon, Egypt, and the Netherlands—including a historic audience with Minister of Colonies Colijn.',
+            'Now, press SPACE or tap JUMP to leap over sea rocks, depart from Indonesia across 9 nations from morning to midnight, and collect all 9 diplomatic letters.',
+          ],
+          victoryParagraphs: [
+            'March 1937. The Nagoya Maru has returned safely to Indonesia after sailing past 9 nations from Japan to Palestine.',
+            'All 9 Diplomatic Letters are now recorded in Dr. Soetomo\'s inventory.',
+          ],
+          startPrefix: 'Press',
+          startSuffix: 'to Start',
+          replaySuffix: 'to Sail Again',
+          jumpBtn: '▲ JUMP',
+          barLabel: 'Diplomatic Letters',
+          departingHome: 'Departing Indonesia · Surabaya...',
+          returningHome: 'Returning to Indonesia!',
+          sailingToward: (name) => `Sailing toward ${name}...`,
+          passingCountry: (idx, total, name) => `${idx}/${total} · ${name}`,
+          finalStretch: 'Sailing home to Indonesia...',
+          checkpointBack: (name) => name ? `Hull damaged! Returning to ${name}...` : 'Hull damaged! Returning to Indonesia...',
+          scrollPickup: (n, total) => `+1 DIPLOMATIC LETTER (${n}/${total})`,
+          invName: (n, total) => `Diplomatic Letter (${n}/${total})`,
+        } : {
+          pageTitle: 'Parindra — Pelayaran Nagoya Maru',
+          prologParagraphs: [
+            'Misi Diplomatik & Studi Lintas Benua Maret 1936 – Maret 1937. Berlayar dengan kapal Nagoya Maru, dr. Soetomo membawa cita-cita Indonesia Raya ke Ceylon, Mesir, hingga Belanda—termasuk audiensi bersejarah bersama Menteri Koloni Colijn.',
+            'Kini, tekan SPASI atau tombol LOMPAT untuk melompati batu karang di laut, berangkat dari Indonesia melintasi 9 negara hingga tengah malam, dan kumpulkan seluruh 9 surat diplomatik.',
+          ],
+          victoryParagraphs: [
+            'Maret 1937. Kapal Nagoya Maru telah kembali ke tanah air Indonesia setelah melintasi 9 negara dari Jepang hingga Palestina.',
+            'Seluruh 9 Surat Diplomatik kini telah tersimpan dalam inventaris dr. Soetomo.',
+          ],
+          startPrefix: 'Tekan',
+          startSuffix: 'untuk Mulai',
+          replaySuffix: 'untuk Berlayar Lagi',
+          jumpBtn: '▲ LOMPAT',
+          barLabel: 'Surat Diplomatik',
+          departingHome: 'Berangkat dari Indonesia · Surabaya...',
+          returningHome: 'Kembali ke Tanah Air · Indonesia!',
+          sailingToward: (name) => `Berlayar menuju ${name}...`,
+          passingCountry: (idx, total, name) => `${idx}/${total} · ${name}`,
+          finalStretch: 'Berlayar pulang menuju Indonesia...',
+          checkpointBack: (name) => name ? `Kapal rusak! Kembali ke ${name}...` : 'Kapal rusak! Kembali ke Indonesia...',
+          scrollPickup: (n, total) => `+1 SURAT DIPLOMATIK (${n}/${total})`,
+          invName: (n, total) => `Surat Diplomatik (${n}/${total})`,
+        };
+
+        document.title = UI.pageTitle;
+        document.getElementById('startPrefix').textContent = UI.startPrefix;
+        document.getElementById('startSuffix').textContent = UI.startSuffix;
+        document.getElementById('jumpBtn').textContent = UI.jumpBtn;
+        document.getElementById('voyageBarLabel').textContent = UI.barLabel;
+
+        // ── WORLD CONSTANTS (1920 x 1080 native, 320 x 180 @ 6x grid) ─────
+        const WORLD_W = 1920;
+        const WORLD_H = 1080;
+        const TOTAL_DURATION = 150; // Exact 2 minutes 30 seconds
+        const MAX_HEARTS = 5;
+
+        // Ship placement & jump physics (fixed horizontal, jump only!)
+        const SHIP_X = 290;
+        const SHIP_W = 460;
+        const SHIP_H = 257;
+        const SHIP_BASE_Y = 998 - SHIP_H; // Keel tucked behind front wave
+        const JUMP_VELOCITY = 1280;       // High, floaty arc (~400px peak, ~1.25s airtime) to easily clear rocks
+        const GRAVITY = 2050;
+
+        // Start (Indonesia, far-left) -> 9 foreign destinations with Diplomatic Letters -> Finish (Indonesia, far-right)
+        const ISLAND_SPEED = 245; // px/s
+        const FOREIGN_COUNT = 9;
+        const ISLANDS_DATA = [
+          { id: 'indonesia-start',  nameId: 'Indonesia', nameEn: 'Indonesia',   src: 'islands/0-indonesia.png', spawnAt: 0,   hasLetter: false, startVisible: true },
+          { id: 'jepang',           nameId: 'Jepang',    nameEn: 'Japan',       src: 'islands/1-jepang.png',    spawnAt: 11,  hasLetter: true,  countryNum: 1 },
+          { id: 'malaka',           nameId: 'Malaka',    nameEn: 'Malacca',     src: 'islands/2-malaka.png',    spawnAt: 25,  hasLetter: true,  countryNum: 2 },
+          { id: 'india',            nameId: 'India',     nameEn: 'India',       src: 'islands/3-india.png',     spawnAt: 39,  hasLetter: true,  countryNum: 3 },
+          { id: 'sailan',           nameId: 'Sailan',    nameEn: 'Ceylon',      src: 'islands/4-sailan.png',    spawnAt: 53,  hasLetter: true,  countryNum: 4 },
+          { id: 'mesir',            nameId: 'Mesir',     nameEn: 'Egypt',       src: 'islands/5-mesir.png',     spawnAt: 67,  hasLetter: true,  countryNum: 5 },
+          { id: 'belanda',          nameId: 'Belanda',   nameEn: 'Netherlands', src: 'islands/6-belanda.png',   spawnAt: 81,  hasLetter: true,  countryNum: 6 },
+          { id: 'inggris',          nameId: 'Inggris',   nameEn: 'England',     src: 'islands/7-inggris.png',   spawnAt: 95,  hasLetter: true,  countryNum: 7 },
+          { id: 'turki',            nameId: 'Turki',     nameEn: 'Turkey',      src: 'islands/8-turki.png',     spawnAt: 109, hasLetter: true,  countryNum: 8 },
+          { id: 'palestina',        nameId: 'Palestina', nameEn: 'Palestine',   src: 'islands/9-palestina.png', spawnAt: 123, hasLetter: true,  countryNum: 9 },
+          { id: 'indonesia-finish', nameId: 'Indonesia', nameEn: 'Indonesia',   src: 'islands/0-indonesia.png', spawnAt: 141, hasLetter: false, isFinish: true },
+        ];
+
+        // ── ASSETS ────────────────────────────────────────────────────────
+        function loadImg(src) {
+          const img = new Image();
+          img.src = src;
+          return img;
+        }
+        const isReady = (img) => img && img.complete && img.naturalWidth > 0;
+
+        const bgImgs = [
+          loadImg('arc3-bg-morning.png'),
+          loadImg('arc3-bg-afternoon.png'),
+          loadImg('arc3-bg-evening.png'),
+          loadImg('arc3-bg-midnight.png'),
+        ];
+        const shipImg = loadImg('nagoya-maru-sprite.png');
+        const sunStripImg = loadImg('sun-descent-strip.png'); // 12 frames of 336x672
+        const scrollImg = loadImg('map-scroll.png');
+        const stoneImgs = [
+          loadImg('obstacles/stone-1.png'),
+          loadImg('obstacles/stone-2.png'),
+          loadImg('obstacles/stone-3.png'),
+        ];
+        const islandImgs = ISLANDS_DATA.map((d) => loadImg(d.src));
+
+        // ── TIME-OF-DAY WAVE PALETTES (matching exact 6x backgrounds) ─────
+        const WAVE_PALETTES = [
+          // 0: Morning
+          { mDk: [44,79,103], mMd: [63,106,132], mFm: [183,212,220], mTp: [238,244,236], fOut: [22,44,60],  fB1: [36,71,94],  fB2: [28,56,75],  fF1: [196,221,224], fF2: [245,246,234] },
+          // 1: Afternoon
+          { mDk: [33,70,94],  mMd: [53,102,130], mFm: [180,219,227], mTp: [242,250,247], fOut: [16,36,51],  fB1: [28,63,87],  fB2: [20,48,69],  fF1: [196,228,232], fF2: [247,251,247] },
+          // 2: Evening
+          { mDk: [40,46,71],  mMd: [61,66,97],   mFm: [212,166,148], mTp: [245,217,181], fOut: [20,22,38],  fB1: [33,38,61],  fB2: [24,28,48],  fF1: [214,176,156], fF2: [247,224,190] },
+          // 3: Midnight
+          { mDk: [20,36,59],  mMd: [34,57,87],   mFm: [125,157,184], mTp: [197,220,235], fOut: [7,14,26],   fB1: [17,31,51],  fB2: [11,22,38],  fF1: [138,169,194], fF2: [211,230,242] },
+        ];
+
+        function lerp(a, b, t) { return a + (b - a) * t; }
+        function lerpRgb(c1, c2, t) {
+          return `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
+        }
+
+        // ── DOM REFERENCES ────────────────────────────────────────────────
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        const heartsBox = document.getElementById('heartsBox');
+        const scrollSlotsEl = document.getElementById('scrollSlots');
+        const scrollCountEl = document.getElementById('scrollCount');
+        const voyageTimerEl = document.getElementById('voyageTimer');
+        const voyageStatusEl = document.getElementById('voyageStatus');
+        const countryBannerEl = document.getElementById('countryBanner');
+        const countdownBannerEl = document.getElementById('countdownBanner');
+        const checkpointToastEl = document.getElementById('checkpointToast');
+        const jumpBtn = document.getElementById('jumpBtn');
+        const prologueOverlay = document.getElementById('prologueOverlay');
+        const prologBgCanvas = document.getElementById('prologBgCanvas');
+        const prologBgCtx = prologBgCanvas.getContext('2d');
+        const prologGlowCanvas = document.getElementById('prologGlowCanvas');
+        const prologGlowCtx = prologGlowCanvas.getContext('2d');
+        const prologCard = document.getElementById('prologCard');
+        const prologP1 = document.getElementById('prologP1');
+        const prologP2 = document.getElementById('prologP2');
+        const prologStartRow = document.getElementById('prologStartRow');
+        const startBtn = document.getElementById('startBtn');
+        const startSuffixEl = document.getElementById('startSuffix');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Pixel 320x180 backdrop & golden aura identical to Homepage / ARC-1 prologue
+        const PX_W = 320;
+        const PX_H = 180;
+        const pxCanvas = document.createElement('canvas');
+        pxCanvas.width = PX_W;
+        pxCanvas.height = PX_H;
+        const pxCtx = pxCanvas.getContext('2d');
+        const BAYER4 = [
+          [0, 8, 2, 10],
+          [12, 4, 14, 6],
+          [3, 11, 1, 9],
+          [15, 7, 13, 5],
+        ];
+        const prologStars = Array.from({ length: 42 }, (_, i) => ({
+          x: (i * 61 + 19) % PX_W,
+          y: 6 + ((i * 37 + 11) % 92),
+          speed: 1.4 + (i % 4) * 0.6,
+          phase: i * 1.1,
+        }));
+        const prologMotes = Array.from({ length: 18 }, (_, i) => ({
+          x: (i * 47 + 13) % PX_W,
+          y: (i * 29 + 7) % PX_H,
+          speed: 4 + (i % 5) * 1.6,
+          phase: i * 0.7,
+        }));
+        const auraSparks = Array.from({ length: 12 }, (_, i) => ({
+          angle: (i / 12) * Math.PI * 2,
+          radius: 26 + (i % 3) * 3,
+          speed: i % 2 === 0 ? 0.42 : -0.34,
+          phase: i * 0.9,
+        }));
+        let prologTypingDone = false;
+        let prologTimer = null;
+        let activePrologParagraphs = UI.prologParagraphs;
+
+        function fillPrologDither(y0, y1, colorA, colorB) {
+          pxCtx.fillStyle = colorA;
+          pxCtx.fillRect(0, y0, PX_W, y1 - y0);
+          pxCtx.fillStyle = colorB;
+          const height = Math.max(1, y1 - y0);
+          for (let y = y0; y < y1; y += 1) {
+            const level = Math.floor(((y - y0) / height) * 16);
+            for (let x = 0; x < PX_W; x += 1) {
+              if (BAYER4[y & 3][x & 3] < level) pxCtx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+
+        function renderPrologBackdrop(dt) {
+          fillPrologDither(0, 52, '#16120f', '#221914');
+          fillPrologDither(52, 112, '#221914', '#33231a');
+          fillPrologDither(112, 154, '#33231a', '#4a3020');
+          fillPrologDither(154, PX_H, '#4a3020', '#241812');
+
+          for (const s of prologStars) {
+            const blink = Math.sin(elapsed * s.speed + s.phase);
+            if (blink > -0.2) {
+              pxCtx.fillStyle = blink > 0.65 ? '#f5d67b' : '#b89b6e';
+              pxCtx.fillRect(s.x, s.y, 1, 1);
+            }
+          }
+
+          // Bottom pixel skyline silhouette + warm lit windows + fluttering flags (matching Homepage/ARC-1)
+          pxCtx.fillStyle = '#1c1410';
+          pxCtx.fillRect(0, 160, PX_W, 20);
+          for (let start = 22; start < PX_W; start += 160) {
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(start + 18, 136, 14, 4);
+            pxCtx.fillRect(start + 12, 140, 26, 4);
+            pxCtx.fillRect(start + 4, 144, 42, 5);
+            pxCtx.fillRect(start, 149, 50, 11);
+            pxCtx.fillRect(start + 96, 132, 32, 4);
+            pxCtx.fillRect(start + 90, 136, 44, 5);
+            pxCtx.fillRect(start + 84, 141, 56, 19);
+            pxCtx.fillStyle = '#e3b64e';
+            for (let wx = 0; wx < 4; wx += 1) {
+              pxCtx.fillRect(start + 90 + wx * 12, 147, 6, 8);
+            }
+            // Flagpole & red-white flag
+            const poleX = start + 64;
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(poleX, 132, 2, 28);
+            const fw = Math.round(Math.sin(elapsed * 4 + start) * 1);
+            pxCtx.fillStyle = '#a8322c';
+            pxCtx.fillRect(poleX + 2, 133 + fw, 10, 3);
+            pxCtx.fillStyle = '#f2ebdc';
+            pxCtx.fillRect(poleX + 2, 136 + fw, 10, 3);
+          }
+
+          for (const m of prologMotes) {
+            if (!reducedMotion) {
+              m.y -= m.speed * dt;
+              if (m.y < 10) m.y = 160;
+            }
+            const mx = Math.floor(m.x + Math.sin(elapsed + m.phase) * 2);
+            pxCtx.fillStyle = 'rgba(227, 182, 78, 0.65)';
+            pxCtx.fillRect(mx, Math.floor(m.y), 1, 1);
+          }
+
+          prologBgCtx.imageSmoothingEnabled = false;
+          prologBgCtx.drawImage(pxCanvas, 0, 0, prologBgCanvas.width, prologBgCanvas.height);
+
+          // Golden pixel Bayer-dithered aura behind the circular medallion
+          const size = prologGlowCanvas.width;
+          const half = size / 2;
+          prologGlowCtx.clearRect(0, 0, size, size);
+          const stepT = reducedMotion ? 0 : Math.floor(elapsed * 8) / 8;
+          const pulse = Math.sin(stepT * 2.2) * 1.6;
+          const innerR = 23.5;
+          const outerR = 34.5 + pulse;
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              const dist = Math.hypot(x + 0.5 - half, y + 0.5 - half);
+              if (dist > outerR) continue;
+              const norm = Math.max(0, (dist - innerR) / Math.max(1, outerR - innerR));
+              const intensity = Math.pow(1 - norm, 1.35);
+              if (intensity <= (BAYER4[y & 3][x & 3] / 16) * 0.92) continue;
+              prologGlowCtx.fillStyle = dist <= innerR + 2.8 ? '#fff3b0' : (intensity > 0.55 ? '#f2c95c' : (intensity > 0.28 ? '#d99e36' : 'rgba(227, 182, 78, 0.55)'));
+              prologGlowCtx.fillRect(x, y, 1, 1);
+            }
+          }
+          for (const s of auraSparks) {
+            const a = s.angle + stepT * s.speed;
+            const r = s.radius + Math.sin(stepT * 2.4 + s.phase) * 2.2;
+            prologGlowCtx.fillStyle = Math.sin(stepT * 3.5 + s.phase) > 0 ? '#fff7cf' : '#e3b64e';
+            prologGlowCtx.fillRect(Math.floor(half + Math.cos(a) * r), Math.floor(half + Math.sin(a) * r), 1, 1);
+          }
+        }
+
+        function revealPrologStart() {
+          prologTypingDone = true;
+          startBtn.disabled = false;
+          prologStartRow.classList.add('ready');
+        }
+
+        function finishPrologTyping() {
+          if (prologTimer) {
+            window.clearTimeout(prologTimer);
+            prologTimer = null;
+          }
+          prologP1.textContent = activePrologParagraphs[0];
+          prologP2.textContent = activePrologParagraphs[1];
+          revealPrologStart();
+        }
+
+        function startPrologTyping(paragraphs, suffixText) {
+          activePrologParagraphs = paragraphs;
+          startSuffixEl.textContent = suffixText;
+          if (prologTimer) window.clearTimeout(prologTimer);
+          prologTypingDone = false;
+          startBtn.disabled = true;
+          prologStartRow.classList.remove('ready');
+          if (reducedMotion) {
+            finishPrologTyping();
+            return;
+          }
+          prologP1.textContent = '';
+          prologP2.textContent = '';
+
+          const cursor = document.createElement('span');
+          cursor.className = 'type-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+
+          let pIdx = 0;
+          let cIdx = 0;
+
+          function step() {
+            const full = activePrologParagraphs[pIdx];
+            const target = pIdx === 0 ? prologP1 : prologP2;
+            cIdx += 1;
+            target.textContent = full.slice(0, cIdx);
+            target.appendChild(cursor);
+            const ch = full[cIdx - 1];
+            if (cIdx % 3 === 0 && ch !== ' ' && window.ParindraAudio && window.ParindraAudio.playTypeTick) {
+              window.ParindraAudio.playTypeTick();
+            }
+            if (cIdx < full.length) {
+              prologTimer = window.setTimeout(step, (ch === '.' || ch === ',') ? 90 : 20);
+            } else if (pIdx === 0) {
+              pIdx = 1;
+              cIdx = 0;
+              prologTimer = window.setTimeout(step, 320);
+            } else {
+              cursor.remove();
+              prologTimer = null;
+              revealPrologStart();
+            }
+          }
+
+          prologTimer = window.setTimeout(step, 420);
+        }
+
+        // Build 5 pixel-art SVG hearts in HUD
+        const heartEls = [];
+        for (let i = 0; i < MAX_HEARTS; i++) {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 11 10');
+          svg.classList.add('heart');
+          svg.innerHTML =
+            '<path fill="#1d1b18" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/>' +
+            '<path fill="#d43f3a" d="M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1z"/>' +
+            '<path fill="#f7a899" d="M2 2h1v1H2z"/>';
+          heartsBox.appendChild(svg);
+          heartEls.push(svg);
+        }
+
+        // Build 9 diplomatic letter slots in HUD
+        const slotEls = [];
+        for (let i = 0; i < FOREIGN_COUNT; i++) {
+          const d = document.createElement('div');
+          d.className = 'scroll-slot';
+          scrollSlotsEl.appendChild(d);
+          slotEls.push(d);
+        }
+
+        // ── GAME STATE ────────────────────────────────────────────────────
+        let phase = 'prologue'; // 'prologue' | 'countdown' | 'playing' | 'victory'
+        let countdownTimer = 0; // 3 -> 2 -> 1 -> GO!
+        let lastCountdownLabel = '';
+        let voyageTime = 0;     // 0 .. 150 seconds
+        let elapsed = 0;        // visual animation timer
+        let hearts = MAX_HEARTS;
+        let invulnTimer = 0;
+        let shakeTimer = 0;
+        let checkpointIdx = -1; // latest reached island index (-1 = start)
+
+        // Ship jump physics
+        let jumpOffset = 0;
+        let jumpVel = 0;
+        let isAirborne = false;
+
+        // Active entities
+        let islands = [];
+        let stones = [];
+        let splashes = [];
+        let smokePuffs = [];
+        let popups = [];
+        let nextStoneTimer = 2.6;
+        let scrollOffset = 0;
+        let bannerTimer = 0;
+        let toastTimer = 0;
+        let lastTime = performance.now();
+
+        // Offscreen 320x180 pixel wave canvases (drawn at 6x nearest-neighbor!)
+        const backWaveCanvas = document.createElement('canvas');
+        backWaveCanvas.width = 320;
+        backWaveCanvas.height = 40; // y = 140..180
+        const backWaveCtx = backWaveCanvas.getContext('2d');
+
+        const frontWaveCanvas = document.createElement('canvas');
+        frontWaveCanvas.width = 320;
+        frontWaveCanvas.height = 30; // y = 150..180
+        const frontWaveCtx = frontWaveCanvas.getContext('2d');
+
+        // ── HELPER: SOUND EFFECTS (shared ParindraAudio chiptune engine) ──
+        function playSfx(kind) {
+          try {
+            if (!window.ParindraAudio) return;
+            if (kind === 'jump' && window.ParindraAudio.playJumpSfx) window.ParindraAudio.playJumpSfx();
+            else if (kind === 'pickup' && window.ParindraAudio.playCollectSfx) window.ParindraAudio.playCollectSfx();
+            else if (kind === 'hit' && window.ParindraAudio.playHitSfx) window.ParindraAudio.playHitSfx();
+            else if (kind === 'start' && window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
+            else if (kind === 'transition' && window.ParindraAudio.playTransitionSfx) window.ParindraAudio.playTransitionSfx();
+          } catch {}
+        }
+
+        // ── HUD UPDATES ───────────────────────────────────────────────────
+        function updateHeartsHud() {
+          for (let i = 0; i < MAX_HEARTS; i++) {
+            heartEls[i].classList.toggle('lost', i >= hearts);
+          }
+        }
+
+        function updateScrollsHud() {
+          let count = 0;
+          let slotIdx = 0;
+          for (let i = 0; i < islands.length; i++) {
+            if (!islands[i].data.hasLetter) continue;
+            const got = islands[i].scrollCollected;
+            if (got) count++;
+            if (slotEls[slotIdx]) slotEls[slotIdx].classList.toggle('filled', got);
+            slotIdx++;
+          }
+          scrollCountEl.textContent = `${count} / ${FOREIGN_COUNT}`;
+        }
+
+        function updateTimerHud() {
+          const rem = Math.max(0, Math.ceil(TOTAL_DURATION - voyageTime));
+          const mins = String(Math.floor(rem / 60)).padStart(2, '0');
+          const secs = String(rem % 60).padStart(2, '0');
+          voyageTimerEl.textContent = `${mins}:${secs}`;
+        }
+
+        function showBanner(text, dur = 3.6) {
+          countryBannerEl.textContent = text;
+          countryBannerEl.classList.add('visible');
+          bannerTimer = dur;
+        }
+
+        function showToast(text, dur = 2.1) {
+          checkpointToastEl.textContent = text;
+          checkpointToastEl.classList.add('visible');
+          toastTimer = dur;
+        }
+
+        // ── INIT / RESET VOYAGE ───────────────────────────────────────────
+        function buildIslandsState(startTime, checkpointIslandIdx) {
+          islands = ISLANDS_DATA.map((d, idx) => {
+            const alreadyPassed = checkpointIslandIdx > 0 && idx < checkpointIslandIdx;
+            const natW = isReady(islandImgs[idx]) ? islandImgs[idx].naturalWidth : 1200;
+            const natH = isReady(islandImgs[idx]) ? islandImgs[idx].naturalHeight : 620;
+            const targetScale = Math.min(1300 / natW, 700 / natH);
+            const w = Math.round(natW * targetScale);
+            const h = Math.round(natH * targetScale);
+            const startOnScreen = Boolean(d.startVisible && startTime === 0);
+            return {
+              idx,
+              data: d,
+              img: islandImgs[idx],
+              spawned: alreadyPassed || startOnScreen,
+              passed: alreadyPassed,
+              bannerShown: alreadyPassed,
+              scrollCollected: alreadyPassed && d.hasLetter,
+              x: startOnScreen ? 0 : -2000, // Start Indonesia anchored at far left (x = 0)
+              w,
+              h,
+            };
+          });
+        }
+
+        function startVoyage() {
+          phase = 'countdown';
+          countdownTimer = 3.4; // 3 (1s) -> 2 (1s) -> 1 (1s) -> GO! (0.4s)
+          lastCountdownLabel = '';
+          voyageTime = 0;
+          hearts = MAX_HEARTS;
+          invulnTimer = 0;
+          shakeTimer = 0;
+          checkpointIdx = -1;
+          jumpOffset = 0;
+          jumpVel = 0;
+          isAirborne = false;
+          stones = [];
+          splashes = [];
+          smokePuffs = [];
+          popups = [];
+          nextStoneTimer = 2.8;
+          buildIslandsState(0, 0);
+
+          prologueOverlay.classList.add('hidden');
+          hud.classList.remove('hidden');
+          jumpBtn.classList.remove('hidden');
+
+          updateHeartsHud();
+          updateScrollsHud();
+          updateTimerHud();
+          voyageStatusEl.textContent = UI.departingHome;
+          if (window.ParindraAudio) window.ParindraAudio.setTrack('arc2');
+        }
+
+        function respawnAtCheckpoint() {
+          hearts = MAX_HEARTS;
+          invulnTimer = 2.0;
+          jumpOffset = 0;
+          jumpVel = 0;
+          isAirborne = false;
+          stones = [];
+          nextStoneTimer = 2.4;
+
+          if (checkpointIdx > 0) {
+            const cp = ISLANDS_DATA[checkpointIdx];
+            voyageTime = Math.max(0, cp.spawnAt - 1.5);
+            buildIslandsState(voyageTime, checkpointIdx);
+            showToast(UI.checkpointBack(isEn ? cp.nameEn : cp.nameId), 2.2);
+          } else {
+            voyageTime = 0;
+            buildIslandsState(0, 0);
+            showToast(UI.checkpointBack(null), 2.2);
+          }
+          updateHeartsHud();
+          updateScrollsHud();
+          updateTimerHud();
+          playSfx('transition');
+        }
+
+        function finishVoyage() {
+          phase = 'victory';
+          for (const isl of islands) {
+            if (isl.data.hasLetter) isl.scrollCollected = true;
+          }
+          updateScrollsHud();
+          try {
+            inventory.addItem({
+              id: 'arc3-diplomatic-letter',
+              name: UI.invName(FOREIGN_COUNT, FOREIGN_COUNT),
+              icon: '../arc%203/map-scroll.png',
+            });
+          } catch {}
+          hud.classList.add('hidden');
+          jumpBtn.classList.add('hidden');
+          prologueOverlay.classList.remove('hidden');
+          playSfx('start');
+          if (window.ParindraAudio) window.ParindraAudio.setTrack('prologue');
+          startPrologTyping(UI.victoryParagraphs, UI.replaySuffix);
+        }
+
+        // ── JUMP & PARTICLES ──────────────────────────────────────────────
+        function triggerJump() {
+          if (phase === 'prologue') {
+            startVoyage();
+            return;
+          }
+          if (phase !== 'playing' || isAirborne) return;
+          isAirborne = true;
+          jumpVel = JUMP_VELOCITY;
+          playSfx('jump');
+          spawnSplash(SHIP_X + SHIP_W * 0.45, 965, 10, '#eef4ec');
+        }
+
+        function spawnSplash(x, y, count, color = '#d9f0f4') {
+          for (let i = 0; i < count; i++) {
+            const ang = -Math.PI * (0.15 + Math.random() * 0.7);
+            const spd = 160 + Math.random() * 320;
+            splashes.push({
+              x: x + (Math.random() - 0.5) * 90,
+              y: y + (Math.random() - 0.5) * 20,
+              vx: Math.cos(ang) * spd - 90,
+              vy: Math.sin(ang) * spd,
+              size: 6 * (1 + Math.floor(Math.random() * 2)),
+              life: 0,
+              dur: 0.42 + Math.random() * 0.25,
+              color: Math.random() < 0.45 ? '#ffffff' : color,
+            });
+          }
+        }
+
+        function isSafeToSpawnStone() {
+          // Never spawn rocks while an island or its scroll is near/entering the water lane
+          for (const isl of islands) {
+            if (!isl.spawned && Math.abs(voyageTime - isl.data.spawnAt) < 2.2) return false;
+            if (isl.spawned && !isl.passed) {
+              const islandRight = isl.x + isl.w + 260;
+              const islandLeft = isl.x - 260;
+              if (WORLD_W + 60 >= islandLeft && WORLD_W + 60 <= islandRight) return false;
+              const scrollX = isl.x + isl.w * 0.32;
+              if (Math.abs((WORLD_W + 60) - scrollX) < 480) return false;
+            }
+          }
+          return true;
+        }
+
+        function spawnStone() {
+          if (!isSafeToSpawnStone()) return false;
+          const idx = Math.floor(Math.random() * stoneImgs.length);
+          const img = stoneImgs[idx];
+          const w = isReady(img) ? img.naturalWidth : 132;
+          const h = isReady(img) ? img.naturalHeight : 96;
+          stones.push({
+            img,
+            x: WORLD_W + 60,
+            y: 988 - h,
+            w,
+            h,
+            hit: false,
+          });
+          return true;
+        }
+
+        // ── ANIMATED 6x PIXEL WAVE OVERLAYS (exact match to arc3-bg-*) ────
+        function renderAnimatedWaves(palIdx, palFrac, wavePhase) {
+          const pA = WAVE_PALETTES[palIdx];
+          const pB = WAVE_PALETTES[Math.min(WAVE_PALETTES.length - 1, palIdx + 1)];
+
+          const mDk = lerpRgb(pA.mDk, pB.mDk, palFrac);
+          const mMd = lerpRgb(pA.mMd, pB.mMd, palFrac);
+          const mFm = lerpRgb(pA.mFm, pB.mFm, palFrac);
+          const mTp = lerpRgb(pA.mTp, pB.mTp, palFrac);
+
+          const fOut = lerpRgb(pA.fOut, pB.fOut, palFrac);
+          const fB1  = lerpRgb(pA.fB1,  pB.fB1,  palFrac);
+          const fB2  = lerpRgb(pA.fB2,  pB.fB2,  palFrac);
+          const fF1  = lerpRgb(pA.fF1,  pB.fF1,  palFrac);
+          const fF2  = lerpRgb(pA.fF2,  pB.fF2,  palFrac);
+
+          // Back rolling wave (covers island bases cleanly)
+          backWaveCtx.clearRect(0, 0, 320, 40);
+          for (let x = 0; x < 320; x++) {
+            const t = ((x + wavePhase * 0.55) * 2.0 * Math.PI) / 320.0;
+            const peak = 1.0 - Math.abs(Math.sin(t * 5.0));
+            const crestY = Math.round(10 - Math.pow(peak, 1.35) * 5.5 + Math.sin(t * 2.0) * 0.8);
+            backWaveCtx.fillStyle = mDk;
+            backWaveCtx.fillRect(x, crestY + 2, 1, 40 - (crestY + 2));
+            backWaveCtx.fillStyle = peak > 0.72 ? mFm : mMd;
+            backWaveCtx.fillRect(x, crestY + 1, 1, 1);
+            backWaveCtx.fillStyle = peak > 0.72 ? mTp : mFm;
+            backWaveCtx.fillRect(x, crestY, 1, 1);
+          }
+
+          // Front rolling wave (covers ship keel & stone bases cleanly)
+          frontWaveCtx.clearRect(0, 0, 320, 30);
+          for (let x = 0; x < 320; x++) {
+            const t = ((x + wavePhase) * 2.0 * Math.PI) / 320.0;
+            const peak = 1.0 - Math.abs(Math.sin(t * 4.0 + 0.75));
+            const wy = Math.round(15 - Math.pow(peak, 1.4) * 7.5);
+            frontWaveCtx.fillStyle = fOut;
+            frontWaveCtx.fillRect(x, wy - 1, 1, 1);
+            frontWaveCtx.fillStyle = peak > 0.65 ? fF2 : fF1;
+            frontWaveCtx.fillRect(x, wy, 1, 1);
+            frontWaveCtx.fillStyle = peak > 0.65 ? fF1 : fB1;
+            frontWaveCtx.fillRect(x, wy + 1, 1, 1);
+            frontWaveCtx.fillStyle = fB1;
+            frontWaveCtx.fillRect(x, wy + 2, 1, 22 - (wy + 2));
+            frontWaveCtx.fillStyle = fB2;
+            frontWaveCtx.fillRect(x, 22, 1, 8);
+          }
+        }
+
+        // ── UPDATE LOOP ───────────────────────────────────────────────────
+        function update(dt) {
+          elapsed += dt;
+          scrollOffset += dt * (phase === 'playing' ? 110 : 38);
+
+          // Banner & Toast timers
+          if (bannerTimer > 0) {
+            bannerTimer -= dt;
+            if (bannerTimer <= 0) countryBannerEl.classList.remove('visible');
+          }
+          if (toastTimer > 0) {
+            toastTimer -= dt;
+            if (toastTimer <= 0) checkpointToastEl.classList.remove('visible');
+          }
+          if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+          if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+
+          // Smoke puffs from Nagoya Maru "N" funnel
+          if (Math.random() < dt * 5.5) {
+            const shipDrawY = SHIP_BASE_Y - jumpOffset + Math.sin(elapsed * 3.2) * (isAirborne ? 0 : 7);
+            smokePuffs.push({
+              x: SHIP_X + SHIP_W * 0.47,
+              y: shipDrawY + SHIP_H * 0.16,
+              vx: -95 - Math.random() * 45,
+              vy: -38 - Math.random() * 22,
+              size: 12,
+              life: 0,
+              dur: 1.15,
+            });
+          }
+          for (let i = smokePuffs.length - 1; i >= 0; i--) {
+            const p = smokePuffs[i];
+            p.life += dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.size += dt * 16;
+            if (p.life >= p.dur) smokePuffs.splice(i, 1);
+          }
+
+          // Splashes
+          for (let i = splashes.length - 1; i >= 0; i--) {
+            const s = splashes[i];
+            s.life += dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.vy += 980 * dt;
+            if (s.life >= s.dur) splashes.splice(i, 1);
+          }
+
+          // Floating pickup popups
+          for (let i = popups.length - 1; i >= 0; i--) {
+            const pp = popups[i];
+            pp.life += dt;
+            pp.y -= 52 * dt;
+            if (pp.life >= pp.dur) popups.splice(i, 1);
+          }
+
+          if (phase === 'prologue' || phase === 'victory') {
+            renderPrologBackdrop(dt);
+            return;
+          }
+
+          if (phase === 'countdown') {
+            countdownTimer -= dt;
+            let label = '';
+            if (countdownTimer > 2.4) label = '3';
+            else if (countdownTimer > 1.4) label = '2';
+            else if (countdownTimer > 0.4) label = '1';
+            else label = 'GO!';
+
+            if (label !== lastCountdownLabel) {
+              lastCountdownLabel = label;
+              countdownBannerEl.textContent = label;
+              countdownBannerEl.classList.add('visible');
+              countdownBannerEl.classList.toggle('go', label === 'GO!');
+              if (label === 'GO!') playSfx('start');
+              else if (window.ParindraAudio && window.ParindraAudio.playTypeTick) window.ParindraAudio.playTypeTick();
+            }
+
+            if (countdownTimer <= 0) {
+              countdownBannerEl.classList.remove('visible', 'go');
+              phase = 'playing';
+              showBanner('INDONESIA · SURABAYA', 2.8);
+            }
+            return;
+          }
+
+          // Advance 3-minute voyage timer
+          voyageTime += dt;
+          updateTimerHud();
+          if (voyageTime >= TOTAL_DURATION) {
+            voyageTime = TOTAL_DURATION;
+            finishVoyage();
+            return;
+          }
+
+          // Ship jump physics
+          if (isAirborne) {
+            jumpOffset += jumpVel * dt;
+            jumpVel -= GRAVITY * dt;
+            if (jumpOffset <= 0) {
+              jumpOffset = 0;
+              jumpVel = 0;
+              isAirborne = false;
+              spawnSplash(SHIP_X + SHIP_W * 0.5, 968, 12, '#d8eff2');
+            }
+          }
+
+          // Update 9 islands & their front scrolls
+          let nextUpcoming = null;
+          for (const isl of islands) {
+            if (!isl.spawned && voyageTime >= isl.data.spawnAt) {
+              isl.spawned = true;
+              const natW = isReady(isl.img) ? isl.img.naturalWidth : 1240;
+              const natH = isReady(isl.img) ? isl.img.naturalHeight : 660;
+              // Scale islands so high-res (~1325px) draw near 1:1 and smaller placeholders scale nicely up without clipping top
+              const targetScale = Math.min(1300 / natW, 700 / natH);
+              isl.w = Math.round(natW * targetScale);
+              isl.h = Math.round(natH * targetScale);
+              isl.x = WORLD_W + 40;
+            }
+
+            if (isl.spawned && !isl.passed) {
+              if (isl.data.isFinish) {
+                // Finish Indonesia glides in and stops cleanly flush on the far right of the screen!
+                const stopX = WORLD_W - isl.w;
+                if (isl.x > stopX) {
+                  isl.x = Math.max(stopX, isl.x - ISLAND_SPEED * dt);
+                }
+              } else {
+                isl.x -= ISLAND_SPEED * dt;
+              }
+
+              // Show country banner when island enters clearly on screen
+              if (!isl.bannerShown && isl.x < WORLD_W - 220) {
+                isl.bannerShown = true;
+                const cname = isEn ? isl.data.nameEn : isl.data.nameId;
+                if (isl.data.hasLetter) {
+                  showBanner(UI.passingCountry(isl.data.countryNum, FOREIGN_COUNT, cname), 3.6);
+                  voyageStatusEl.textContent = UI.passingCountry(isl.data.countryNum, FOREIGN_COUNT, cname);
+                } else if (isl.data.isFinish) {
+                  showBanner(UI.returningHome, 4.5);
+                  voyageStatusEl.textContent = UI.returningHome;
+                }
+              }
+
+              // Diplomatic Letter positioned in front of each foreign island (auto-collected, no jump needed!)
+              const scrollX = isl.x + isl.w * 0.32;
+              if (isl.data.hasLetter && !isl.scrollCollected && scrollX <= SHIP_X + SHIP_W * 0.82) {
+                isl.scrollCollected = true;
+                checkpointIdx = Math.max(checkpointIdx, isl.idx);
+                updateScrollsHud();
+                playSfx('pickup');
+                const gotCount = islands.filter((it) => it.data.hasLetter && it.scrollCollected).length;
+                popups.push({
+                  text: UI.scrollPickup(gotCount, FOREIGN_COUNT),
+                  x: SHIP_X + SHIP_W * 0.65,
+                  y: SHIP_BASE_Y + 30,
+                  life: 0,
+                  dur: 1.5,
+                });
+                try {
+                  inventory.addItem({
+                    id: 'arc3-diplomatic-letter',
+                    name: UI.invName(gotCount, FOREIGN_COUNT),
+                    icon: '../arc%203/map-scroll.png',
+                  });
+                } catch {}
+              }
+
+              if (isl.x + isl.w < -120) {
+                isl.passed = true;
+              }
+            }
+
+            if (!isl.passed && !nextUpcoming) nextUpcoming = isl;
+          }
+
+          if (nextUpcoming && !nextUpcoming.bannerShown) {
+            const cname = isEn ? nextUpcoming.data.nameEn : nextUpcoming.data.nameId;
+            voyageStatusEl.textContent = UI.sailingToward(cname);
+          } else if (!nextUpcoming) {
+            voyageStatusEl.textContent = UI.finalStretch;
+          }
+
+          // Spawn & move stone obstacles (never near an island or scroll!)
+          const progress = voyageTime / TOTAL_DURATION;
+          const stoneSpeed = 490 + progress * 95; // Readable arcade speed (490 -> 585 px/s)
+          nextStoneTimer -= dt;
+          if (nextStoneTimer <= 0 && voyageTime < TOTAL_DURATION - 5.0) {
+            if (spawnStone()) {
+              nextStoneTimer = 2.6 + Math.random() * 1.3 - progress * 0.3;
+            } else {
+              nextStoneTimer = 0.5; // Re-check shortly once island/scroll clears
+            }
+          }
+
+          // Tight, forgiving ship hitbox (center lower keel so bow/stern tips never snag unfairly)
+          const shipDrawY = SHIP_BASE_Y - jumpOffset;
+          const shipBox = {
+            x: SHIP_X + SHIP_W * 0.30,
+            y: shipDrawY + SHIP_H * 0.56,
+            w: SHIP_W * 0.40,
+            h: SHIP_H * 0.34,
+          };
+
+          for (let i = stones.length - 1; i >= 0; i--) {
+            const st = stones[i];
+            st.x -= stoneSpeed * dt;
+
+            // Forgiving stone hitbox (inner 60%)
+            if (!st.hit && invulnTimer <= 0) {
+              const stBox = {
+                x: st.x + st.w * 0.22,
+                y: st.y + st.h * 0.22,
+                w: st.w * 0.56,
+                h: st.h * 0.68,
+              };
+              const overlap =
+                shipBox.x < stBox.x + stBox.w &&
+                shipBox.x + shipBox.w > stBox.x &&
+                shipBox.y < stBox.y + stBox.h &&
+                shipBox.y + shipBox.h > stBox.y;
+
+              if (overlap) {
+                st.hit = true;
+                hearts = Math.max(0, hearts - 1);
+                updateHeartsHud();
+                invulnTimer = 1.6;
+                shakeTimer = 0.28;
+                playSfx('hit');
+                spawnSplash(st.x + st.w * 0.5, st.y + st.h * 0.4, 24, '#e6f6fa');
+                if (hearts <= 0) {
+                  respawnAtCheckpoint();
+                  break;
+                }
+              }
+            }
+
+            if (st.x + st.w < -140) stones.splice(i, 1);
+          }
+        }
+
+        // ── DRAW LOOP ─────────────────────────────────────────────────────
+        function draw() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cw = canvas.width;
+          const ch = canvas.height;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#0d1522';
+          ctx.fillRect(0, 0, cw, ch);
+
+          // Fit 1920x1080 nicely into viewport (cover/contain balanced: contain with clean framing)
+          const scale = Math.min(cw / WORLD_W, ch / WORLD_H);
+          const offX = (cw - WORLD_W * scale) * 0.5;
+          const offY = (ch - WORLD_H * scale) * 0.5;
+          const shakeX = shakeTimer > 0 ? (Math.random() - 0.5) * 14 : 0;
+          const shakeY = shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+
+          ctx.save();
+          ctx.translate(offX + shakeX * scale, offY + shakeY * scale);
+          ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.rect(0, 0, WORLD_W, WORLD_H);
+          ctx.clip();
+          ctx.imageSmoothingEnabled = false;
+
+          // 1. Time-of-day crossfading seamless scrolling sky & sea (Morning -> Afternoon -> Evening -> Midnight)
+          const todProgress = Math.min(1, voyageTime / TOTAL_DURATION) * 3.0; // 0..3
+          const palIdx = Math.min(2, Math.floor(todProgress));
+          const palFrac = todProgress - palIdx;
+
+          const bgScrollX = Math.floor((scrollOffset * 0.35) % WORLD_W);
+          const drawTiledBg = (img, alpha) => {
+            if (!isReady(img) || alpha <= 0.005) return;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(img, -bgScrollX, 0, WORLD_W + 2, WORLD_H);
+            ctx.drawImage(img, WORLD_W - bgScrollX - 1, 0, WORLD_W + 2, WORLD_H);
+            ctx.restore();
+          };
+          drawTiledBg(bgImgs[palIdx], 1);
+          drawTiledBg(bgImgs[palIdx + 1], palFrac);
+
+          // 2. Descending 12-frame pixel sun strip (top -> swallowed by horizon during Morning -> Evening)
+          if (isReady(sunStripImg) && voyageTime < TOTAL_DURATION * 0.84) {
+            const sunT = Math.min(1, voyageTime / (TOTAL_DURATION * 0.80));
+            const frame = Math.min(11, Math.floor(sunT * 12));
+            const frameW = sunStripImg.naturalWidth / 12;
+            const frameH = sunStripImg.naturalHeight;
+            const sunX = 1360;
+            ctx.drawImage(sunStripImg, frame * frameW, 0, frameW, frameH, sunX, 0, frameW, frameH);
+          }
+
+          // 3. Passing Historical Islands (behind the back wave — flags baked directly into island art)
+          for (const isl of islands) {
+            if (!isl.spawned || isl.passed) continue;
+            if (isReady(isl.img)) {
+              const drawY = 944 - isl.h;
+              ctx.drawImage(isl.img, Math.round(isl.x), Math.round(drawY), isl.w, isl.h);
+            }
+          }
+
+          // 4. Animated 6x pixelated back wave (tucks island bases naturally in the ocean)
+          const wavePhase = scrollOffset * 0.42;
+          renderAnimatedWaves(palIdx, palFrac, wavePhase);
+          ctx.drawImage(backWaveCanvas, 0, 840, WORLD_W, 240);
+
+          // 5. Collectible Diplomatic Letters floating in front of each foreign island (no jump needed to collect!)
+          for (const isl of islands) {
+            if (!isl.data.hasLetter || !isl.spawned || isl.passed || isl.scrollCollected || !isReady(scrollImg)) continue;
+            const scrollX = isl.x + isl.w * 0.32;
+            const bob = Math.sin(elapsed * 4.5 + isl.idx) * 10;
+            const sSize = 96;
+            const sx = Math.round(scrollX - sSize * 0.5);
+            const sy = Math.round(845 - sSize * 0.5 + bob);
+            // Soft circular golden glow behind scroll
+            const glow = ctx.createRadialGradient(scrollX, 845 + bob, 10, scrollX, 845 + bob, 64);
+            glow.addColorStop(0, 'rgba(255, 232, 145, 0.45)');
+            glow.addColorStop(1, 'rgba(255, 232, 145, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(scrollX, 845 + bob, 64, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.drawImage(scrollImg, sx, sy, sSize, sSize);
+          }
+
+          // 6. Stone obstacles
+          for (const st of stones) {
+            if (isReady(st.img)) {
+              ctx.drawImage(st.img, Math.round(st.x), Math.round(st.y), st.w, st.h);
+            }
+          }
+
+          // 7. Funnel pixel smoke puffs
+          for (const p of smokePuffs) {
+            const al = Math.max(0, 0.55 * (1 - p.life / p.dur));
+            ctx.fillStyle = `rgba(235, 232, 224, ${al.toFixed(2)})`;
+            const sz = Math.round(p.size / 6) * 6;
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), sz, sz);
+          }
+
+          // 8. Nagoya Maru + mini Dr. Soetomo (with gentle wave bob, jump tilt, and invuln blink)
+          if (isReady(shipImg)) {
+            const blinkHide = invulnTimer > 0 && Math.floor(elapsed * 16) % 2 === 0;
+            if (!blinkHide) {
+              const bob = isAirborne ? 0 : Math.sin(elapsed * 3.2) * 7;
+              const shipY = SHIP_BASE_Y - jumpOffset + bob;
+              const tilt = isAirborne
+                ? Math.max(-0.14, Math.min(0.12, -jumpVel * 0.00014))
+                : Math.sin(elapsed * 3.2 + 0.6) * 0.02;
+
+              ctx.save();
+              ctx.translate(SHIP_X + SHIP_W * 0.5, shipY + SHIP_H * 0.65);
+              ctx.rotate(tilt);
+              // Smooth crisp draw for 80% ship scale
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(shipImg, -SHIP_W * 0.5, -SHIP_H * 0.65, SHIP_W, SHIP_H);
+              ctx.restore();
+              ctx.imageSmoothingEnabled = false;
+            }
+          }
+
+          // 9. Animated 6x pixelated front wave (laps cleanly over the ship keel & stone bases)
+          ctx.drawImage(frontWaveCanvas, 0, 900, WORLD_W, 180);
+
+          // 10. Water splash droplets
+          for (const s of splashes) {
+            const al = Math.max(0, 1 - s.life / s.dur);
+            ctx.save();
+            ctx.globalAlpha = al;
+            ctx.fillStyle = s.color;
+            ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+            ctx.restore();
+          }
+
+          // 11. Floating scroll pickup text popups
+          for (const pp of popups) {
+            const al = Math.max(0, 1 - pp.life / pp.dur);
+            ctx.save();
+            ctx.globalAlpha = al;
+            ctx.font = '700 28px "PixelOperator", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1d1b18';
+            ctx.fillText(pp.text, pp.x + 3, pp.y + 3);
+            ctx.fillStyle = '#f6d573';
+            ctx.fillText(pp.text, pp.x, pp.y);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          prologBgCanvas.width = window.innerWidth;
+          prologBgCanvas.height = window.innerHeight;
+        }
+
+        function loop(now) {
+          const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+          lastTime = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        // ── INPUTS (PROLOG + JUMP ONLY!) ──────────────────────────────────
+        prologCard.addEventListener('click', () => {
+          if (phase !== 'playing' && !prologTypingDone) finishPrologTyping();
+        });
+        startBtn.addEventListener('click', () => {
+          if (prologTypingDone) startVoyage();
+          else finishPrologTyping();
+        });
+
+        jumpBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          jumpBtn.classList.add('active');
+          triggerJump();
+        });
+        jumpBtn.addEventListener('pointerup', () => jumpBtn.classList.remove('active'));
+        jumpBtn.addEventListener('pointerleave', () => jumpBtn.classList.remove('active'));
+
+        window.addEventListener('keydown', (event) => {
+          const k = event.key.toLowerCase();
+          if (phase === 'prologue' || phase === 'victory') {
+            if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
+              event.preventDefault();
+              if (!prologTypingDone) finishPrologTyping();
+              else startVoyage();
+            }
+            return;
+          }
+          if (phase === 'countdown') return;
+          if (event.code === 'Space' || event.key === 'ArrowUp' || k === 'w') {
+            event.preventDefault();
+            if (!event.repeat) triggerJump();
+          } else if (k === 'f') {
+            event.preventDefault();
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else document.documentElement.requestFullscreen().catch(() => {});
+          }
+        });
+
+        window.addEventListener('resize', resize);
+
+        inventory.mount({ assetPrefix: ASSETS });
+        if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
+        if (window.ParindraAudio) window.ParindraAudio.start('prologue');
+        resize();
+        startPrologTyping(UI.prologParagraphs, UI.startSuffix);
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
