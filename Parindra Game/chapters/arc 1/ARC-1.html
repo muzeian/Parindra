@@ -1,0 +1,1935 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Nostalgia Dr. Soetomo mengumpulkan lembaran foto kenangan Kongres Fusi B.O.-P.B.I. di Solo, Desember 1935." />
+    <title>Parindra — Kelahiran Parindra</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --ink: #1d1715;
+        --paper: #f0dfb3;
+        --paper-warm: #e6cfa0;
+        --gold: #f5c65a;
+        --red: #8f4937;
+        --crimson: #8f2d2a;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; }
+      body {
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "PixelOperator", monospace;
+        user-select: none;
+      }
+
+      button { font: inherit; }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .hud {
+        position: fixed;
+        z-index: 3;
+        top: clamp(12px, 2vw, 22px);
+        left: 50%;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .hud.hidden { display: none; }
+
+      .photo-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px 10px;
+        min-width: min(370px, calc(100vw - 28px));
+        border: 3px solid var(--ink);
+        background: rgba(29, 23, 21, 0.9);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .photo-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        width: 100%;
+      }
+
+      .photo-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gold);
+        font-size: clamp(13px, 1.25vw, 17px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .photo-mini-icon {
+        display: inline-block;
+        width: 18px;
+        height: 15px;
+        border: 2px solid var(--paper);
+        background: linear-gradient(180deg, #9a7450 0%, #5c3f28 100%);
+        box-shadow: 2px 2px 0 #000;
+      }
+
+      .photo-count {
+        color: var(--paper);
+        font-size: clamp(14px, 1.35vw, 18px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .photo-slots {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+
+      .photo-slot {
+        height: 14px;
+        border: 2px solid var(--ink);
+        background: rgba(240, 223, 179, 0.14);
+        box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+      }
+
+      .photo-slot.filled {
+        background: linear-gradient(180deg, #fce28b 0%, var(--gold) 58%, #c98f32 100%);
+        animation: slotPop 0.35s steps(4, end);
+      }
+
+      .photo-objective {
+        color: var(--paper-warm);
+        font-size: clamp(12px, 1.1vw, 15px);
+        letter-spacing: 0.05em;
+        text-align: center;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      /* Balon kata prolog tepat di atas kepala Dr. Soetomo. */
+      .speech-bubble {
+        position: fixed;
+        z-index: 12;
+        width: min(500px, calc(100vw - 28px));
+        padding: 14px 18px 12px;
+        border: 3px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.52);
+        cursor: pointer;
+        animation: bubblePop 0.32s steps(4, end) both;
+      }
+
+      .speech-bubble.hidden { display: none; }
+
+      .speech-bubble::after {
+        content: "";
+        position: absolute;
+        left: var(--tail-x, 50%);
+        bottom: -15px;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border-left: 12px solid transparent;
+        border-right: 12px solid transparent;
+        border-top: 15px solid var(--ink);
+      }
+
+      .speech-bubble::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        left: var(--tail-x, 50%);
+        bottom: -10px;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border-left: 9px solid transparent;
+        border-right: 9px solid transparent;
+        border-top: 12px solid var(--paper);
+      }
+
+      .speech-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid rgba(29, 23, 21, 0.2);
+      }
+
+      .speech-name {
+        color: var(--crimson);
+        font-size: clamp(13px, 1.25vw, 16px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .speech-step {
+        color: #5d4736;
+        font-size: clamp(12px, 1.1vw, 14px);
+        font-weight: 700;
+      }
+
+      .speech-text {
+        margin: 0;
+        color: var(--ink);
+        font-size: clamp(16px, 1.55vw, 20px);
+        line-height: 1.4;
+      }
+
+      .speech-next {
+        margin-top: 8px;
+        color: #6b3424;
+        font-size: clamp(12px, 1.15vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: right;
+        text-transform: uppercase;
+      }
+
+      .zone-message {
+        position: fixed;
+        z-index: 4;
+        bottom: clamp(18px, 3vw, 38px);
+        left: 50%;
+        max-width: min(520px, calc(100vw - 36px));
+        margin: 0;
+        padding: 8px 14px;
+        transform: translate(-50%, 16px);
+        border: 3px solid var(--ink);
+        background: var(--paper);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.42);
+        color: var(--ink);
+        font-size: clamp(12px, 1.3vw, 16px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        opacity: 0;
+        text-align: center;
+        text-transform: uppercase;
+        pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+      }
+
+      .zone-message.visible { opacity: 1; transform: translate(-50%, 0); }
+
+      .controls {
+        position: fixed;
+        z-index: 4;
+        left: clamp(16px, 3vw, 40px);
+        bottom: clamp(16px, 3vw, 36px);
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        grid-template-rows: repeat(2, 44px);
+        gap: 4px;
+        touch-action: none;
+      }
+
+      .controls.hidden { display: none; }
+
+      .control {
+        display: grid;
+        width: 48px;
+        height: 44px;
+        padding: 0;
+        place-items: center;
+        border: 3px solid var(--ink);
+        background: var(--red);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.42);
+        color: var(--paper);
+        cursor: pointer;
+        font-size: 21px;
+        line-height: 1;
+        transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+      }
+
+      .control:hover, .control:focus-visible { background: #b86443; }
+      .control:active, .control.active {
+        transform: translate(3px, 3px);
+        box-shadow: none;
+        background: #613123;
+      }
+      .control:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .up { grid-column: 2; grid-row: 1; }
+      .left { grid-column: 1; grid-row: 2; }
+      .down { grid-column: 2; grid-row: 2; }
+      .right { grid-column: 3; grid-row: 2; }
+
+      .photo-modal {
+        position: fixed;
+        z-index: 14;
+        inset: 0;
+        display: grid;
+        padding: clamp(14px, 2.8vw, 34px);
+        place-items: center;
+        background: rgba(16, 11, 9, 0.86);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease;
+      }
+
+      .photo-modal.open { opacity: 1; pointer-events: auto; }
+
+      .photo-dialog {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: min(820px, 96vw);
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        padding: clamp(14px, 2vw, 22px);
+        border: 4px solid var(--ink);
+        background: #2b201a;
+        box-shadow: 0 0 0 2px var(--gold), 8px 8px 0 rgba(0, 0, 0, 0.65);
+      }
+
+      .photo-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid rgba(245, 198, 90, 0.32);
+      }
+
+      .photo-head h2 {
+        margin: 0;
+        color: var(--gold);
+        font-size: clamp(19px, 2.2vw, 28px);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 0 #000;
+      }
+
+      .photo-badge {
+        color: var(--paper-warm);
+        font-size: clamp(13px, 1.3vw, 16px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .photo-frame {
+        display: grid;
+        place-items: center;
+        padding: 10px;
+        border: 4px solid var(--ink);
+        background: #f2e5c6;
+        box-shadow: inset 0 0 0 2px #c8b082;
+      }
+
+      .photo-frame img {
+        display: block;
+        max-width: 100%;
+        max-height: min(46vh, 420px);
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .photo-caption-box {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px;
+        border: 2px solid rgba(245, 198, 90, 0.25);
+        background: rgba(18, 13, 11, 0.68);
+      }
+
+      .photo-quote-line {
+        margin: 0;
+        color: var(--gold);
+        font-size: clamp(15px, 1.5vw, 19px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      .photo-quote-line.hidden { display: none; }
+
+      .photo-caption {
+        margin: 0;
+        color: var(--paper);
+        font-size: clamp(16px, 1.6vw, 20px);
+        line-height: 1.44;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .photo-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .nav-group { display: flex; gap: 8px; }
+      .nav-group.hidden { visibility: hidden; }
+
+      .modal-btn {
+        min-height: 38px;
+        padding: 8px 14px;
+        border: 3px solid var(--ink);
+        background: var(--red);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.42);
+        color: var(--paper);
+        cursor: pointer;
+        font-size: clamp(13px, 1.35vw, 16px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .modal-btn.primary { background: var(--paper); color: var(--ink); }
+      .modal-btn:hover, .modal-btn:focus-visible { background: var(--gold); color: var(--ink); }
+      .modal-btn:disabled { background: #5a473a; color: #a79680; box-shadow: none; cursor: default; }
+      .modal-btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+      /* Prolog transisi menuju Surabaya (bergaya sama seperti prolog di Homepage). */
+      .next-prologue {
+        position: fixed;
+        inset: 0;
+        z-index: 18;
+        display: grid;
+        place-items: center;
+        padding: clamp(16px, 3vw, 36px);
+      }
+
+      .next-prologue.hidden { display: none; }
+
+      #interludeBgCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .next-prologue-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(16px, 2.5vh, 26px);
+        width: min(760px, 94vw);
+        max-height: 94vh;
+      }
+
+      .emblem-showcase {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(190px, 29vh, 256px);
+        height: clamp(190px, 29vh, 256px);
+      }
+
+      #interludeGlowCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        pointer-events: none;
+      }
+
+      .emblem-medallion {
+        position: relative;
+        z-index: 2;
+        width: 68%;
+        height: 68%;
+        padding: clamp(18px, 2.8vh, 26px);
+        display: grid;
+        place-items: center;
+        border: none;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 42%, #faf4e6 0%, #f2ebdc 74%, #e2d3b1 100%);
+        overflow: hidden;
+        animation: logoHover 2.6s steps(4, end) infinite;
+      }
+
+      .emblem-medallion img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .interlude-card {
+        width: 100%;
+        padding: clamp(16px, 2.4vw, 24px) clamp(20px, 3.2vw, 32px);
+        background: rgba(24, 19, 16, 0.72);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+        cursor: pointer;
+      }
+
+      .interlude-body {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(12px, 1.8vh, 18px);
+        min-height: clamp(118px, 18vh, 164px);
+        text-align: center;
+      }
+
+      .interlude-body p {
+        margin: 0;
+        color: #f2ebdc;
+        font-size: clamp(17px, 1.85vw, 24px);
+        line-height: 1.46;
+        text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.78);
+      }
+
+      .interlude-body p.cta-line { color: #e8d5a8; }
+
+      .type-cursor {
+        display: inline-block;
+        width: 0.55em;
+        height: 0.92em;
+        margin-left: 3px;
+        vertical-align: -0.08em;
+        background: var(--gold);
+        animation: cursorBlink 0.7s steps(2, end) infinite;
+      }
+
+      .interlude-start-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .interlude-start-row.ready {
+        pointer-events: auto;
+        animation: fadeStepIn 0.45s steps(4, end) forwards;
+      }
+
+      .interlude-start-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: clamp(11px, 1.6vh, 15px) clamp(22px, 3vw, 34px);
+        border: 3px solid var(--ink);
+        background: #f2ebdc;
+        color: var(--ink);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.6);
+        font: 700 clamp(17px, 1.9vw, 24px)/1 "PixelOperator", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        animation: promptPulse 1.15s steps(3, end) infinite;
+      }
+
+      .interlude-start-btn:hover,
+      .interlude-start-btn:focus-visible {
+        background: var(--gold);
+      }
+
+      .keycap {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.55em;
+        padding: 3px 7px 2px;
+        border: 2px solid var(--ink);
+        background: var(--crimson);
+        color: #f2ebdc;
+        box-shadow: 2px 2px 0 var(--ink);
+        font-family: inherit;
+        font-weight: 700;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @keyframes slotPop {
+        0% { transform: scaleY(0.4); filter: brightness(1.5); }
+        100% { transform: scaleY(1); filter: brightness(1); }
+      }
+
+      @keyframes bubblePop {
+        0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes fadeStepIn {
+        0% { opacity: 0; transform: translateY(8px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes logoHover {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+
+      @keyframes promptPulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+
+      @keyframes cursorBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      @media (max-width: 620px) {
+        .photo-bar { min-width: calc(100vw - 20px); padding: 7px 11px 8px; }
+        .controls { left: 10px; bottom: 10px; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 39px); gap: 3px; }
+        .control { width: 42px; height: 39px; font-size: 18px; }
+        .zone-message { bottom: 106px; }
+        .photo-frame img { max-height: 38vh; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Ruang aula kongres 1935 tempat Dr. Soetomo mengumpulkan lembaran foto kenangan"></canvas>
+
+    <div class="hud" id="hudBar" aria-hidden="true">
+      <div class="photo-bar" role="status" aria-label="Progres pengumpulan foto kenangan">
+        <div class="photo-top">
+          <span class="photo-label">
+            <span class="photo-mini-icon"></span>
+            <span id="photoBarLabel">Foto Kenangan 1935</span>
+          </span>
+          <span class="photo-count" id="photoCount">0 / 6</span>
+        </div>
+        <div class="photo-slots" id="photoSlots">
+          <div class="photo-slot"></div>
+          <div class="photo-slot"></div>
+          <div class="photo-slot"></div>
+          <div class="photo-slot"></div>
+          <div class="photo-slot"></div>
+          <div class="photo-slot"></div>
+        </div>
+        <div class="photo-objective" id="photoObjective"></div>
+      </div>
+    </div>
+
+    <div class="speech-bubble" id="speechBubble" role="dialog" aria-live="polite">
+      <div class="speech-head">
+        <span class="speech-name">Dr. Soetomo</span>
+        <span class="speech-step" id="speechStep">1 / 2</span>
+      </div>
+      <p class="speech-text" id="speechText"></p>
+      <div class="speech-next" id="speechNext"></div>
+    </div>
+
+    <p class="zone-message" id="zoneMessage" aria-live="polite"></p>
+
+    <div class="controls" id="dpadControls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
+    </div>
+
+    <section class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoTitle" aria-hidden="true">
+      <div class="photo-dialog">
+        <header class="photo-head">
+          <h2 id="photoTitle"></h2>
+          <span class="photo-badge" id="photoBadge"></span>
+        </header>
+        <div class="photo-frame">
+          <img id="modalPhotoImg" src="../../assets/Pixelated/1.png" alt="Foto kenangan 1935" />
+        </div>
+        <div class="photo-caption-box">
+          <p class="photo-quote-line hidden" id="photoQuoteLine"></p>
+          <p class="photo-caption" id="photoCaption"></p>
+        </div>
+        <footer class="photo-footer">
+          <div class="nav-group hidden" id="galleryNav">
+            <button class="modal-btn" id="prevPhotoBtn" type="button"></button>
+            <button class="modal-btn" id="nextPhotoBtn" type="button"></button>
+          </div>
+          <button class="modal-btn primary" id="closePhotoBtn" type="button"></button>
+        </footer>
+      </div>
+    </section>
+
+    <section class="next-prologue hidden" id="nextPrologue" aria-label="Prolog Rapat Akbar GNI Surabaya">
+      <canvas id="interludeBgCanvas" aria-hidden="true"></canvas>
+      <div class="next-prologue-wrap">
+        <div class="emblem-showcase">
+          <canvas id="interludeGlowCanvas" width="72" height="72" aria-hidden="true"></canvas>
+          <div class="emblem-medallion">
+            <img src="../arc%202/Corong.png" alt="Corong Rapat Akbar GNI" />
+          </div>
+        </div>
+        <div class="interlude-card" id="interludeCard">
+          <div class="interlude-body">
+            <p id="interludeP1"></p>
+            <p id="interludeP2" class="cta-line"></p>
+          </div>
+        </div>
+        <div class="interlude-start-row" id="interludeStartRow">
+          <button class="interlude-start-btn" id="interludeStartBtn" type="button" disabled>
+            <span id="interludeStartPrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="interludeStartSuffix">untuk Mulai</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <script src="../../js/i18n.js"></script>
+    <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const { WORLD, SIZE: PLAYER, KEY_MAP: keyMap, inventory } = window.ParindraPlayer;
+        const i18n = window.ParindraI18n;
+        const isEn = i18n.getLang() === 'en';
+        const ASSETS = '../../assets/';
+
+        const STAGE = { left: 327, right: 1572, top: 758, bottom: 788, frontY: 918 };
+
+        const UI = isEn ? {
+          pageTitle: 'Parindra — Birth of Parindra',
+          barLabel: '1935 Memory Photos',
+          objective: 'Gather 6 scattered photos on the floor & stage · Space to jump',
+          objectiveDone: 'All 6 memories gathered!',
+          bubbleLines: [
+            'This hall always brings me back to December 24–25, 1935 in Solo, when Boedi Oetomo and PBI united into Parindra for the people.',
+            'Amid tireless days at CBZ, Simpang Dukuh No. 12, and NIAS, these scattered photos made it all worthwhile. Let me collect all six.',
+          ],
+          bubbleNext: 'Press [E] to continue ▸',
+          bubbleStart: 'Press [E] to explore ▸',
+          takePrompt: (title) => `Press E to pick up photo · ${title}`,
+          photoBadge: (id, total) => `Photo ${id} / ${total}`,
+          galleryBadge: (idx, total) => `Collection ${idx} / ${total}`,
+          prev: '← Previous',
+          next: 'Next →',
+          saveBtn: 'Keep Memory [E]',
+          closeBtn: 'Close [E]',
+          invName: (n) => `Solo 1935 Photos (${n}/6)`,
+          interludeParagraphs: [
+            'February 1936. The spirit of Parindra\'s birth echoes across Surabaya. Around three thousand citizens and movement leaders pack the Pendopo of Gedung Nasional Indonesia for a grand public rally.',
+            'Now, explore the Pendopo grounds, speak with the citizens gathered there, hear Parindra\'s people-centered programs, and collect all five Corong horns of the movement.',
+          ],
+          startPrefix: 'Press',
+          startSuffix: 'to Continue',
+          nextTitle: 'Surabaya',
+          nextSubtitle: 'February 1936',
+        } : {
+          pageTitle: 'Parindra — Kelahiran Parindra',
+          barLabel: 'Foto Kenangan 1935',
+          objective: 'Kumpulkan 6 foto tercecer di lantai & panggung · Spasi lompat',
+          objectiveDone: 'Semua 6 foto kenangan terkumpul!',
+          bubbleLines: [
+            'Gedung ini selalu membawaku kembali ke 24–25 Desember 1935 di Solo, saat Boedi Oetomo dan PBI melebur menjadi Parindra demi rakyat.',
+            'Di tengah padatnya hari di CBZ, Simpang Dukuh No. 12, dan NIAS, foto-foto tercecer di sini membuat semua lelah terbayar. Mari kukumpulkan keenamnya.',
+          ],
+          bubbleNext: 'Tekan [E] untuk lanjut ▸',
+          bubbleStart: 'Tekan [E] untuk mulai ▸',
+          takePrompt: (title) => `Tekan E untuk mengambil foto · ${title}`,
+          photoBadge: (id, total) => `Foto ${id} / ${total}`,
+          galleryBadge: (idx, total) => `Koleksi ${idx} / ${total}`,
+          prev: '← Sebelumnya',
+          next: 'Berikutnya →',
+          saveBtn: 'Simpan Kenangan [E]',
+          closeBtn: 'Tutup [E]',
+          invName: (n) => `Foto Solo 1935 (${n}/6)`,
+          interludeParagraphs: [
+            'Februari 1936. Gema kelahiran Parindra menggema hingga Surabaya. Sekitar tiga ribu warga dan tokoh pergerakan memadati Pendopo Gedung Nasional Indonesia dalam Rapat Akbar penuh harapan.',
+            'Kini, jelajahi halaman Pendopo GNI, sapa para warga yang hadir, dengarkan gagasan kerakyatan Parindra, dan kumpulkan seluruh Corong suara perjuangan.',
+          ],
+          startPrefix: 'Tekan',
+          startSuffix: 'untuk Lanjut',
+          nextTitle: 'Surabaya',
+          nextSubtitle: 'Februari 1936',
+        };
+
+        document.title = UI.pageTitle;
+
+        // 6 lembaran foto kenangan tersebar di lantai & panggung (tanpa istilah yang dilarang).
+        const PHOTOS = [
+          {
+            id: 1,
+            src: ASSETS + 'Pixelated/1.png',
+            title: isEn ? 'Gate of Unity' : 'Gerbang Persatuan',
+            quote: '"CONGRES-FUSIE B.O.-P.B.I 24-25 DEC \'35."',
+            caption: isEn
+              ? 'That banner stretched proudly across the entrance of Societeit Habiprojo. On December 24–25, 1935, two great currents—Boedi Oetomo and Persatuan Bangsa Indonesia—finally merged into one. I still remember the year-end air in Soerakarta feeling warm with hope.'
+              : 'Spanduk itu membentang gagah di pintu masuk Societeit Habiprojo. Pada 24–25 Desember 1935 itu, dua arus besar—Boedi Oetomo dan Persatuan Bangsa Indonesia—akhirnya melebur menjadi satu. Saya masih ingat betul udara akhir tahun di Soerakarta yang terasa hangat oleh harapan.',
+            x: 560, y: 1005, onStage: false, tilt: -0.14, phase: 0.2,
+          },
+          {
+            id: 2,
+            src: ASSETS + 'Pixelated/2.png',
+            title: isEn ? 'A New Mandate' : 'Amanah Baru',
+            quote: '',
+            caption: isEn
+              ? 'I stand second from the right, while Woerjaningrat stands second from the left. At this fusion congress, Partai Indonesia Raja (Parindra) was formally born. The mandate of Chairman fell upon my shoulders, with Woerjaningrat as Vice Chairman. The road ahead was steep, yet alongside him, our stride felt far steadier.'
+              : 'Saya berdiri di urutan kedua dari kanan, sementara Woerjaningrat di urutan kedua dari kiri. Di kongres peleburan inilah Partai Indonesia Raja (Parindra) resmi berdiri. Amanah sebagai Ketua jatuh ke pundak saya, dengan Woerjaningrat sebagai Wakil Ketua. Jalan di depan tentu terjal, namun bersamanya, langkah ini terasa jauh lebih mantap.',
+            x: 408, y: 774, onStage: true, tilt: 0.12, phase: 1.1,
+          },
+          {
+            id: 3,
+            src: ASSETS + 'Pixelated/3.png',
+            title: isEn ? 'Hope in Youth' : 'Harapan di Tangan Pemuda',
+            quote: '',
+            caption: isEn
+              ? 'The ranks of Pandu Surya Wirawan Soerakarta unfurled their banner with pride. As Parindra\'s youth wing, in their eyes I saw the future of our nation. As long as such youthful spirit keeps burning, our struggle will never fade.'
+              : 'Barisan Pandu Surya Wirawan Soerakarta membentangkan bendera mereka dengan penuh kebanggaan. Sebagai organisasi sayap pemuda Parindra, di mata merekalah saya melihat masa depan bangsa ini. Selama semangat muda seperti ini terus menyala, perjuangan kami tak akan pernah padam.',
+            x: 1355, y: 980, onStage: false, tilt: 0.16, phase: 2.0,
+          },
+          {
+            id: 4,
+            src: ASSETS + 'Pixelated/4.png',
+            title: isEn ? 'Salute in the Hall' : 'Penghormatan di Aula',
+            quote: '',
+            caption: isEn
+              ? 'As we stepped onto the stage in the Societeit Habiprojo hall, the congress delegates raised their hands together in a solemn gesture of respect. Seeing the sincerity and resolve on their faces, I knew we could never let down such deep trust.'
+              : 'Saat kami melangkah naik ke panggung di aula Societeit Habiprojo, para peserta kongres serentak mengangkat tangan memberi penghormatan. Melihat ketulusan dan kesungguhan di wajah mereka, saya sadar betul bahwa kepercayaan sebesar ini tidak boleh sedikit pun kami sia-siakan.',
+            x: 790, y: 774, onStage: true, tilt: -0.1, phase: 2.9,
+          },
+          {
+            id: 5,
+            src: ASSETS + 'Pixelated/5.png',
+            title: isEn ? 'Sea of Resolve' : 'Lautan Tekad',
+            quote: '',
+            caption: isEn
+              ? 'All congress delegates stood filling the Societeit Habiprojo hall. Looking at this portrait again always reminds me that the ideal of an independent nation was never the dream of a few, but a shared resolve uniting everyone in that room.'
+              : 'Seluruh peserta kongres berdiri memenuhi aula Societeit Habiprojo. Melihat potret ini lagi selalu mengingatkan saya bahwa cita-cita bangsa yang merdeka bukanlah mimpi segelintir orang, melainkan tekad bersama yang menyatukan kami semua di ruangan itu.',
+            x: 1045, y: 942, onStage: false, tilt: 0.11, phase: 3.8,
+          },
+          {
+            id: 6,
+            src: ASSETS + 'Pixelated/6.png',
+            title: isEn ? 'Comrades in Struggle' : 'Rekan Seperjuangan',
+            quote: '',
+            caption: isEn
+              ? 'We stood side by side near the congress stage of Societeit Habiprojo. On the far left is M.H. Thamrin, beside him Woerjaningrat, and R.P. Soeroso third from the right, together with fellow comrades. Time may fade the ink on photographic paper, yet our fellowship that day will remain eternal in my memory.'
+              : 'Kami berdiri berdampingan di dekat panggung kongres Societeit Habiprojo. Di paling kiri tampak M.H. Thamrin, di sebelahnya Woerjaningrat, lalu R.P. Soeroso di urutan ketiga dari kanan, bersama rekan-rekan seperjuangan lainnya. Waktu mungkin memudarkan tinta di atas kertas foto ini, tetapi kebersamaan kami hari itu akan selalu abadi di ingatan saya.',
+            x: 1472, y: 774, onStage: true, tilt: -0.15, phase: 4.7,
+          },
+        ];
+
+        const stageLayer = loadImage('buildingandstuff/congress-stage.png');
+        const chairsLayer = loadImage('buildingandstuff/leftright_chair.png');
+        const cicakStrip = loadImage('character/cicak-crawl-strip.png');
+        const CICAK_META = { fw: 68, fh: 128, frames: 4, dur: 0.11 };
+
+        const PODIUM = {
+          image: loadImage('buildingandstuff/congress-podium.png'),
+          x: 484, width: 205, baseline: 780,
+        };
+        const TABLE = {
+          image: loadImage('buildingandstuff/congress-table.png'),
+          x: 897, width: 474, baseline: 776,
+        };
+
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const hudBar = document.getElementById('hudBar');
+        const dpadControls = document.getElementById('dpadControls');
+        const photoBarLabel = document.getElementById('photoBarLabel');
+        const photoCountEl = document.getElementById('photoCount');
+        const photoObjectiveEl = document.getElementById('photoObjective');
+        const slotEls = [...document.querySelectorAll('.photo-slot')];
+        const speechBubble = document.getElementById('speechBubble');
+        const speechStep = document.getElementById('speechStep');
+        const speechText = document.getElementById('speechText');
+        const speechNext = document.getElementById('speechNext');
+        const zoneMessage = document.getElementById('zoneMessage');
+        const statusEl = document.getElementById('status');
+        const controls = [...document.querySelectorAll('[data-direction]')];
+        const photoModal = document.getElementById('photoModal');
+        const photoTitle = document.getElementById('photoTitle');
+        const photoBadge = document.getElementById('photoBadge');
+        const modalPhotoImg = document.getElementById('modalPhotoImg');
+        const photoQuoteLine = document.getElementById('photoQuoteLine');
+        const photoCaption = document.getElementById('photoCaption');
+        const galleryNav = document.getElementById('galleryNav');
+        const prevPhotoBtn = document.getElementById('prevPhotoBtn');
+        const nextPhotoBtn = document.getElementById('nextPhotoBtn');
+        const closePhotoBtn = document.getElementById('closePhotoBtn');
+
+        const nextPrologue = document.getElementById('nextPrologue');
+        const interludeBgCanvas = document.getElementById('interludeBgCanvas');
+        const interludeBgCtx = interludeBgCanvas.getContext('2d');
+        const interludeGlowCanvas = document.getElementById('interludeGlowCanvas');
+        const interludeGlowCtx = interludeGlowCanvas.getContext('2d');
+        const interludeCard = document.getElementById('interludeCard');
+        const interludeP1 = document.getElementById('interludeP1');
+        const interludeP2 = document.getElementById('interludeP2');
+        const interludeStartRow = document.getElementById('interludeStartRow');
+        const interludeStartBtn = document.getElementById('interludeStartBtn');
+        const interludeStartPrefix = document.getElementById('interludeStartPrefix');
+        const interludeStartSuffix = document.getElementById('interludeStartSuffix');
+
+        photoBarLabel.textContent = UI.barLabel;
+        prevPhotoBtn.textContent = UI.prev;
+        nextPhotoBtn.textContent = UI.next;
+        interludeStartPrefix.textContent = UI.startPrefix;
+        interludeStartSuffix.textContent = UI.startSuffix;
+
+        const background = loadImage('background/background_congresfusie.jpeg');
+        const walkMask = loadImage('AI%20instruction/arc1-congres-instruction.png');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const WINDOW_PANES = [
+          [239, 341, 31, 69], [289, 323, 38, 87], [357, 323, 38, 87], [414, 337, 36, 73],
+          [248, 452, 72, 40], [248, 513, 72, 38], [248, 572, 72, 39], [248, 631, 72, 50],
+          [368, 452, 67, 40], [368, 513, 68, 38], [368, 572, 67, 39], [368, 631, 68, 50],
+          [865, 452, 69, 40], [865, 512, 69, 39], [865, 572, 69, 39], [865, 631, 69, 50],
+          [985, 452, 69, 40], [985, 513, 69, 38], [985, 572, 69, 39], [985, 631, 69, 50],
+          [1464, 337, 35, 73], [1519, 323, 36, 87], [1588, 323, 36, 87], [1644, 341, 31, 69],
+          [1478, 452, 67, 40], [1478, 513, 67, 38], [1478, 572, 67, 39], [1478, 631, 67, 50],
+          [1593, 452, 73, 40], [1593, 513, 73, 38], [1593, 572, 72, 39], [1593, 631, 72, 50],
+        ];
+
+        const WINDOW_STARS = Array.from({ length: 38 }, (_, i) => {
+          const pane = WINDOW_PANES[i % WINDOW_PANES.length];
+          return {
+            x: pane[0] + 6 + ((i * 19) % Math.max(8, pane[2] - 12)),
+            y: pane[1] + 6 + ((i * 13) % Math.max(8, pane[3] - 12)),
+            size: i % 3 === 0 ? 6 : 4,
+            speed: 1.8 + (i % 5) * 0.55,
+            phase: i * 1.37,
+          };
+        });
+
+        const WINDOW_FIREFLIES = [
+          { baseX: 340, baseY: 540, rx: 85, ry: 95, speed: 0.55, phase: 0.4 },
+          { baseX: 350, baseY: 430, rx: 70, ry: 75, speed: 0.72, phase: 2.1 },
+          { baseX: 960, baseY: 565, rx: 88, ry: 85, speed: 0.62, phase: 1.2 },
+          { baseX: 1570, baseY: 530, rx: 85, ry: 95, speed: 0.58, phase: 3.5 },
+          { baseX: 1565, baseY: 420, rx: 75, ry: 70, speed: 0.68, phase: 4.8 },
+        ];
+
+        const CHANDELIER_BULBS = [
+          { x: 959, y: 112, r: 74, phase: 0.0, main: true },
+          { x: 896, y: 126, r: 58, phase: 1.4, main: true },
+          { x: 1025, y: 126, r: 58, phase: 2.6, main: true },
+          { x: 184, y: 158, r: 46, phase: 0.8, main: false },
+          { x: 1736, y: 158, r: 46, phase: 3.2, main: false },
+        ];
+
+        const HALL_DUST = Array.from({ length: 28 }, (_, i) => ({
+          x: 240 + ((i * 173) % 1440),
+          y: 130 + ((i * 89) % 610),
+          vy: 7 + (i % 4) * 3.5,
+          vx: (i % 2 === 0 ? 1 : -1) * (3 + (i % 3) * 2),
+          size: i % 3 === 0 ? 6 : 4,
+          phase: i * 0.85,
+        }));
+
+        const cicaks = [
+          {
+            waypoints: [
+              [148, 660], [156, 460], [136, 285], [538, 255], [568, 430], [546, 610], [642, 485], [548, 265],
+            ],
+            wpIndex: 1, x: 148, y: 660, angle: 0, speed: 118, scale: 0.62, pauseTimer: 1.1, animElapsed: 0, frame: 1,
+          },
+          {
+            waypoints: [
+              [1362, 620], [1350, 445], [1386, 275], [1768, 280], [1786, 480], [1756, 655], [1372, 520],
+            ],
+            wpIndex: 1, x: 1362, y: 620, angle: 0, speed: 132, scale: 0.56, pauseTimer: 2.3, animElapsed: 0.2, frame: 1,
+          },
+        ];
+
+        // Kanvas piksel 320x180 untuk layar prolog transisi ke Surabaya (identik dengan prolog Homepage).
+        const PX_W = 320;
+        const PX_H = 180;
+        const pxCanvas = document.createElement('canvas');
+        pxCanvas.width = PX_W;
+        pxCanvas.height = PX_H;
+        const pxCtx = pxCanvas.getContext('2d');
+        const BAYER4 = [
+          [0, 8, 2, 10],
+          [12, 4, 14, 6],
+          [3, 11, 1, 9],
+          [15, 7, 13, 5],
+        ];
+        const interludeStars = Array.from({ length: 42 }, (_, i) => ({
+          x: (i * 61 + 19) % PX_W,
+          y: 6 + ((i * 37 + 11) % 92),
+          speed: 1.4 + (i % 4) * 0.6,
+          phase: i * 1.1,
+        }));
+        const interludeMotes = Array.from({ length: 18 }, (_, i) => ({
+          x: (i * 47 + 13) % PX_W,
+          y: (i * 29 + 7) % PX_H,
+          speed: 4 + (i % 5) * 1.6,
+          phase: i * 0.7,
+        }));
+        const auraSparks = Array.from({ length: 12 }, (_, i) => ({
+          angle: (i / 12) * Math.PI * 2,
+          radius: 26 + (i % 3) * 3,
+          speed: i % 2 === 0 ? 0.42 : -0.34,
+          phase: i * 0.9,
+        }));
+
+        function buildPhotoIconDataUrl() {
+          const c = document.createElement('canvas');
+          c.width = 48;
+          c.height = 48;
+          const cctx = c.getContext('2d');
+          cctx.imageSmoothingEnabled = false;
+          cctx.fillStyle = '#1d1715';
+          cctx.fillRect(4, 6, 40, 36);
+          cctx.fillStyle = '#f2e5c6';
+          cctx.fillRect(7, 9, 34, 30);
+          cctx.fillStyle = '#6c4d35';
+          cctx.fillRect(10, 12, 28, 20);
+          cctx.fillStyle = '#c9a675';
+          cctx.fillRect(12, 14, 24, 9);
+          cctx.fillStyle = '#f5c65a';
+          cctx.fillRect(14, 16, 4, 4);
+          return c.toDataURL('image/png');
+        }
+        const photoIconUrl = buildPhotoIconDataUrl();
+
+        const player = window.ParindraPlayer.create({
+          x: 790,
+          footY: 1015,
+          direction: 'down',
+          spriteSrc: ASSETS + 'character/drsoetomo_char.png',
+          onLoad: draw,
+        });
+        player.onStage = false;
+
+        let view = { scale: 1, x: 0, y: 0, dpr: 1 };
+        let maskPixels = null;
+        let maskBlocked = false;
+        let chairPixels = null;
+        let chairBlocked = false;
+        let lastTime = performance.now();
+        let bubbleOpen = true;
+        let bubbleStepIdx = 0;
+        let modalOpen = false;
+        let galleryMode = false;
+        let galleryList = [];
+        let galleryCursor = 0;
+        let interludeOpen = false;
+        let interludeTypingDone = false;
+        let interludeTimer = null;
+        let exiting = false;
+        let elapsed = 0;
+        const collectedIds = new Set();
+        const sparkles = [];
+
+        function loadImage(path) {
+          const image = new Image();
+          image.src = ASSETS + path;
+          image.addEventListener('load', draw);
+          return image;
+        }
+
+        function isReady(image) {
+          return image.complete && image.naturalWidth > 0;
+        }
+
+        function updatePhotoHud() {
+          const count = collectedIds.size;
+          photoCountEl.textContent = `${count} / ${PHOTOS.length}`;
+          slotEls.forEach((slot, idx) => {
+            slot.classList.toggle('filled', idx < count);
+          });
+          photoObjectiveEl.textContent = count >= PHOTOS.length ? UI.objectiveDone : UI.objective;
+        }
+
+        function positionSpeechBubble() {
+          if (!bubbleOpen) return;
+          const dpr = view.dpr || 1;
+          const headScreenX = (view.x + player.x * view.scale) / dpr;
+          const headScreenY = (view.y + (player.footY - PLAYER.height) * view.scale) / dpr;
+          const bw = speechBubble.offsetWidth || 440;
+          const bh = speechBubble.offsetHeight || 150;
+          const margin = 14;
+          const left = Math.max(margin, Math.min(window.innerWidth - bw - margin, headScreenX - bw / 2));
+          const top = Math.max(124, Math.min(window.innerHeight - bh - 26, headScreenY - bh - 26));
+          const tailX = Math.max(26, Math.min(bw - 26, headScreenX - left));
+
+          speechBubble.style.left = `${Math.round(left)}px`;
+          speechBubble.style.top = `${Math.round(top)}px`;
+          speechBubble.style.setProperty('--tail-x', `${Math.round(tailX)}px`);
+        }
+
+        function renderSpeechBubble() {
+          const lines = UI.bubbleLines;
+          speechStep.textContent = `${bubbleStepIdx + 1} / ${lines.length}`;
+          speechText.textContent = lines[bubbleStepIdx];
+          speechNext.textContent = bubbleStepIdx < lines.length - 1 ? UI.bubbleNext : UI.bubbleStart;
+          statusEl.textContent = lines[bubbleStepIdx];
+          positionSpeechBubble();
+          requestAnimationFrame(positionSpeechBubble);
+        }
+
+        function advanceSpeechBubble() {
+          if (!bubbleOpen) return;
+          bubbleStepIdx += 1;
+          if (bubbleStepIdx >= UI.bubbleLines.length) {
+            bubbleOpen = false;
+            speechBubble.classList.add('hidden');
+            player.direction = 'up';
+            statusEl.textContent = UI.objective;
+            return;
+          }
+          renderSpeechBubble();
+        }
+
+        function loadMaskPixels() {
+          if (maskPixels || maskBlocked) return;
+          const maskCanvas = document.createElement('canvas');
+          maskCanvas.width = WORLD.width;
+          maskCanvas.height = WORLD.height;
+          const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+          maskCtx.drawImage(walkMask, 0, 0, WORLD.width, WORLD.height);
+          try {
+            maskPixels = maskCtx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+          } catch {
+            maskBlocked = true;
+          }
+        }
+
+        function fallbackIsRed(x, y) {
+          if (y >= STAGE.top && y <= STAGE.bottom) {
+            return x >= STAGE.left && x <= STAGE.right;
+          }
+          if (y >= 913 && y <= 1078) {
+            const margin = Math.max(0, (y - 913) * 0.56);
+            return x >= 294 + margin && x <= 1646 - margin;
+          }
+          return false;
+        }
+
+        function isRedMask(x, y) {
+          if (maskBlocked || !maskPixels) return fallbackIsRed(x, y);
+          const px = Math.round(x);
+          const py = Math.round(y);
+          if (px < 0 || py < 0 || px >= WORLD.width || py >= WORLD.height) return false;
+          const index = (py * WORLD.width + px) * 4;
+          const r = maskPixels[index];
+          const g = maskPixels[index + 1];
+          const b = maskPixels[index + 2];
+          return r > 120 && g < 70 && b < 70;
+        }
+
+        function loadChairPixels() {
+          if (chairPixels || chairBlocked) return;
+          const chairCanvas = document.createElement('canvas');
+          chairCanvas.width = WORLD.width;
+          chairCanvas.height = WORLD.height;
+          const chairCtx = chairCanvas.getContext('2d', { willReadFrequently: true });
+          chairCtx.drawImage(chairsLayer, 0, 0, WORLD.width, WORLD.height);
+          try {
+            chairPixels = chairCtx.getImageData(0, 0, WORLD.width, WORLD.height).data;
+          } catch {
+            chairBlocked = true;
+          }
+        }
+
+        function chairSolidAt(x, y) {
+          const px = Math.round(x);
+          const py = Math.round(y);
+          if (px < 0 || py < 0 || px >= WORLD.width || py >= WORLD.height) return false;
+          if (chairBlocked || !chairPixels) {
+            if (py < 830) return false;
+            const edge = py >= 1050 ? 385 : py >= 940 ? 328 : 275;
+            return px <= edge || px >= WORLD.width - edge;
+          }
+          return chairPixels[(py * WORLD.width + px) * 4 + 3] > 40;
+        }
+
+        function hitsFloorChairs(x, footY) {
+          return chairSolidAt(x - 28, footY) || chairSolidAt(x, footY) || chairSolidAt(x + 28, footY);
+        }
+
+        function hitsPodium(x, footY) {
+          return x >= PODIUM.x - 10 && x <= PODIUM.x + PODIUM.width + 10
+            && footY >= 771 && footY <= PODIUM.baseline + 4;
+        }
+
+        function hitsTable(x, footY) {
+          return x >= TABLE.x - 14 && x <= TABLE.x + TABLE.width + 14
+            && footY >= 771 && footY <= TABLE.baseline + 4;
+        }
+
+        function isWalkableOnFloor(x, footY) {
+          const withinScene = x >= PLAYER.width / 2 && x <= WORLD.width - PLAYER.width / 2;
+          return withinScene && footY >= 913 && footY <= WORLD.height && !hitsFloorChairs(x, footY);
+        }
+
+        function isWalkableOnStage(x, footY) {
+          if (x < STAGE.left + 12 || x > STAGE.right - 12) return false;
+          if (footY < STAGE.top || footY > STAGE.bottom) return false;
+          if (hitsPodium(x, footY) || hitsTable(x, footY)) return false;
+          return isRedMask(x, footY);
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+          interludeBgCanvas.width = window.innerWidth;
+          interludeBgCanvas.height = window.innerHeight;
+          const scale = Math.max(canvas.width / WORLD.width, canvas.height / WORLD.height);
+          view = {
+            scale,
+            x: (canvas.width - WORLD.width * scale) / 2,
+            y: (canvas.height - WORLD.height * scale) / 2,
+            dpr,
+          };
+          positionSpeechBubble();
+          draw();
+        }
+
+        function tryMountStage(movingUp) {
+          if (player.onStage || !player.isAirborne()) return;
+          const visualFootY = player.footY - player.jumpHeight;
+          const nearFront = player.footY <= 955;
+          if (!nearFront || visualFootY > STAGE.bottom + 4) return;
+          if (!movingUp && player.jumpVelocity > 0) return;
+
+          const landingY = (hitsPodium(player.x, STAGE.bottom - 2) || hitsTable(player.x, STAGE.bottom - 2)) ? 768 : STAGE.bottom - 2;
+          if (!isWalkableOnStage(player.x, landingY)) return;
+
+          const liftUsed = player.footY - landingY;
+          player.onStage = true;
+          player.footY = landingY;
+          player.jumpHeight = Math.max(0, player.jumpHeight - liftUsed);
+        }
+
+        function dropFromStage() {
+          const oldFootY = player.footY;
+          player.onStage = false;
+          player.footY = STAGE.frontY;
+          player.jumpHeight += STAGE.frontY - oldFootY;
+        }
+
+        function findNearbyPhoto() {
+          if (bubbleOpen || modalOpen || interludeOpen || exiting || player.isAirborne()) return null;
+          let closest = null;
+          let bestDist = Infinity;
+          for (const p of PHOTOS) {
+            if (collectedIds.has(p.id)) continue;
+            if (p.onStage !== player.onStage) continue;
+            const dist = Math.hypot(player.x - p.x, (player.footY - p.y) * 1.4);
+            if (dist <= 115 && dist < bestDist) {
+              bestDist = dist;
+              closest = p;
+            }
+          }
+          return closest;
+        }
+
+        function renderPhotoModal(photo) {
+          photoTitle.textContent = photo.title;
+          photoBadge.textContent = galleryMode
+            ? UI.galleryBadge(galleryCursor + 1, galleryList.length)
+            : UI.photoBadge(photo.id, PHOTOS.length);
+          modalPhotoImg.src = photo.src;
+          modalPhotoImg.alt = photo.title;
+          if (photo.quote) {
+            photoQuoteLine.textContent = photo.quote;
+            photoQuoteLine.classList.remove('hidden');
+          } else {
+            photoQuoteLine.textContent = '';
+            photoQuoteLine.classList.add('hidden');
+          }
+          photoCaption.textContent = photo.caption;
+
+          galleryNav.classList.toggle('hidden', !galleryMode || galleryList.length <= 1);
+          if (galleryMode) {
+            prevPhotoBtn.disabled = galleryCursor <= 0;
+            nextPhotoBtn.disabled = galleryCursor >= galleryList.length - 1;
+            closePhotoBtn.textContent = UI.closeBtn;
+          } else {
+            closePhotoBtn.textContent = UI.saveBtn;
+          }
+        }
+
+        function collectPhoto(photo) {
+          if (collectedIds.has(photo.id) || modalOpen || interludeOpen || exiting) return;
+          collectedIds.add(photo.id);
+          updatePhotoHud();
+
+          if (window.ParindraAudio) window.ParindraAudio.playStartSfx();
+
+          for (let i = 0; i < 10; i += 1) {
+            const ang = (i / 10) * Math.PI * 2;
+            sparkles.push({
+              x: photo.x,
+              y: photo.y - 26,
+              vx: Math.cos(ang) * (55 + (i % 3) * 28),
+              vy: Math.sin(ang) * (45 + (i % 2) * 25) - 30,
+              life: 0,
+              duration: 0.55,
+            });
+          }
+
+          inventory.upsert({
+            id: 'kenangan-solo-1935',
+            name: UI.invName(collectedIds.size),
+            icon: photoIconUrl,
+          });
+
+          galleryMode = false;
+          modalOpen = true;
+          player.clear();
+          renderPhotoModal(photo);
+          photoModal.classList.add('open');
+          photoModal.setAttribute('aria-hidden', 'false');
+          closePhotoBtn.focus();
+          statusEl.textContent = `${photo.title}. ${photo.caption}`;
+        }
+
+        function openCollectedGallery() {
+          if (modalOpen || interludeOpen || exiting || collectedIds.size === 0) return;
+          galleryList = PHOTOS.filter((p) => collectedIds.has(p.id));
+          galleryCursor = 0;
+          galleryMode = true;
+          modalOpen = true;
+          player.clear();
+          renderPhotoModal(galleryList[0]);
+          photoModal.classList.add('open');
+          photoModal.setAttribute('aria-hidden', 'false');
+          closePhotoBtn.focus();
+        }
+
+        function revealInterludeStart() {
+          interludeTypingDone = true;
+          interludeStartBtn.disabled = false;
+          interludeStartRow.classList.add('ready');
+        }
+
+        function finishInterludeTyping() {
+          if (interludeTimer) {
+            window.clearTimeout(interludeTimer);
+            interludeTimer = null;
+          }
+          interludeP1.textContent = UI.interludeParagraphs[0];
+          interludeP2.textContent = UI.interludeParagraphs[1];
+          revealInterludeStart();
+        }
+
+        function startInterludeTyping() {
+          if (interludeTimer) window.clearTimeout(interludeTimer);
+          interludeTypingDone = false;
+          interludeStartBtn.disabled = true;
+          interludeStartRow.classList.remove('ready');
+          if (reducedMotion) {
+            finishInterludeTyping();
+            return;
+          }
+          interludeP1.textContent = '';
+          interludeP2.textContent = '';
+
+          const cursor = document.createElement('span');
+          cursor.className = 'type-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+
+          const paragraphs = UI.interludeParagraphs;
+          let pIdx = 0;
+          let cIdx = 0;
+
+          function step() {
+            const full = paragraphs[pIdx];
+            const target = pIdx === 0 ? interludeP1 : interludeP2;
+            cIdx += 1;
+            target.textContent = full.slice(0, cIdx);
+            target.appendChild(cursor);
+            const ch = full[cIdx - 1];
+            if (cIdx % 3 === 0 && ch !== ' ' && window.ParindraAudio) window.ParindraAudio.playTypeTick();
+
+            if (cIdx < full.length) {
+              interludeTimer = window.setTimeout(step, (ch === '.' || ch === ',') ? 95 : 22);
+            } else if (pIdx === 0) {
+              pIdx = 1;
+              cIdx = 0;
+              interludeTimer = window.setTimeout(step, 340);
+            } else {
+              cursor.remove();
+              interludeTimer = null;
+              revealInterludeStart();
+            }
+          }
+
+          interludeTimer = window.setTimeout(step, 500);
+        }
+
+        function enterNextChapterPrologue() {
+          if (interludeOpen || exiting) return;
+          interludeOpen = true;
+          player.clear();
+          zoneMessage.classList.remove('visible');
+          if (inventory.isOpen()) inventory.close();
+
+          window.ParindraTransition.play({
+            holdDuration: 0.24,
+            onMidpoint: () => {
+              hudBar.classList.add('hidden');
+              dpadControls.classList.add('hidden');
+              nextPrologue.classList.remove('hidden');
+              if (window.ParindraAudio) window.ParindraAudio.setTrack('prologue');
+              startInterludeTyping();
+            },
+          });
+        }
+
+        function goToSurabaya() {
+          if (!interludeOpen || !interludeTypingDone || exiting) return;
+          exiting = true;
+          window.ParindraTransition.navigate('../arc%202/ARC-2.html', {
+            title: UI.nextTitle,
+            subtitle: UI.nextSubtitle,
+            delayMs: 2400,
+            playStartSfx: true,
+            params: { from: 'prologue' },
+          });
+        }
+
+        function closePhotoModal() {
+          if (!modalOpen) return;
+          const wasGallery = galleryMode;
+          modalOpen = false;
+          galleryMode = false;
+          photoModal.classList.remove('open');
+          photoModal.setAttribute('aria-hidden', 'true');
+          closePhotoBtn.blur();
+
+          // Begitu seluruh 6 foto terkumpul, langsung menuju prolog bab Surabaya.
+          if (!wasGallery && collectedIds.size >= PHOTOS.length) {
+            enterNextChapterPrologue();
+          }
+        }
+
+        function updateCicaks(dt) {
+          for (const c of cicaks) {
+            if (c.pauseTimer > 0) {
+              c.pauseTimer -= dt;
+              c.frame = 1;
+              continue;
+            }
+            const [tx, ty] = c.waypoints[c.wpIndex];
+            const dx = tx - c.x;
+            const dy = ty - c.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist <= 6) {
+              c.x = tx;
+              c.y = ty;
+              c.wpIndex = (c.wpIndex + 1) % c.waypoints.length;
+              c.pauseTimer = 1.4 + ((c.wpIndex * 0.73) % 2.1);
+              c.frame = 1;
+              continue;
+            }
+
+            const step = Math.min(dist, c.speed * dt);
+            c.x += (dx / dist) * step;
+            c.y += (dy / dist) * step;
+            c.angle = Math.atan2(dy, dx) + Math.PI / 2;
+
+            c.animElapsed += dt;
+            if (c.animElapsed >= CICAK_META.dur) {
+              c.animElapsed -= CICAK_META.dur;
+              c.frame = (c.frame + 1) % CICAK_META.frames;
+            }
+          }
+        }
+
+        function fillDitherBand(y0, y1, colorA, colorB) {
+          pxCtx.fillStyle = colorA;
+          pxCtx.fillRect(0, y0, PX_W, y1 - y0);
+          pxCtx.fillStyle = colorB;
+          const height = Math.max(1, y1 - y0);
+          for (let y = y0; y < y1; y += 1) {
+            const level = Math.floor(((y - y0) / height) * 16);
+            for (let x = 0; x < PX_W; x += 1) {
+              if (BAYER4[y & 3][x & 3] < level) pxCtx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+
+        function renderInterludeScene(dt) {
+          fillDitherBand(0, 52, '#16120f', '#221914');
+          fillDitherBand(52, 112, '#221914', '#33231a');
+          fillDitherBand(112, 154, '#33231a', '#4a3020');
+          fillDitherBand(154, PX_H, '#4a3020', '#241812');
+
+          for (const s of interludeStars) {
+            const blink = Math.sin(elapsed * s.speed + s.phase);
+            if (blink > -0.2) {
+              pxCtx.fillStyle = blink > 0.65 ? '#f5d67b' : '#b89b6e';
+              pxCtx.fillRect(s.x, s.y, 1, 1);
+            }
+          }
+
+          // Siluet Pendopo GNI Surabaya di bagian bawah layar.
+          pxCtx.fillStyle = '#1c1410';
+          pxCtx.fillRect(0, 160, PX_W, 20);
+          for (let start = 22; start < PX_W; start += 160) {
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(start + 18, 136, 14, 4);
+            pxCtx.fillRect(start + 12, 140, 26, 4);
+            pxCtx.fillRect(start + 4, 144, 42, 5);
+            pxCtx.fillRect(start, 149, 50, 11);
+            pxCtx.fillRect(start + 82 + 14, 132, 32, 4);
+            pxCtx.fillRect(start + 82 + 8, 136, 44, 5);
+            pxCtx.fillRect(start + 82 + 2, 141, 56, 19);
+            pxCtx.fillStyle = '#e3b64e';
+            for (let wx = 0; wx < 4; wx += 1) {
+              pxCtx.fillRect(start + 90 + wx * 12, 147, 6, 8);
+            }
+          }
+
+          for (const m of interludeMotes) {
+            if (!reducedMotion) {
+              m.y -= m.speed * dt;
+              if (m.y < 10) m.y = 160;
+            }
+            const mx = Math.floor(m.x + Math.sin(elapsed + m.phase) * 2);
+            pxCtx.fillStyle = 'rgba(227, 182, 78, 0.65)';
+            pxCtx.fillRect(mx, Math.floor(m.y), 1, 1);
+          }
+
+          interludeBgCtx.imageSmoothingEnabled = false;
+          interludeBgCtx.drawImage(pxCanvas, 0, 0, interludeBgCanvas.width, interludeBgCanvas.height);
+
+          // Pendaran cahaya kuning piksel bulat di belakang medali Corong.
+          const size = interludeGlowCanvas.width;
+          const half = size / 2;
+          interludeGlowCtx.clearRect(0, 0, size, size);
+          const stepT = reducedMotion ? 0 : Math.floor(elapsed * 8) / 8;
+          const pulse = Math.sin(stepT * 2.2) * 1.6;
+          const innerR = 23.5;
+          const outerR = 34.5 + pulse;
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              const dist = Math.hypot(x + 0.5 - half, y + 0.5 - half);
+              if (dist > outerR) continue;
+              const norm = Math.max(0, (dist - innerR) / Math.max(1, outerR - innerR));
+              const intensity = Math.pow(1 - norm, 1.35);
+              if (intensity <= (BAYER4[y & 3][x & 3] / 16) * 0.92) continue;
+              interludeGlowCtx.fillStyle = dist <= innerR + 2.8 ? '#fff3b0' : (intensity > 0.55 ? '#f2c95c' : (intensity > 0.28 ? '#d99e36' : 'rgba(227, 182, 78, 0.55)'));
+              interludeGlowCtx.fillRect(x, y, 1, 1);
+            }
+          }
+          for (const s of auraSparks) {
+            const a = s.angle + stepT * s.speed;
+            const r = s.radius + Math.sin(stepT * 2.4 + s.phase) * 2.2;
+            interludeGlowCtx.fillStyle = Math.sin(stepT * 3.5 + s.phase) > 0 ? '#fff7cf' : '#e3b64e';
+            interludeGlowCtx.fillRect(Math.floor(half + Math.cos(a) * r), Math.floor(half + Math.sin(a) * r), 1, 1);
+          }
+        }
+
+        function update(dt) {
+          elapsed += dt;
+          if (interludeOpen) {
+            renderInterludeScene(dt);
+            return;
+          }
+
+          updateCicaks(dt);
+
+          for (let i = sparkles.length - 1; i >= 0; i -= 1) {
+            const sp = sparkles[i];
+            sp.life += dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            if (sp.life >= sp.duration) sparkles.splice(i, 1);
+          }
+
+          const locked = bubbleOpen || modalOpen || exiting;
+          player.updateJump(dt);
+          player.stepMove(dt, {
+            locked,
+            moveStep(stepX, stepY, movement) {
+              if (player.onStage) {
+                const nextX = player.x + stepX;
+                const nextY = player.footY + stepY;
+                if (nextY > STAGE.bottom) {
+                  dropFromStage();
+                  return false;
+                }
+                if (isWalkableOnStage(nextX, player.footY)) player.x = nextX;
+                if (isWalkableOnStage(player.x, nextY)) player.footY = nextY;
+              } else {
+                const nextX = player.x + stepX;
+                const nextY = player.footY + stepY;
+                if (isWalkableOnFloor(nextX, player.footY)) player.x = nextX;
+                if (isWalkableOnFloor(player.x, nextY)) player.footY = nextY;
+                tryMountStage(movement.y < 0);
+              }
+            },
+          });
+
+          if (!player.moving) tryMountStage(false);
+
+          const nearbyPhoto = findNearbyPhoto();
+          if (nearbyPhoto) {
+            zoneMessage.textContent = UI.takePrompt(nearbyPhoto.title);
+            zoneMessage.classList.add('visible');
+          } else {
+            zoneMessage.classList.remove('visible');
+          }
+        }
+
+        function drawLayer(image) {
+          if (isReady(image)) ctx.drawImage(image, 0, 0, WORLD.width, WORLD.height);
+        }
+
+        function drawBackgroundAtmosphere() {
+          const stepT = Math.floor(elapsed * 10) / 10;
+
+          ctx.save();
+          ctx.beginPath();
+          for (const [px, py, pw, ph] of WINDOW_PANES) {
+            ctx.rect(px, py, pw, ph);
+          }
+          ctx.clip();
+
+          const cloudShift = (elapsed * 16) % 520;
+          ctx.fillStyle = 'rgba(54, 72, 112, 0.28)';
+          for (let x = -120 + cloudShift; x < WORLD.width + 180; x += 260) {
+            ctx.fillRect(Math.round(x), 360, 128, 22);
+            ctx.fillRect(Math.round(x + 24), 344, 78, 16);
+            ctx.fillRect(Math.round(x + 90), 535, 116, 20);
+          }
+
+          for (const s of WINDOW_STARS) {
+            const twinkle = Math.sin(stepT * s.speed + s.phase);
+            if (twinkle > 0.1) {
+              ctx.fillStyle = twinkle > 0.72 ? '#fff0b8' : 'rgba(220, 232, 255, 0.72)';
+              ctx.fillRect(s.x, s.y, s.size, s.size);
+            }
+          }
+
+          for (const f of WINDOW_FIREFLIES) {
+            const fx = Math.round((f.baseX + Math.sin(elapsed * f.speed + f.phase) * f.rx) / 4) * 4;
+            const fy = Math.round((f.baseY + Math.cos(elapsed * f.speed * 0.8 + f.phase) * f.ry) / 4) * 4;
+            const glow = 0.45 + 0.55 * Math.max(0, Math.sin(elapsed * 3.6 + f.phase));
+            ctx.fillStyle = `rgba(245, 198, 90, ${(glow * 0.35).toFixed(2)})`;
+            ctx.fillRect(fx - 4, fy - 4, 14, 14);
+            ctx.fillStyle = `rgba(255, 240, 168, ${glow.toFixed(2)})`;
+            ctx.fillRect(fx, fy, 6, 6);
+          }
+          ctx.restore();
+
+          const lampPulse = 0.88 + 0.12 * Math.sin(stepT * 4.2) + 0.05 * Math.sin(stepT * 11.3);
+          ctx.save();
+          const coneGrad = ctx.createLinearGradient(960, 110, 960, 780);
+          coneGrad.addColorStop(0, `rgba(255, 234, 166, ${(0.18 * lampPulse).toFixed(3)})`);
+          coneGrad.addColorStop(0.5, `rgba(245, 198, 90, ${(0.08 * lampPulse).toFixed(3)})`);
+          coneGrad.addColorStop(1, 'rgba(245, 198, 90, 0)');
+          ctx.fillStyle = coneGrad;
+          ctx.beginPath();
+          ctx.moveTo(855, 120);
+          ctx.lineTo(1065, 120);
+          ctx.lineTo(1480, 780);
+          ctx.lineTo(440, 780);
+          ctx.closePath();
+          ctx.fill();
+
+          for (const b of CHANDELIER_BULBS) {
+            const flick = 0.84 + 0.16 * Math.sin(stepT * 5.2 + b.phase);
+            const r = b.r * flick;
+            const g = ctx.createRadialGradient(b.x, b.y, 6, b.x, b.y, r);
+            if (b.main) {
+              g.addColorStop(0, `rgba(255, 246, 200, ${(0.46 * flick).toFixed(3)})`);
+              g.addColorStop(0.45, `rgba(245, 198, 90, ${(0.22 * flick).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(245, 198, 90, 0)');
+            } else {
+              g.addColorStop(0, `rgba(245, 198, 90, ${(0.22 * flick).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(245, 198, 90, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(Math.round(b.x - r), Math.round(b.y - r), Math.round(r * 2), Math.round(r * 2));
+          }
+
+          for (const d of HALL_DUST) {
+            const dx = ((d.x + elapsed * d.vx + Math.sin(elapsed * 0.9 + d.phase) * 18) % 1480 + 1480) % 1480 + 220;
+            const dy = ((d.y + elapsed * d.vy) % 620) + 120;
+            const px = Math.round(dx / 4) * 4;
+            const py = Math.round(dy / 4) * 4;
+            const centerBoost = Math.max(0.25, 1 - Math.abs(px - 960) / 760);
+            const alpha = (0.28 + 0.42 * (0.5 + 0.5 * Math.sin(elapsed * 2.4 + d.phase))) * centerBoost;
+            ctx.fillStyle = `rgba(255, 232, 152, ${alpha.toFixed(2)})`;
+            ctx.fillRect(px, py, d.size, d.size);
+          }
+          ctx.restore();
+        }
+
+        function drawCicaks() {
+          if (!isReady(cicakStrip)) return;
+          for (const c of cicaks) {
+            const dw = Math.round(CICAK_META.fw * c.scale);
+            const dh = Math.round(CICAK_META.fh * c.scale);
+            const sx = c.frame * CICAK_META.fw;
+
+            ctx.save();
+            ctx.translate(Math.round(c.x + 5), Math.round(c.y + 6));
+            ctx.rotate(c.angle);
+            ctx.fillStyle = 'rgba(26, 18, 12, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, dw * 0.3, dh * 0.42, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(Math.round(c.x), Math.round(c.y));
+            ctx.rotate(c.angle);
+            ctx.drawImage(cicakStrip, sx, 0, CICAK_META.fw, CICAK_META.fh, -Math.round(dw / 2), -Math.round(dh / 2), dw, dh);
+            ctx.restore();
+          }
+        }
+
+        function drawScatteredPhoto(photo) {
+          if (collectedIds.has(photo.id)) return;
+          const bob = Math.sin(elapsed * 2.6 + photo.phase) * 5;
+          const x = Math.round(photo.x);
+          const y = Math.round(photo.y - 26 + bob);
+
+          const pulse = 0.65 + 0.35 * Math.sin(elapsed * 4.2 + photo.phase);
+          ctx.save();
+          ctx.fillStyle = `rgba(245, 198, 90, ${(0.24 * pulse).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(x, photo.y - 4, 34, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.translate(x, y);
+          ctx.rotate(photo.tilt);
+          ctx.fillStyle = '#1d1715';
+          ctx.fillRect(-26, -22, 52, 44);
+          ctx.fillStyle = '#f3e7c8';
+          ctx.fillRect(-22, -18, 44, 36);
+          ctx.fillStyle = '#5a3d28';
+          ctx.fillRect(-18, -14, 36, 24);
+          ctx.fillStyle = '#b99364';
+          ctx.fillRect(-15, -11, 30, 12);
+          ctx.fillStyle = '#3a2519';
+          ctx.fillRect(-10, -2, 6, 9);
+          ctx.fillRect(-2, -4, 6, 11);
+          ctx.fillRect(6, -1, 6, 8);
+          ctx.restore();
+
+          const sparks = [
+            [-32, -24, 5, 0],
+            [28, -28, 4, 1.4],
+            [30, 10, 5, 2.8],
+            [-28, 12, 4, 4.1],
+          ];
+          for (const [ox, oy, sz, ph] of sparks) {
+            const a = 0.25 + 0.75 * Math.max(0, Math.sin(elapsed * 4.8 + photo.phase + ph));
+            ctx.fillStyle = `rgba(255, 240, 168, ${a.toFixed(2)})`;
+            ctx.fillRect(Math.round(x + ox), Math.round(y + oy), sz, sz);
+          }
+        }
+
+        function drawSparkles() {
+          for (const sp of sparkles) {
+            const alpha = Math.max(0, 1 - sp.life / sp.duration);
+            ctx.fillStyle = `rgba(255, 236, 150, ${alpha.toFixed(2)})`;
+            ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 6, 6);
+          }
+        }
+
+        function draw() {
+          if (interludeOpen) return;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#1d1715';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+
+          drawLayer(background);
+          drawBackgroundAtmosphere();
+          drawCicaks();
+          drawLayer(stageLayer);
+
+          const stageLayers = [
+            { baseline: TABLE.baseline, draw: () => drawLayer(TABLE.image) },
+            { baseline: PODIUM.baseline, draw: () => drawLayer(PODIUM.image) },
+            ...PHOTOS.filter((p) => p.onStage).map((p) => ({ baseline: p.y, draw: () => drawScatteredPhoto(p) })),
+          ];
+          if (player.onStage) stageLayers.push({ baseline: player.footY, draw: () => player.draw(ctx) });
+          stageLayers.sort((a, b) => a.baseline - b.baseline);
+          stageLayers.forEach((layer) => layer.draw());
+
+          const floorLayers = PHOTOS
+            .filter((p) => !p.onStage)
+            .map((p) => ({ baseline: p.y, draw: () => drawScatteredPhoto(p) }));
+          if (!player.onStage) floorLayers.push({ baseline: player.footY, draw: () => player.draw(ctx) });
+          floorLayers.sort((a, b) => a.baseline - b.baseline);
+          floorLayers.forEach((layer) => layer.draw());
+
+          drawSparkles();
+          drawLayer(chairsLayer);
+        }
+
+        function loop(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        speechBubble.addEventListener('click', advanceSpeechBubble);
+        interludeCard.addEventListener('click', () => {
+          if (!interludeTypingDone) finishInterludeTyping();
+        });
+        interludeStartBtn.addEventListener('click', goToSurabaya);
+
+        prevPhotoBtn.addEventListener('click', () => {
+          if (!galleryMode || galleryCursor <= 0) return;
+          galleryCursor -= 1;
+          renderPhotoModal(galleryList[galleryCursor]);
+        });
+        nextPhotoBtn.addEventListener('click', () => {
+          if (!galleryMode || galleryCursor >= galleryList.length - 1) return;
+          galleryCursor += 1;
+          renderPhotoModal(galleryList[galleryCursor]);
+        });
+        closePhotoBtn.addEventListener('click', closePhotoModal);
+        photoModal.addEventListener('pointerdown', (event) => {
+          if (event.target === photoModal) closePhotoModal();
+        });
+
+        window.addEventListener('keydown', (event) => {
+          const key = event.key.toLowerCase();
+          if (interludeOpen) {
+            if (interludeTypingDone && (key === 'e' || event.key === 'Enter')) {
+              event.preventDefault();
+              goToSurabaya();
+            } else if (event.code === 'Space' && !interludeTypingDone) {
+              event.preventDefault();
+              finishInterludeTyping();
+            }
+            return;
+          }
+          if (bubbleOpen) {
+            if (key === 'e' || event.key === 'Enter' || event.code === 'Space') {
+              event.preventDefault();
+              advanceSpeechBubble();
+            }
+            return;
+          }
+          if (modalOpen) {
+            if (event.key === 'Escape' || key === 'e' || event.key === 'Enter' || event.code === 'Space') {
+              event.preventDefault();
+              closePhotoModal();
+            } else if (galleryMode && event.key === 'ArrowRight' && galleryCursor < galleryList.length - 1) {
+              event.preventDefault();
+              galleryCursor += 1;
+              renderPhotoModal(galleryList[galleryCursor]);
+            } else if (galleryMode && event.key === 'ArrowLeft' && galleryCursor > 0) {
+              event.preventDefault();
+              galleryCursor -= 1;
+              renderPhotoModal(galleryList[galleryCursor]);
+            }
+            return;
+          }
+          if (event.code === 'Space') {
+            event.preventDefault();
+            if (!event.repeat) player.jump(bubbleOpen || modalOpen || exiting);
+            return;
+          }
+          if (key === 'e' && !event.repeat) {
+            const nearbyPhoto = findNearbyPhoto();
+            if (nearbyPhoto) {
+              event.preventDefault();
+              collectPhoto(nearbyPhoto);
+              return;
+            }
+          }
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          player.press(direction);
+        });
+
+        window.addEventListener('keyup', (event) => {
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          player.release(direction);
+        });
+
+        window.addEventListener('blur', () => player.clear());
+        window.addEventListener('resize', resize);
+
+        inventory.mount({
+          assetPrefix: ASSETS,
+          isDisabled: () => interludeOpen || exiting,
+          onItemClick(item) {
+            if (item.id === 'kenangan-solo-1935') {
+              inventory.close();
+              openCollectedGallery();
+            }
+          },
+        });
+        player.bindControls(controls, { isLocked: () => bubbleOpen || modalOpen || interludeOpen || exiting });
+
+        // Pastikan mask & kursi tetap terbaca meski gambar sudah tersimpan di cache browser.
+        if (isReady(walkMask)) loadMaskPixels();
+        else walkMask.addEventListener('load', () => { loadMaskPixels(); draw(); });
+        if (isReady(chairsLayer)) loadChairPixels();
+        else chairsLayer.addEventListener('load', loadChairPixels);
+
+        updatePhotoHud();
+        resize();
+        renderSpeechBubble();
+        window.ParindraTransition.revealOnLoad();
+        window.ParindraAudio.start('arc1-inside');
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

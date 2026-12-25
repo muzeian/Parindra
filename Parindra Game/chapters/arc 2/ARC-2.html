@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Rapat Akbar di Pendopo Gedung Nasional Indonesia, Surabaya Februari 1936." />
+    <title>Parindra — Rapat Akbar GNI</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --ink: #1d1b18;
+        --paper: #f2ebdc;
+        --paper-warm: #e8d5a8;
+        --red: #9e4f32;
+        --crimson: #8f2d2a;
+        --gold: #e3b64e;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+      body {
+        color: var(--paper);
+        background: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        user-select: none;
+      }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .hud {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .corong-bar {
+        position: absolute;
+        top: clamp(12px, 2vw, 22px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px 10px;
+        min-width: min(360px, calc(100vw - 28px));
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.9);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .corong-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        width: 100%;
+      }
+
+      .corong-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gold);
+        font-size: clamp(13px, 1.3vw, 17px);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .corong-icon {
+        width: 28px;
+        height: 20px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .corong-count {
+        color: var(--paper);
+        font-size: clamp(14px, 1.4vw, 18px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .corong-slots {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+
+      .corong-slot {
+        position: relative;
+        height: 16px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, 0.14);
+        box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+
+      .corong-slot.filled {
+        background: linear-gradient(180deg, #f6d573 0%, var(--gold) 55%, #c78b2f 100%);
+        animation: slotPop 0.35s steps(4, end);
+      }
+
+      .corong-objective {
+        color: var(--paper-warm);
+        font-size: clamp(12px, 1.15vw, 15px);
+        letter-spacing: 0.06em;
+        text-align: center;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .edge-guide {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 2px solid var(--ink);
+        background: rgba(29, 27, 24, 0.9);
+        color: var(--gold);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.42);
+        font-size: clamp(12px, 1.2vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        animation: edgePulse 1s steps(2, end) infinite;
+      }
+
+      .edge-guide.left { left: 16px; }
+      .edge-guide.right { right: 16px; }
+      .edge-guide.visible { display: inline-flex; }
+
+      .prompt {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(22px, 4vw, 48px);
+        z-index: 4;
+        display: none;
+        transform: translateX(-50%);
+        padding: 8px 14px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+        font-size: clamp(13px, 1.25vw, 16px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: center;
+        text-transform: uppercase;
+        white-space: nowrap;
+        animation: pulse 1.05s steps(3, end) infinite;
+      }
+
+      .prompt.visible { display: block; }
+
+      .dialogue-box {
+        position: fixed;
+        top: 45%;
+        left: 50%;
+        z-index: 12;
+        display: none;
+        width: min(720px, calc(100vw - 28px));
+        transform: translate(-50%, -50%);
+        padding: 16px 20px 14px;
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.94);
+        box-shadow: 0 0 0 2px var(--gold), 6px 6px 0 rgba(0, 0, 0, 0.55);
+        cursor: pointer;
+      }
+
+      .dialogue-box.open { display: block; }
+
+      .dialogue-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid rgba(227, 182, 78, 0.35);
+      }
+
+      .dialogue-speaker {
+        color: var(--gold);
+        font-size: clamp(13px, 1.3vw, 17px);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .dialogue-step {
+        color: var(--paper-warm);
+        font-size: clamp(12px, 1.1vw, 14px);
+        letter-spacing: 0.08em;
+      }
+
+      .dialogue-text {
+        margin: 0;
+        color: var(--paper);
+        font-size: clamp(17px, 1.75vw, 22px);
+        line-height: 1.42;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .dialogue-next {
+        margin-top: 10px;
+        color: var(--gold);
+        font-size: clamp(12px, 1.15vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-align: right;
+        text-transform: uppercase;
+      }
+
+      .controls {
+        position: fixed;
+        bottom: max(15px, env(safe-area-inset-bottom));
+        left: max(15px, env(safe-area-inset-left));
+        z-index: 5;
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 42px);
+        gap: 4px;
+        touch-action: none;
+      }
+
+      .control {
+        width: 44px;
+        height: 42px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, 0.93);
+        color: var(--ink);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+        font: 700 18px/1 "PixelOperator", monospace;
+        transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+      }
+
+      .control:hover, .control:focus-visible { background: var(--gold); }
+      .control:active, .control.active { transform: translate(2px, 2px); box-shadow: none; background: #c99038; }
+      .control:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .up { grid-column: 2; grid-row: 1; }
+      .left { grid-column: 1; grid-row: 2; }
+      .down { grid-column: 2; grid-row: 2; }
+      .right { grid-column: 3; grid-row: 2; }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-5px); }
+      }
+
+      @keyframes edgePulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.72; }
+      }
+
+      @keyframes slotPop {
+        0% { transform: scaleY(0.4); filter: brightness(1.5); }
+        100% { transform: scaleY(1); filter: brightness(1); }
+      }
+
+      @media (max-width: 640px) {
+        .corong-bar { min-width: calc(100vw - 20px); padding: 7px 11px 8px; }
+        .controls { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 38px); }
+        .control { width: 40px; height: 38px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Eksplorasi horizontal halaman Pendopo Gedung Nasional Indonesia, Februari 1936"></canvas>
+
+    <div class="hud" aria-hidden="true">
+      <div class="corong-bar" role="status" aria-label="Progres pengumpulan corong">
+        <div class="corong-top">
+          <span class="corong-label">
+            <img class="corong-icon" src="Corong.png" alt="" />
+            <span id="corongBarLabel">Corong Rapat Akbar</span>
+          </span>
+          <span class="corong-count" id="corongCount">0 / 5</span>
+        </div>
+        <div class="corong-slots" id="corongSlots">
+          <div class="corong-slot"></div>
+          <div class="corong-slot"></div>
+          <div class="corong-slot"></div>
+          <div class="corong-slot"></div>
+          <div class="corong-slot"></div>
+        </div>
+        <div class="corong-objective" id="corongObjective">Temui Peserta Rapat</div>
+      </div>
+
+      <div class="edge-guide left" id="edgeLeft">◀ <span id="edgeLeftText"></span></div>
+      <div class="edge-guide right" id="edgeRight"><span id="edgeRightText"></span> ▶</div>
+    </div>
+
+    <div class="prompt" id="actionPrompt" aria-live="polite"></div>
+
+    <div class="dialogue-box" id="dialogueBox" role="dialog" aria-modal="false" aria-live="polite">
+      <div class="dialogue-head">
+        <span class="dialogue-speaker" id="dialogueSpeaker"></span>
+        <span class="dialogue-step" id="dialogueStep"></span>
+      </div>
+      <p class="dialogue-text" id="dialogueText"></p>
+      <div class="dialogue-next" id="dialogueNext">Tekan E untuk lanjut ▸</div>
+    </div>
+
+    <div class="controls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
+    </div>
+
+    <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah atau WASD untuk berjalan ke kiri dan kanan menjelajahi Rapat Akbar GNI, lalu tekan E untuk mengobrol dengan warga bertanda.</p>
+
+    <script src="../../js/i18n.js"></script>
+    <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const { KEY_MAP: keyMap, inventory } = window.ParindraPlayer;
+        const i18n = window.ParindraI18n;
+        const isEn = i18n.getLang() === 'en';
+        const ASSETS = '../../assets/';
+
+        const UI = isEn ? {
+          pageTitle: 'Parindra — Grand Rally at GNI',
+          barLabel: 'Grand Rally Corong',
+          meetTarget: (name, hint) => (hint ? `Meet ${name} ${hint}` : `Meet ${name}`),
+          allCollected: 'All Grand Rally Corong horns collected!',
+          talkPrompt: (name) => `Press E to talk · ${name}`,
+          nextLine: 'Press E to continue ▸',
+          receiveCorong: 'Press E to receive Corong ▸',
+          closeDialog: 'Press E to close ▸',
+          pickupToast: (n, total) => `+1 CORONG (${n}/${total})`,
+          invName: (n, total) => `Grand Rally Corong (${n}/${total})`,
+          endTitle: 'Grand Rally at GNI',
+          endSubtitle: '5/5 Corong Collected · Parindra\'s Voice Resounds',
+          fullscreenError: 'Fullscreen mode is unavailable on this device.',
+        } : {
+          pageTitle: 'Parindra — Rapat Akbar GNI',
+          barLabel: 'Corong Rapat Akbar',
+          meetTarget: (name, hint) => (hint ? `Temui ${name} ${hint}` : `Temui ${name}`),
+          allCollected: 'Semua Corong Rapat Akbar Terkumpul!',
+          talkPrompt: (name) => `Tekan E untuk mengobrol · ${name}`,
+          nextLine: 'Tekan E untuk lanjut ▸',
+          receiveCorong: 'Tekan E untuk menerima Corong ▸',
+          closeDialog: 'Tekan E untuk menutup ▸',
+          pickupToast: (n, total) => `+1 CORONG (${n}/${total})`,
+          invName: (n, total) => `Corong Rapat Akbar (${n}/${total})`,
+          endTitle: 'Rapat Akbar GNI',
+          endSubtitle: '5/5 Corong Terkumpul · Suara Parindra Menggema',
+          fullscreenError: 'Mode layar penuh tidak tersedia pada perangkat ini.',
+        };
+        document.title = UI.pageTitle;
+
+        // Ruang dunia horizontal mengikuti dimensi asli LAYER 1.png & LAYER 2.png (4096 x 1382).
+        const WORLD_W = 4096;
+        const WORLD_H = 1382;
+        const FENCE_Y = 1126;
+        const WALK_MIN_X = 110;
+        const WALK_MAX_X = WORLD_W - 110;
+        const YARD_MIN_X = 160;
+        const YARD_MAX_X = WORLD_W - 160;
+        const YARD_MIN_Y = 995;
+        const WALK_MAX_Y = 1358;
+        // Dua celah gerbang utama pada pagar LAYER 1.png agar Dr. Soetomo bisa masuk ke halaman Pendopo.
+        const GATES = [
+          { minX: 555, maxX: 985 },
+          { minX: 2995, maxX: 3425 },
+        ];
+
+        // Aset animasi 4-frame individual hasil potongan dari NPC Reference & hewan Rapat Akbar.
+        const STRIP_META = {
+          'npc-peserta-walk':        { fw: 156, fh: 242, frames: 4, dur: 0.15, kind: 'walk', baseH: 304 },
+          'npc-kerudung-hijau-walk': { fw: 138, fh: 243, frames: 4, dur: 0.15, kind: 'walk', baseH: 304 },
+          'npc-pelajar-walk':        { fw: 156, fh: 247, frames: 4, dur: 0.15, kind: 'walk', baseH: 316 },
+          'npc-sesepuh-walk':        { fw: 139, fh: 242, frames: 4, dur: 0.17, kind: 'walk', baseH: 312 },
+          'npc-kerudung-merah-walk': { fw: 150, fh: 244, frames: 4, dur: 0.15, kind: 'walk', baseH: 306 },
+          'npc-blangkon-coklat-walk':{ fw: 148, fh: 243, frames: 4, dur: 0.15, kind: 'walk', baseH: 314 },
+          'npc-pedagang-walk':       { fw: 150, fh: 242, frames: 4, dur: 0.15, kind: 'walk', baseH: 304 },
+          'npc-pengurus-walk':       { fw: 148, fh: 241, frames: 4, dur: 0.15, kind: 'walk', baseH: 316 },
+          'npc-tepuk-tangan':        { fw: 142, fh: 253, frames: 4, dur: 0.24, kind: 'activity', baseH: 310 },
+          'npc-berbicara':           { fw: 190, fh: 247, frames: 4, dur: 0.25, kind: 'activity', baseH: 316 },
+          'npc-bersorak':            { fw: 180, fh: 239, frames: 4, dur: 0.24, kind: 'activity', baseH: 306 },
+          'npc-menyimak':            { fw: 138, fh: 246, frames: 4, dur: 0.34, kind: 'activity', baseH: 316 },
+          'kucing-walk':             { fw: 158, fh: 128, frames: 4, dur: 0.14, kind: 'animal', baseH: 118 },
+          'tikus-walk':              { fw: 118, fh: 78,  frames: 4, dur: 0.10, kind: 'animal', baseH: 64 },
+        };
+
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const corongBarLabel = document.getElementById('corongBarLabel');
+        const corongCountEl = document.getElementById('corongCount');
+        const corongObjectiveEl = document.getElementById('corongObjective');
+        const slotEls = [...document.querySelectorAll('.corong-slot')];
+
+        corongBarLabel.textContent = UI.barLabel;
+        const edgeLeft = document.getElementById('edgeLeft');
+        const edgeLeftText = document.getElementById('edgeLeftText');
+        const edgeRight = document.getElementById('edgeRight');
+        const edgeRightText = document.getElementById('edgeRightText');
+        const actionPrompt = document.getElementById('actionPrompt');
+        const dialogueBox = document.getElementById('dialogueBox');
+        const dialogueSpeaker = document.getElementById('dialogueSpeaker');
+        const dialogueStep = document.getElementById('dialogueStep');
+        const dialogueText = document.getElementById('dialogueText');
+        const dialogueNext = document.getElementById('dialogueNext');
+        const statusEl = document.getElementById('status');
+        const buttons = [...document.querySelectorAll('[data-direction]')];
+
+        function loadImage(src) {
+          const img = new Image();
+          img.src = src;
+          return img;
+        }
+
+        function isReady(img) {
+          return img && img.complete && img.naturalWidth > 0;
+        }
+
+        const layer1Img = loadImage('LAYER%201.png');
+        const layer2Img = loadImage('LAYER%202.png');
+        const corongImg = loadImage('Corong.png');
+        const stripImages = Object.fromEntries(
+          Object.keys(STRIP_META).map((key) => [key, loadImage(`npc/strips/${key}-strip.png`)])
+        );
+
+        // 5 NPC inti dengan urutan giliran mengobrol & hadiah corong tiap NPC.
+        const QUEST_NPCS = [
+          {
+            id: 'peserta-rapat',
+            sprite: 'npc-peserta-walk',
+            name: isEn ? 'Rally Participant' : 'Peserta Rapat',
+            x: 820,
+            footY: 1215,
+            layer: 'front',
+            minX: 720,
+            maxX: 930,
+            speed: 62,
+            facing: 1,
+            phase: 0.3,
+            dialog: isEn ? [
+              'Doctor, look at the hall of Gedung Nasional Indonesia today! This February 1936 Parindra rally is packed—around 3,000 people have gathered alongside our national leaders.',
+              'Remarkably, the majority of the crowd who came out today are women.',
+            ] : [
+              'Dokter, lihatlah ke aula Gedung Nasional Indonesia hari ini! Pertemuan Parindra di bulan Februari 1936 ini ramai sekali, ada sekitar 3.000 orang yang hadir bersama para tokoh nasional.',
+              'Menariknya lagi, sebagian besar massa yang datang kali ini justru kaum perempuan.',
+            ],
+            afterDialog: isEn
+              ? ['The women\'s spirit in the hall is inspiring, Doctor! Please continue speaking with the other citizens.']
+              : ['Semangat ibu-ibu di aula luar biasa, Dokter! Silakan lanjutkan berbincang dengan warga lainnya.'],
+          },
+          {
+            id: 'pedagang-lokal',
+            sprite: 'npc-pedagang-walk',
+            name: isEn ? 'Local Merchant' : 'Pedagang / Warga Lokal',
+            x: 1520,
+            footY: 1265,
+            layer: 'front',
+            minX: 1410,
+            maxX: 1640,
+            speed: 58,
+            facing: -1,
+            phase: 1.4,
+            dialog: isEn ? [
+              'Doctor, the speeches inside truly touched the struggles of our daily lives. East Java Deputy Mr. Soesanto just spoke firmly about eradicating usury.',
+              'In addition, Mr. Nadjamoedin highlighted the importance of strengthening indigenous maritime shipping.',
+            ] : [
+              'Dokter, pidato di dalam tadi benar-benar menyentuh persoalan hidup kami sehari-hari. Deputi Jawa Timur, Mr. Soesanto, baru saja berpidato tegas tentang pemberantasan riba.',
+              'Selain itu, Mr. Nadjamoedin juga ikut membahas pentingnya pelayaran perahu pribumi.',
+            ],
+            afterDialog: isEn
+              ? ['May the people\'s economy and indigenous shipping grow stronger with Parindra, Doctor!']
+              : ['Semoga ekonomi rakyat kecil dan pelayaran pribumi makin kuat bersama Parindra, Dokter!'],
+          },
+          {
+            id: 'pemuda-pelajar',
+            sprite: 'npc-pelajar-walk',
+            name: isEn ? 'Young Student' : 'Pemuda Pelajar',
+            locationHint: isEn ? 'inside the Pendopo yard (enter via gate)' : 'di halaman depan Pendopo (masuk lewat gerbang)',
+            x: 2048,
+            footY: 1052,
+            layer: 'back',
+            minX: 1840,
+            maxX: 2260,
+            speed: 62,
+            facing: 1,
+            phase: 2.2,
+            dialog: isEn ? [
+              'Doctor, I was most inspired by the ideas of Mr. Soekardjo, the Volksraad member who spoke earlier.',
+              'He urged forming literacy eradication units while promoting overseas education for the nation\'s youth.',
+            ] : [
+              'Dokter, saya paling bersemangat mendengar gagasan dari Mr. Soekardjo, anggota Volksraad yang hadir tadi.',
+              'Beliau menganjurkan pembentukan satuan pemberantasan buta huruf sekaligus mempromosikan pendidikan ke luar negeri bagi anak-anak bangsa.',
+            ],
+            afterDialog: isEn
+              ? ['We students are ready to help drive the literacy campaign forward!']
+              : ['Kami para pelajar siap ikut menggerakkan pemberantasan buta huruf!'],
+          },
+          {
+            id: 'pengurus-gni',
+            sprite: 'npc-pengurus-walk',
+            name: isEn ? 'GNI Organizer' : 'Pengurus / Simpatisan GNI',
+            x: 2820,
+            footY: 1272,
+            layer: 'front',
+            minX: 2710,
+            maxX: 2940,
+            speed: 64,
+            facing: -1,
+            phase: 3.1,
+            dialog: isEn ? [
+              'Of course, none of these programs would spread widely without your own address on public outreach and propaganda at this rally, Doctor.',
+              'We also know well how you set aside your own earnings to build GNI, sustain the organization, and even pay medical costs for ordinary people.',
+            ] : [
+              'Tentu semua program itu tidak akan terdengar luas tanpa paparan Dokter sendiri tentang propaganda di pertemuan ini.',
+              'Kami juga tahu betul bagaimana Dokter menyisihkan penghasilan untuk pembangunan GNI, organisasi, sampai memberi uang berobat bagi masyarakat kecil.',
+            ],
+            afterDialog: isEn
+              ? ['Thank you for your lifelong devotion to GNI and the common people, Doctor.']
+              : ['Terima kasih atas pengabdian Dokter bagi GNI dan masyarakat kecil.'],
+          },
+          {
+            id: 'pengamat-pergerakan',
+            sprite: 'npc-sesepuh-walk',
+            name: isEn ? 'Movement Observer' : 'Pengamat Pergerakan',
+            x: 3440,
+            footY: 1225,
+            layer: 'front',
+            minX: 3320,
+            maxX: 3580,
+            speed: 44,
+            facing: -1,
+            phase: 0.9,
+            dialog: isEn ? [
+              'Doctor, Parindra is truly astute in carrying forward the programs pioneered by Indonesische Studieclub and PBI.',
+              'Its cooperative stance secures support from the Dutch East Indies government, yet Parindra can still take an incindentele non cooperative stand by withdrawing its Volksraad representatives whenever anything harms the movement.',
+            ] : [
+              'Dokter, Parindra memang cerdik melanjutkan berbagai program yang dulu dirintis Indonesische Studieclub dan PBI.',
+              'Sikap kooperatifnya membuat pemerintah Hindia Belanda memberi dukungan, tapi Parindra tetap bisa mengambil sikap incindentele non cooperative dengan menarik wakilnya dari Volksraad jika ada hal yang merugikan perkumpulan.',
+            ],
+            afterDialog: isEn
+              ? ['Parindra\'s strategy is truly mature and well-calculated, Doctor.']
+              : ['Langkah Parindra sungguh matang dan penuh perhitungan, Dokter.'],
+          },
+        ];
+
+        // Keramaian rapat akbar outdoor: warga berjalan, bertepuk tangan, bersorak, berbicara, menyimak, kucing & tikus.
+        const CROWD_NPCS = [
+          // Halaman dalam Pendopo (di antara LAYER 2 dan LAYER 1)
+          { sprite: 'npc-tepuk-tangan', x: 630, footY: 1086, layer: 'back', facing: 1, phase: 0.2 },
+          { sprite: 'npc-berbicara', x: 755, footY: 1088, layer: 'back', facing: -1, phase: 1.5 },
+          { sprite: 'npc-kerudung-hijau-walk', x: 1180, footY: 1058, layer: 'back', minX: 980, maxX: 1520, speed: 64, facing: 1, phase: 0.6 },
+          { sprite: 'npc-bersorak', x: 1680, footY: 1032, layer: 'back', facing: 1, phase: 1.1 },
+          { sprite: 'npc-tepuk-tangan', x: 1850, footY: 1024, layer: 'back', facing: 1, phase: 2.3 },
+          { sprite: 'npc-menyimak', x: 2048, footY: 1018, layer: 'back', facing: 1, phase: 0.4 },
+          { sprite: 'npc-berbicara', x: 2245, footY: 1026, layer: 'back', facing: 1, phase: 0.8 },
+          { sprite: 'npc-bersorak', x: 2410, footY: 1030, layer: 'back', facing: -1, phase: 2.6 },
+          { sprite: 'npc-blangkon-coklat-walk', x: 2680, footY: 1062, layer: 'back', minX: 2480, maxX: 2980, speed: 60, facing: -1, phase: 1.5 },
+          { sprite: 'npc-kerudung-merah-walk', x: 3180, footY: 1082, layer: 'back', minX: 3000, maxX: 3440, speed: 58, facing: -1, phase: 0.7 },
+          { sprite: 'npc-menyimak', x: 3640, footY: 1080, layer: 'back', facing: 1, phase: 2.1 },
+          { sprite: 'kucing-walk', x: 1420, footY: 1094, layer: 'back', minX: 1120, maxX: 1960, speed: 72, facing: 1, phase: 0.5 },
+
+          // Trotoar depan (di depan LAYER 1, ikut depth-sorting dengan Dr. Soetomo)
+          { sprite: 'npc-kerudung-merah-walk', x: 310, footY: 1192, layer: 'front', minX: 160, maxX: 640, speed: 70, facing: 1, phase: 0.5 },
+          { sprite: 'npc-berbicara', x: 1140, footY: 1312, layer: 'front', facing: 1, phase: 0.3 },
+          { sprite: 'npc-tepuk-tangan', x: 1275, footY: 1316, layer: 'front', facing: 1, phase: 1.9 },
+          { sprite: 'npc-blangkon-coklat-walk', x: 1850, footY: 1322, layer: 'front', minX: 1640, maxX: 2140, speed: 66, facing: 1, phase: 1.3 },
+          { sprite: 'npc-menyimak', x: 2490, footY: 1188, layer: 'front', facing: 1, phase: 2.8 },
+          { sprite: 'npc-kerudung-hijau-walk', x: 3080, footY: 1318, layer: 'front', minX: 2900, maxX: 3390, speed: 72, facing: -1, phase: 0.9 },
+          { sprite: 'npc-bersorak', x: 3745, footY: 1272, layer: 'front', facing: 1, phase: 1.6 },
+          { sprite: 'npc-tepuk-tangan', x: 3885, footY: 1276, layer: 'front', facing: 1, phase: 3.0 },
+
+          // Hewan berjalan: kucing kampung & tikus kecil melintas di trotoar.
+          { sprite: 'kucing-walk', x: 980, footY: 1344, layer: 'front', minX: 480, maxX: 2380, speed: 88, facing: 1, phase: 1.2 },
+          { sprite: 'tikus-walk', x: 2260, footY: 1166, layer: 'front', minX: 1320, maxX: 3560, speed: 128, facing: -1, phase: 0.4 },
+        ];
+
+        const allNpcs = [
+          ...QUEST_NPCS.map((n, index) => ({
+            ...n,
+            questIndex: index,
+            completed: false,
+            pauseTimer: 0.5 + index * 0.3,
+            animElapsed: index * 0.25,
+            frame: 1,
+            stepDustTimer: 0,
+          })),
+          ...CROWD_NPCS.map((n, index) => ({
+            ...n,
+            questIndex: -1,
+            completed: false,
+            pauseTimer: (index % 3) * 0.4,
+            animElapsed: index * 0.35,
+            frame: index % 4,
+            stepDustTimer: 0,
+          })),
+        ];
+
+        const backNpcs = allNpcs.filter((n) => n.layer === 'back');
+        const frontNpcs = allNpcs.filter((n) => n.layer === 'front');
+        const renderQueue = [];
+        const stepDust = [];
+
+        // Kanvas langit piksel beresolusi rendah (512 x 144) untuk dither Bayer, cakrawala, dan awan rinci.
+        const SKY_W = 512;
+        const SKY_H = 144;
+        const MOUNTAIN_PAD = 128;
+        const skyCanvas = document.createElement('canvas');
+        skyCanvas.width = SKY_W;
+        skyCanvas.height = SKY_H;
+        const skyCtx = skyCanvas.getContext('2d');
+
+        // Gradasi langit dither Bayer dan dua siluet cakrawala dipra-render sekali agar 60 FPS tetap ringan.
+        const skyGradCanvas = document.createElement('canvas');
+        skyGradCanvas.width = SKY_W;
+        skyGradCanvas.height = SKY_H;
+        const skyGradCtx = skyGradCanvas.getContext('2d');
+
+        const farRidgeCanvas = document.createElement('canvas');
+        farRidgeCanvas.width = SKY_W + MOUNTAIN_PAD;
+        farRidgeCanvas.height = SKY_H;
+        const farRidgeCtx = farRidgeCanvas.getContext('2d');
+
+        const nearRidgeCanvas = document.createElement('canvas');
+        nearRidgeCanvas.width = SKY_W + MOUNTAIN_PAD;
+        nearRidgeCanvas.height = SKY_H;
+        const nearRidgeCtx = nearRidgeCanvas.getContext('2d');
+
+        const BAYER4 = [
+          [0, 8, 2, 10],
+          [12, 4, 14, 6],
+          [3, 11, 1, 9],
+          [15, 7, 13, 5],
+        ];
+
+        function bakeSkyBackdrop() {
+          const bands = [
+            [0, 26, '#6ca4cc', '#89bad9'],
+            [26, 54, '#89bad9', '#b0d1df'],
+            [54, 82, '#b0d1df', '#d7e2d0'],
+            [82, 112, '#d7e2d0', '#efe2bc'],
+            [112, SKY_H, '#efe2bc', '#e4ca94'],
+          ];
+          for (const [y0, y1, colorA, colorB] of bands) {
+            skyGradCtx.fillStyle = colorA;
+            skyGradCtx.fillRect(0, y0, SKY_W, y1 - y0);
+            skyGradCtx.fillStyle = colorB;
+            const h = Math.max(1, y1 - y0);
+            for (let y = y0; y < y1; y += 1) {
+              const lvl = Math.floor(((y - y0) / h) * 16);
+              for (let x = 0; x < SKY_W; x += 1) {
+                if (BAYER4[y & 3][x & 3] < lvl) skyGradCtx.fillRect(x, y, 1, 1);
+              }
+            }
+          }
+
+          farRidgeCtx.fillStyle = '#9fb6be';
+          for (let x = 0; x < farRidgeCanvas.width; x += 2) {
+            const peak = Math.sin(x * 0.022) * 14 + Math.cos(x * 0.052) * 7 + Math.sin(x * 0.011) * 10;
+            const top = Math.floor(96 - Math.max(0, peak));
+            farRidgeCtx.fillRect(x, top, 2, SKY_H - top);
+          }
+
+          nearRidgeCtx.fillStyle = '#89a39d';
+          for (let x = 0; x < nearRidgeCanvas.width; x += 2) {
+            const ridge = Math.sin(x * 0.031 + 1.4) * 9 + Math.cos(x * 0.068) * 4;
+            const top = Math.floor(108 - Math.max(0, ridge));
+            nearRidgeCtx.fillRect(x, top, 2, SKY_H - top);
+          }
+        }
+        bakeSkyBackdrop();
+
+        // Awan cirrus tinggi + awan kumulus rinci dua lapisan paralaks.
+        const highCirrus = [
+          { x: 35, y: 12, w: 68, speed: 1.6 },
+          { x: 175, y: 18, w: 84, speed: 1.3 },
+          { x: 325, y: 10, w: 72, speed: 1.5 },
+          { x: 445, y: 20, w: 60, speed: 1.4 },
+        ];
+
+        const cumulusClouds = [
+          { x: 24, y: 26, scale: 1.0, speed: 3.1, style: 0 },
+          { x: 128, y: 18, scale: 1.25, speed: 2.4, style: 1 },
+          { x: 248, y: 31, scale: 0.9, speed: 3.6, style: 0 },
+          { x: 352, y: 20, scale: 1.15, speed: 2.7, style: 1 },
+          { x: 454, y: 34, scale: 0.95, speed: 3.3, style: 0 },
+        ];
+
+        const skyBirds = [
+          { x: 32, y: 30, speed: 13.5, amp: 2.4, freq: 1.7, flap: 7.4, phase: 0.2, large: true },
+          { x: 20, y: 35, speed: 13.0, amp: 1.9, freq: 1.5, flap: 7.0, phase: 1.5, large: false },
+          { x: 12, y: 27, speed: 13.8, amp: 2.1, freq: 1.8, flap: 8.1, phase: 2.9, large: false },
+          { x: 178, y: 22, speed: 10.6, amp: 1.6, freq: 1.3, flap: 6.5, phase: 0.8, large: false },
+          { x: 168, y: 26, speed: 11.2, amp: 2.0, freq: 1.5, flap: 6.9, phase: 2.3, large: true },
+          { x: 328, y: 32, speed: 14.4, amp: 2.3, freq: 1.7, flap: 7.8, phase: 3.6, large: true },
+          { x: 316, y: 37, speed: 13.9, amp: 1.8, freq: 1.5, flap: 7.2, phase: 4.7, large: false },
+          { x: 446, y: 24, speed: 11.8, amp: 1.9, freq: 1.4, flap: 6.8, phase: 1.1, large: false },
+          { x: 256, y: 48, speed: 8.4, amp: 1.2, freq: 1.2, flap: 6.0, phase: 3.2, large: false },
+          { x: 246, y: 51, speed: 8.2, amp: 1.1, freq: 1.3, flap: 6.3, phase: 4.1, large: false },
+        ];
+
+        const skyMotes = Array.from({ length: 24 }, (_, i) => ({
+          x: (i * 53 + 17) % SKY_W,
+          y: 26 + ((i * 23 + 9) % 86),
+          speed: 2.2 + (i % 4) * 0.9,
+          phase: i * 0.8,
+        }));
+
+        const player = window.ParindraPlayer.create({
+          x: 420,
+          footY: 1245,
+          direction: 'right',
+          spriteSrc: ASSETS + 'character/drsoetomo_char.png',
+        });
+        player.scale = 1.24;
+        player.speedScale = 1.38;
+
+        let view = { scale: 1, visibleW: 1920, cameraX: 0 };
+        let elapsed = 0;
+        let lastTime = performance.now();
+        let lastSkyDraw = -1;
+        let lastSkyCamX = -999;
+        let lastPromptText = '';
+        let lastPromptVisible = false;
+        let lastEdgeState = '';
+        let activeQuestIdx = 0;
+        let collectedCount = 0;
+        let activeDialog = null;
+        let completedAll = false;
+        const pickups = [];
+
+        function updateCorongHud() {
+          corongCountEl.textContent = `${collectedCount} / ${QUEST_NPCS.length}`;
+          slotEls.forEach((slot, idx) => {
+            slot.classList.toggle('filled', idx < collectedCount);
+          });
+          if (activeQuestIdx < QUEST_NPCS.length) {
+            const target = QUEST_NPCS[activeQuestIdx];
+            corongObjectiveEl.textContent = UI.meetTarget(target.name, target.locationHint);
+          } else {
+            corongObjectiveEl.textContent = UI.allCollected;
+          }
+        }
+
+        function resize() {
+          // Batasi tinggi kanvas agar tidak melebihi tinggi piksel dunia (1382 px) supaya stabil di layar Retina.
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const fitScale = Math.min(1, WORLD_H / Math.max(1, window.innerHeight * dpr));
+          canvas.width = Math.max(1, Math.round(window.innerWidth * dpr * fitScale));
+          canvas.height = Math.max(1, Math.round(window.innerHeight * dpr * fitScale));
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+
+          const scale = Math.max(canvas.height / WORLD_H, canvas.width / WORLD_W);
+          view.scale = scale;
+          view.visibleW = canvas.width / scale;
+          lastSkyDraw = -1;
+          clampCamera(true, 0);
+        }
+
+        function clampCamera(snap = false, dt = 1 / 60) {
+          const maxCam = Math.max(0, WORLD_W - view.visibleW);
+          const target = Math.max(0, Math.min(maxCam, player.x - view.visibleW * 0.5));
+          if (snap) {
+            view.cameraX = target;
+          } else {
+            const follow = 1 - Math.exp(-8.5 * dt);
+            view.cameraX += (target - view.cameraX) * follow;
+          }
+        }
+
+        // Skala perspektif halus bersama untuk Dr. Soetomo, NPC, dan hewan saat masuk ke halaman Pendopo.
+        function depthScale(footY) {
+          if (footY >= 1152) return 1;
+          const t = Math.max(0, Math.min(1, (footY - YARD_MIN_Y) / (1152 - YARD_MIN_Y)));
+          return 0.78 + t * 0.22;
+        }
+
+        function isInGate(x) {
+          return GATES.some((g) => x >= g.minX && x <= g.maxX);
+        }
+
+        function isWalkable(x, footY) {
+          if (footY > WALK_MAX_Y || footY < YARD_MIN_Y) return false;
+          // Trotoar depan (di depan pagar LAYER 1).
+          if (footY >= 1146) {
+            return x >= WALK_MIN_X && x <= WALK_MAX_X;
+          }
+          // Garis pagar: hanya bisa melintas lewat dua celah gerbang utama.
+          if (footY >= 1114) {
+            return isInGate(x);
+          }
+          // Halaman depan Pendopo (di belakang pagar, di depan tangga Pendopo & semak).
+          return x >= YARD_MIN_X && x <= YARD_MAX_X;
+        }
+
+        function getActiveQuestNpc() {
+          if (activeQuestIdx >= QUEST_NPCS.length) return null;
+          return allNpcs[activeQuestIdx];
+        }
+
+        function canReachNpc(npc) {
+          // Harus berada di sisi pagar yang sama (trotoar atau halaman dalam Pendopo) agar tidak mengobrol menembus tembok.
+          const playerInYard = player.footY < FENCE_Y;
+          const npcInYard = npc.footY < FENCE_Y;
+          if (playerInYard !== npcInYard) return false;
+          const dist = Math.hypot(player.x - npc.x, (player.footY - npc.footY) * 1.45);
+          return dist <= 220;
+        }
+
+        function findTalkableNpc() {
+          if (player.isAirborne() || activeDialog || completedAll) return null;
+          const activeNpc = getActiveQuestNpc();
+          if (activeNpc && canReachNpc(activeNpc)) return activeNpc;
+          // Warga yang sudah selesai diajak bicara juga tetap bisa disapa kembali.
+          for (let i = 0; i < QUEST_NPCS.length; i += 1) {
+            const npc = allNpcs[i];
+            if (!npc.completed) continue;
+            if (canReachNpc(npc)) return npc;
+          }
+          return null;
+        }
+
+        function openDialog(npc) {
+          const isQuestTurn = npc.questIndex === activeQuestIdx && !npc.completed;
+          const lines = isQuestTurn ? npc.dialog : npc.afterDialog;
+          npc.facing = player.x >= npc.x ? 1 : -1;
+          activeDialog = {
+            npc,
+            lines,
+            index: 0,
+            grantsCorong: isQuestTurn,
+          };
+          player.clear();
+          actionPrompt.classList.remove('visible');
+          renderDialogLine();
+          dialogueBox.classList.add('open');
+        }
+
+        function renderDialogLine() {
+          if (!activeDialog) return;
+          const { npc, lines, index, grantsCorong } = activeDialog;
+          dialogueSpeaker.textContent = npc.name;
+          dialogueStep.textContent = `${index + 1} / ${lines.length}`;
+          dialogueText.textContent = lines[index];
+          const isLast = index === lines.length - 1;
+          dialogueNext.textContent = isLast
+            ? (grantsCorong ? UI.receiveCorong : UI.closeDialog)
+            : UI.nextLine;
+          statusEl.textContent = `${npc.name}: ${lines[index]}`;
+        }
+
+        function closeDialog() {
+          if (!activeDialog) return;
+          const finished = activeDialog;
+          activeDialog = null;
+          dialogueBox.classList.remove('open');
+
+          if (finished.grantsCorong) {
+            finished.npc.completed = true;
+            collectedCount += 1;
+            activeQuestIdx += 1;
+            updateCorongHud();
+
+            inventory.upsert({
+              id: 'corong-rapat-akbar',
+              name: UI.invName(collectedCount, QUEST_NPCS.length),
+              icon: '../arc%202/Corong.png',
+            });
+
+            pickups.push({
+              x: finished.npc.x,
+              y: finished.npc.footY - 260,
+              life: 0,
+              duration: 1.65,
+              label: UI.pickupToast(collectedCount, QUEST_NPCS.length),
+            });
+
+            if (window.ParindraAudio) window.ParindraAudio.playStartSfx();
+            statusEl.textContent = `${UI.pickupToast(collectedCount, QUEST_NPCS.length)} — ${finished.npc.name}`;
+
+            if (collectedCount >= QUEST_NPCS.length) {
+              completedAll = true;
+              player.clear();
+              window.setTimeout(() => {
+                window.ParindraTransition.play({
+                  title: UI.endTitle,
+                  subtitle: UI.endSubtitle,
+                  holdDuration: 2.4,
+                  stayClosed: true,
+                });
+              }, 1300);
+            }
+          }
+        }
+
+        function advanceDialog() {
+          if (!activeDialog) return;
+          activeDialog.index += 1;
+          if (activeDialog.index >= activeDialog.lines.length) {
+            closeDialog();
+            return;
+          }
+          renderDialogLine();
+        }
+
+        function updateNpcs(dt) {
+          for (const npc of allNpcs) {
+            const meta = STRIP_META[npc.sprite];
+            const talkingNow = activeDialog && activeDialog.npc === npc;
+            if (talkingNow) {
+              // Tahan pada pose berdiri (frame 1) saat mengobrol dengan Dr. Soetomo.
+              npc.frame = 1;
+              continue;
+            }
+
+            const hasPatrol = typeof npc.minX === 'number' && typeof npc.maxX === 'number';
+            if (hasPatrol) {
+              if (npc.pauseTimer > 0) {
+                npc.pauseTimer -= dt;
+                npc.frame = 1;
+                continue;
+              }
+              const speed = npc.speed || 60;
+              npc.x += npc.facing * speed * dt;
+              npc.animElapsed += dt;
+              if (npc.animElapsed >= meta.dur) {
+                npc.animElapsed -= meta.dur;
+                npc.frame = (npc.frame + 1) % meta.frames;
+              }
+
+              npc.stepDustTimer += dt;
+              if (
+                npc.stepDustTimer >= 0.42
+                && npc.layer === 'front'
+                && meta.kind !== 'animal'
+                && stepDust.length < 24
+                && npc.x >= view.cameraX - 120
+                && npc.x <= view.cameraX + view.visibleW + 120
+              ) {
+                npc.stepDustTimer = 0;
+                stepDust.push({
+                  x: npc.x - npc.facing * 20,
+                  y: npc.footY - 6,
+                  vx: -npc.facing * 18,
+                  vy: -14,
+                  life: 0,
+                  duration: 0.42,
+                });
+              }
+
+              if (npc.x <= npc.minX) {
+                npc.x = npc.minX;
+                npc.facing = 1;
+                npc.pauseTimer = meta.kind === 'animal' ? 0.55 : (npc.sprite === 'npc-sesepuh-walk' ? 1.8 : 1.0);
+              } else if (npc.x >= npc.maxX) {
+                npc.x = npc.maxX;
+                npc.facing = -1;
+                npc.pauseTimer = meta.kind === 'animal' ? 0.55 : (npc.sprite === 'npc-sesepuh-walk' ? 1.8 : 1.0);
+              }
+            } else {
+              // NPC aktivitas rapat akbar (tepuk tangan, berbicara, bersorak, menyimak) berputar 4 frame.
+              npc.animElapsed += dt;
+              if (npc.animElapsed >= meta.dur) {
+                npc.animElapsed -= meta.dur;
+                npc.frame = (npc.frame + 1) % meta.frames;
+              }
+            }
+          }
+
+          for (let i = stepDust.length - 1; i >= 0; i -= 1) {
+            const d = stepDust[i];
+            d.life += dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            if (d.life >= d.duration) stepDust.splice(i, 1);
+          }
+        }
+
+        function drawDetailedCloud(cx, cy, scale, style) {
+          const x = Math.floor(cx);
+          const y = Math.floor(cy);
+          const s = scale;
+          const puffs = style === 0
+            ? [[0, 6, 16, 8], [10, 2, 22, 12], [28, 0, 24, 14], [46, 4, 18, 10], [56, 7, 12, 7]]
+            : [[0, 7, 18, 8], [12, 1, 24, 14], [32, 3, 20, 12], [44, 0, 22, 15], [60, 5, 16, 10]];
+
+          // Sisi bawah awan (bayangan biru-abu pagi lembut).
+          skyCtx.fillStyle = '#c4d4db';
+          for (const [ox, oy, pw, ph] of puffs) {
+            skyCtx.fillRect(Math.floor(x + ox * s), Math.floor(y + (oy + ph - 3) * s), Math.ceil(pw * s), Math.ceil(4 * s));
+          }
+          // Badan utama awan berwarna krem hangat.
+          skyCtx.fillStyle = '#f2ecd9';
+          for (const [ox, oy, pw, ph] of puffs) {
+            skyCtx.fillRect(Math.floor(x + ox * s), Math.floor(y + (oy + 1) * s), Math.ceil(pw * s), Math.ceil((ph - 2) * s));
+          }
+          // Sorotan puncak awan terkena matahari pagi.
+          skyCtx.fillStyle = '#fffdf4';
+          for (const [ox, oy, pw] of puffs) {
+            skyCtx.fillRect(Math.floor(x + (ox + 2) * s), Math.floor(y + oy * s), Math.max(2, Math.ceil((pw - 4) * s)), Math.max(2, Math.ceil(3 * s)));
+          }
+        }
+
+        function renderSkyCanvas() {
+          const stepT = Math.floor(elapsed * 12) / 12;
+          const camParallax = (view.cameraX / WORLD_W) * 90;
+
+          // 1. Gradasi langit pagi 1936 ber-dither Bayer 4x4 (biru cerah -> krem emas hangat).
+          skyCtx.drawImage(skyGradCanvas, 0, 0);
+
+          // 2. Matahari pagi dengan pendaran piksel berlapis & sinar halus berputar.
+          const sunX = Math.floor(388 - camParallax * 0.25);
+          const sunY = 24;
+          skyCtx.save();
+          skyCtx.translate(sunX, sunY);
+          skyCtx.fillStyle = 'rgba(255, 249, 218, 0.16)';
+          for (let i = 0; i < 8; i += 1) {
+            const a0 = stepT * 0.08 + (i / 8) * Math.PI * 2;
+            const a1 = a0 + 0.16;
+            skyCtx.beginPath();
+            skyCtx.moveTo(0, 0);
+            skyCtx.lineTo(Math.cos(a0) * 140, Math.sin(a0) * 140);
+            skyCtx.lineTo(Math.cos(a1) * 140, Math.sin(a1) * 140);
+            skyCtx.closePath();
+            skyCtx.fill();
+          }
+          skyCtx.restore();
+
+          // Cincin pendaran matahari piksel bulat.
+          const sunPulse = Math.sin(stepT * 2.0) * 1.2;
+          const sunRings = [
+            [18 + sunPulse, 'rgba(255, 246, 206, 0.22)'],
+            [12 + sunPulse * 0.6, 'rgba(255, 248, 214, 0.48)'],
+            [7, '#fff9db'],
+            [4, '#ffffff'],
+          ];
+          for (const [r, col] of sunRings) {
+            skyCtx.fillStyle = col;
+            const ir = Math.ceil(r);
+            for (let dy = -ir; dy <= ir; dy += 1) {
+              const span = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+              skyCtx.fillRect(sunX - span, sunY + dy, span * 2, 1);
+            }
+          }
+
+          // 3. Awan cirrus tipis tinggi.
+          skyCtx.fillStyle = 'rgba(255, 253, 244, 0.52)';
+          for (const c of highCirrus) {
+            const cx = Math.floor(((c.x + elapsed * c.speed - camParallax * 0.12) % (SKY_W + 90) + (SKY_W + 90)) % (SKY_W + 90) - 80);
+            skyCtx.fillRect(cx, c.y, c.w, 2);
+            skyCtx.fillRect(cx + 12, c.y - 2, Math.floor(c.w * 0.55), 2);
+            skyCtx.fillRect(cx + 22, c.y + 2, Math.floor(c.w * 0.4), 1);
+          }
+
+          // 4. Awan kumulus berbayang rinci dengan paralaks halus.
+          for (const c of cumulusClouds) {
+            const cx = ((c.x + elapsed * c.speed - camParallax * 0.35) % (SKY_W + 120) + (SKY_W + 120)) % (SKY_W + 120) - 90;
+            drawDetailedCloud(cx, c.y, c.scale, c.style);
+          }
+
+          // 5. Siluet cakrawala jauh dua lapis dari kanvas pra-render.
+          skyCtx.drawImage(farRidgeCanvas, Math.floor(camParallax * 0.22), 0, SKY_W, SKY_H, 0, 0, SKY_W, SKY_H);
+          skyCtx.drawImage(nearRidgeCanvas, Math.floor(camParallax * 0.38), 0, SKY_W, SKY_H, 0, 0, SKY_W, SKY_H);
+
+          // 6. Kawanan burung piksel terbang melintas di atas Pendopo.
+          for (const b of skyBirds) {
+            const bx = Math.floor(((b.x + elapsed * b.speed - camParallax * 0.25) % (SKY_W + 40) + (SKY_W + 40)) % (SKY_W + 40) - 20);
+            const by = Math.floor(b.y + Math.sin(elapsed * b.freq + b.phase) * b.amp);
+            const cycle = Math.floor(elapsed * b.flap + b.phase) % 4;
+            const frame = cycle === 3 ? 1 : cycle;
+            skyCtx.fillStyle = b.large ? '#3a2a21' : '#59483e';
+            if (b.large) {
+              skyCtx.fillRect(bx, by, 2, 1);
+              if (frame === 0) {
+                skyCtx.fillRect(bx - 2, by - 2, 2, 1);
+                skyCtx.fillRect(bx - 1, by - 1, 1, 1);
+                skyCtx.fillRect(bx + 2, by - 1, 1, 1);
+                skyCtx.fillRect(bx + 3, by - 2, 2, 1);
+              } else if (frame === 1) {
+                skyCtx.fillRect(bx - 3, by, 3, 1);
+                skyCtx.fillRect(bx + 2, by, 3, 1);
+              } else {
+                skyCtx.fillRect(bx - 2, by + 2, 2, 1);
+                skyCtx.fillRect(bx - 1, by + 1, 1, 1);
+                skyCtx.fillRect(bx + 2, by + 1, 1, 1);
+                skyCtx.fillRect(bx + 3, by + 2, 2, 1);
+              }
+            } else {
+              skyCtx.fillRect(bx, by, 1, 1);
+              if (frame === 0) {
+                skyCtx.fillRect(bx - 2, by - 1, 2, 1);
+                skyCtx.fillRect(bx + 1, by - 1, 2, 1);
+              } else if (frame === 1) {
+                skyCtx.fillRect(bx - 2, by, 2, 1);
+                skyCtx.fillRect(bx + 1, by, 2, 1);
+              } else {
+                skyCtx.fillRect(bx - 2, by + 1, 2, 1);
+                skyCtx.fillRect(bx + 1, by + 1, 2, 1);
+              }
+            }
+          }
+
+          // 7. Serbuk cahaya pagi lembut melayang pelan di langit.
+          skyCtx.fillStyle = 'rgba(255, 250, 224, 0.7)';
+          for (const m of skyMotes) {
+            if (Math.sin(elapsed * 3 + m.phase) > 0) {
+              const mx = Math.floor((m.x + elapsed * m.speed) % SKY_W);
+              const my = Math.floor(m.y + Math.sin(elapsed * 1.4 + m.phase) * 3);
+              skyCtx.fillRect(mx, my, 1, 1);
+            }
+          }
+        }
+
+        function drawSky(visX, visW) {
+          if (lastSkyDraw < 0 || elapsed - lastSkyDraw >= 1 / 15 || Math.abs(view.cameraX - lastSkyCamX) >= 3) {
+            renderSkyCanvas();
+            lastSkyDraw = elapsed;
+            lastSkyCamX = view.cameraX;
+          }
+          const skySx = (visX / WORLD_W) * SKY_W;
+          const skySw = (visW / WORLD_W) * SKY_W;
+          ctx.drawImage(skyCanvas, skySx, 0, skySw, SKY_H, visX, 0, visW, 1152);
+        }
+
+        function drawStepDust() {
+          for (const d of stepDust) {
+            const alpha = Math.max(0, 0.45 * (1 - d.life / d.duration));
+            const sz = Math.round(8 + (d.life / d.duration) * 10);
+            ctx.fillStyle = `rgba(224, 206, 174, ${alpha.toFixed(2)})`;
+            ctx.fillRect(Math.round(d.x - sz / 2), Math.round(d.y - sz / 2), sz, sz);
+          }
+        }
+
+        function getNpcMetrics(npc) {
+          const meta = STRIP_META[npc.sprite];
+          const targetH = (npc.targetH || meta.baseH) * depthScale(npc.footY);
+          const scale = targetH / meta.fh;
+          return {
+            meta,
+            drawW: Math.round(meta.fw * scale),
+            drawH: Math.round(meta.fh * scale),
+          };
+        }
+
+        function drawNpc(npc) {
+          const img = stripImages[npc.sprite];
+          const meta = STRIP_META[npc.sprite];
+          if (!isReady(img) || !meta) return;
+
+          const { drawW, drawH } = getNpcMetrics(npc);
+          const isActiveQuest = npc.questIndex === activeQuestIdx && !npc.completed;
+
+          if (isActiveQuest) {
+            const ringPulse = 1 + Math.sin(elapsed * 4.5) * 0.08;
+            const ds = depthScale(npc.footY);
+            ctx.save();
+            ctx.fillStyle = 'rgba(227, 182, 78, 0.34)';
+            ctx.beginPath();
+            ctx.ellipse(npc.x, npc.footY - 4, 72 * ds * ringPulse, 20 * ds * ringPulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#f5d67b';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Bayangan tanah proporsional untuk warga maupun hewan.
+          ctx.fillStyle = 'rgba(24, 18, 12, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(npc.x, npc.footY - 4, drawW * 0.35, Math.max(5, Math.round(drawH * 0.045)), 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const sx = npc.frame * meta.fw;
+          const baseX = Math.round(npc.x);
+          const baseY = Math.round(npc.footY);
+
+          ctx.save();
+          ctx.translate(baseX, baseY);
+          if (npc.facing < 0) ctx.scale(-1, 1);
+          ctx.drawImage(img, sx, 0, meta.fw, meta.fh, -Math.round(drawW / 2), -drawH, drawW, drawH);
+          ctx.restore();
+        }
+
+        function drawQuestMarkers() {
+          for (let i = 0; i < QUEST_NPCS.length; i += 1) {
+            const npc = allNpcs[i];
+            const isActiveQuest = npc.questIndex === activeQuestIdx && !npc.completed;
+            if (!isActiveQuest && !npc.completed) continue;
+            const { drawH } = getNpcMetrics(npc);
+            const topY = Math.round(npc.footY) - drawH;
+            const mx = Math.round(npc.x);
+
+            if (isActiveQuest) {
+              const markerBob = Math.round(Math.sin(elapsed * 5.2) * 8);
+              const my = Math.round(topY - 56 + markerBob);
+              ctx.fillStyle = '#1d1b18';
+              ctx.fillRect(mx - 26, my - 26, 52, 52);
+              ctx.fillStyle = '#e3b64e';
+              ctx.fillRect(mx - 22, my - 22, 44, 44);
+              ctx.fillStyle = '#fff5cf';
+              ctx.fillRect(mx - 18, my - 18, 36, 8);
+              ctx.fillStyle = '#1d1b18';
+              ctx.fillRect(mx - 4, my - 14, 8, 18);
+              ctx.fillRect(mx - 4, my + 8, 8, 8);
+              ctx.fillStyle = '#1d1b18';
+              ctx.fillRect(mx - 10, my + 26, 20, 6);
+              ctx.fillRect(mx - 5, my + 32, 10, 6);
+            } else if (npc.completed) {
+              const my = Math.round(topY - 36);
+              ctx.fillStyle = '#1d1b18';
+              ctx.fillRect(mx - 16, my - 16, 32, 32);
+              ctx.fillStyle = '#639b56';
+              ctx.fillRect(mx - 13, my - 13, 26, 26);
+              ctx.fillStyle = '#f2ebdc';
+              ctx.fillRect(mx - 7, my, 5, 5);
+              ctx.fillRect(mx - 2, my + 4, 5, 5);
+              ctx.fillRect(mx + 3, my - 2, 5, 5);
+              ctx.fillRect(mx + 7, my - 7, 5, 5);
+            }
+          }
+        }
+
+        function drawPickups(dt) {
+          for (let i = pickups.length - 1; i >= 0; i -= 1) {
+            const p = pickups[i];
+            p.life += dt;
+            if (p.life >= p.duration) {
+              pickups.splice(i, 1);
+              continue;
+            }
+            const t = p.life / p.duration;
+            const y = Math.round(p.y - t * 115);
+            const alpha = t < 0.7 ? 1 : (1 - (t - 0.7) / 0.3);
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            if (isReady(corongImg)) {
+              ctx.drawImage(corongImg, Math.round(p.x - 48), y - 38, 96, 66);
+            }
+            ctx.font = '700 28px "PixelOperator", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1d1b18';
+            ctx.fillText(p.label, p.x + 3, y + 48);
+            ctx.fillStyle = '#f5d67b';
+            ctx.fillText(p.label, p.x, y + 45);
+            ctx.restore();
+          }
+        }
+
+        function updateEdgeGuides() {
+          const activeNpc = getActiveQuestNpc();
+          let nextState = 'none';
+          if (activeNpc && !activeDialog && !completedAll) {
+            const margin = 120;
+            if (activeNpc.x < view.cameraX + margin) nextState = `left:${activeNpc.name}`;
+            else if (activeNpc.x > view.cameraX + view.visibleW - margin) nextState = `right:${activeNpc.name}`;
+          }
+          if (nextState === lastEdgeState) return;
+          lastEdgeState = nextState;
+
+          if (nextState.startsWith('left:')) {
+            edgeLeftText.textContent = activeNpc.name;
+            edgeLeft.classList.add('visible');
+            edgeRight.classList.remove('visible');
+          } else if (nextState.startsWith('right:')) {
+            edgeRightText.textContent = activeNpc.name;
+            edgeRight.classList.add('visible');
+            edgeLeft.classList.remove('visible');
+          } else {
+            edgeLeft.classList.remove('visible');
+            edgeRight.classList.remove('visible');
+          }
+        }
+
+        function drawSortedLayer(npcs, includePlayer, minVisX, maxVisX) {
+          renderQueue.length = 0;
+          for (let i = 0; i < npcs.length; i += 1) {
+            const npc = npcs[i];
+            if (npc.x < minVisX || npc.x > maxVisX) continue;
+            renderQueue.push(npc);
+          }
+          if (includePlayer) renderQueue.push(player);
+          renderQueue.sort((a, b) => a.footY - b.footY);
+          for (let i = 0; i < renderQueue.length; i += 1) {
+            const entity = renderQueue[i];
+            if (entity === player) player.draw(ctx);
+            else drawNpc(entity);
+          }
+        }
+
+        function draw(dt) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#1d1b18';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+
+          const offsetX = Math.round(-view.cameraX * view.scale);
+          ctx.setTransform(view.scale, 0, 0, view.scale, offsetX, 0);
+
+          const visX = Math.max(0, Math.floor(view.cameraX) - 4);
+          const visW = Math.min(WORLD_W - visX, Math.ceil(view.visibleW) + 8);
+          const cullMinX = view.cameraX - 240;
+          const cullMaxX = view.cameraX + view.visibleW + 240;
+
+          // 1. Lapisan paling belakang: langit, matahari, awan, dan burung terbang (hanya potongan layar terlihat).
+          drawSky(visX, visW);
+
+          // 2. LAYER 2.png: Pendopo Gedung Nasional Indonesia & pepohonan (hanya potongan layar terlihat).
+          if (isReady(layer2Img)) ctx.drawImage(layer2Img, visX, 0, visW, WORLD_H, visX, 0, visW, WORLD_H);
+
+          // 3. Halaman depan Pendopo (di belakang pagar LAYER 1): NPC halaman + Dr. Soetomo bila masuk lewat gerbang.
+          const playerInYard = player.footY < FENCE_Y;
+          drawSortedLayer(backNpcs, playerInYard, cullMinX, cullMaxX);
+
+          // 4. LAYER 1.png: pagar depan & trotoar batu (hanya potongan layar terlihat).
+          if (isReady(layer1Img)) ctx.drawImage(layer1Img, visX, 0, visW, WORLD_H, visX, 0, visW, WORLD_H);
+
+          drawStepDust();
+
+          // 5. Trotoar depan: NPC depan + Dr. Soetomo bila di luar pagar, disortir berdasarkan garis kaki.
+          drawSortedLayer(frontNpcs, !playerInYard, cullMinX, cullMaxX);
+
+          // 6. Penanda giliran bicara (!) & centang (✓) di atas pagar agar NPC di dalam halaman selalu terlihat jelas.
+          drawQuestMarkers();
+
+          // 7. Animasi corong yang baru didapatkan.
+          drawPickups(dt);
+
+          // Prompt interaksi E & penunjuk arah NPC aktif hanya memperbarui DOM saat berubah.
+          const talkable = findTalkableNpc();
+          const showPrompt = Boolean(talkable && !activeDialog && !completedAll);
+          const nextPromptText = showPrompt ? UI.talkPrompt(talkable.name) : '';
+          if (showPrompt !== lastPromptVisible) {
+            lastPromptVisible = showPrompt;
+            actionPrompt.classList.toggle('visible', showPrompt);
+          }
+          if (showPrompt && nextPromptText !== lastPromptText) {
+            lastPromptText = nextPromptText;
+            actionPrompt.textContent = nextPromptText;
+          }
+          updateEdgeGuides();
+        }
+
+        async function toggleFullscreen() {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+          } catch {
+            statusEl.textContent = UI.fullscreenError;
+          }
+        }
+
+        function loop(now) {
+          const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+          lastTime = now;
+          elapsed += dt;
+
+          const locked = Boolean(activeDialog) || completedAll;
+          player.stepMove(dt, { locked, isWalkable });
+          player.scale = 1.24 * depthScale(player.footY);
+          player.updateJump(dt);
+          updateNpcs(dt);
+          clampCamera(false, dt);
+          draw(dt);
+          requestAnimationFrame(loop);
+        }
+
+        dialogueBox.addEventListener('click', advanceDialog);
+
+        window.addEventListener('keydown', (event) => {
+          const key = event.key.toLowerCase();
+          if (key === 'f') {
+            event.preventDefault();
+            void toggleFullscreen();
+            return;
+          }
+          if (key === 'e' || (activeDialog && (event.code === 'Space' || event.key === 'Enter'))) {
+            if (activeDialog) {
+              event.preventDefault();
+              advanceDialog();
+              return;
+            }
+            const targetNpc = findTalkableNpc();
+            if (targetNpc) {
+              event.preventDefault();
+              openDialog(targetNpc);
+              return;
+            }
+            return;
+          }
+          if (event.code === 'Space') {
+            event.preventDefault();
+            if (!event.repeat) player.jump(Boolean(activeDialog) || completedAll);
+            return;
+          }
+          if (activeDialog || completedAll) return;
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          player.press(direction);
+        });
+
+        window.addEventListener('keyup', (event) => {
+          const direction = keyMap[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          player.release(direction);
+        });
+
+        window.addEventListener('blur', () => player.clear());
+        window.addEventListener('resize', resize);
+
+        inventory.mount({ assetPrefix: ASSETS });
+        player.bindControls(buttons, { isLocked: () => Boolean(activeDialog) || completedAll });
+        updateCorongHud();
+        window.ParindraTransition.revealOnLoad();
+        window.ParindraAudio.start('arc2');
+        resize();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

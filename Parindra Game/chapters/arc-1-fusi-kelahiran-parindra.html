@@ -213,6 +213,8 @@
     <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah untuk menyusuri halaman menuju pintu gedung, tekan Spasi untuk melompat, lalu tekan E untuk masuk.</p>
 
     <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
     <script>
       (() => {
         'use strict';
@@ -404,8 +406,10 @@
           player.clear();
           doorPrompt.classList.remove('visible');
           status.textContent = 'Karakter memasuki Gedung Nasional Indonesia.';
-          transition.classList.add('active');
-          window.setTimeout(() => { window.location.href = 'arc-1-fusi-kelahiran-parindra-inside.html'; }, 850);
+          window.ParindraTransition.navigate('arc-1-fusi-kelahiran-parindra-inside.html', {
+            title: 'Memasuki Gedung Nasional Indonesia',
+            delayMs: 850,
+          });
         }
 
         async function toggleFullscreen() {
@@ -461,6 +465,8 @@
         player.bindControls(buttons, { isLocked: () => entering });
 
         walkMask.addEventListener('load', loadMaskPixels);
+        window.ParindraTransition.revealOnLoad();
+        window.ParindraAudio.start('arc1-outside');
         resize();
         requestAnimationFrame(loop);
       })();

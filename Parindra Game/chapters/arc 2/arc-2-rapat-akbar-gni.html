@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Arc 2: Rapat Akbar di Pendopo Gedung Nasional Indonesia, Surakarta Februari 1936." />
-    <title>Parindra — Arc 2: Rapat Akbar GNI</title>
+    <meta name="description" content="Rapat Akbar di Pendopo Gedung Nasional Indonesia, Surakarta Februari 1936." />
+    <title>Parindra — Rapat Akbar GNI</title>
     <style>
       @font-face {
         font-family: "PixelOperator";
@@ -213,7 +213,7 @@
     </style>
   </head>
   <body>
-    <canvas id="scene" aria-label="Arc 2: perjalanan Dr. Soetomo menuju Rapat Akbar di Pendopo Gedung Nasional Indonesia"></canvas>
+    <canvas id="scene" aria-label="Perjalanan Dr. Soetomo menuju Rapat Akbar di Pendopo Gedung Nasional Indonesia"></canvas>
 
     <div class="hud" aria-hidden="true">
       <div class="title-card">
@@ -241,6 +241,8 @@
     <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah atau WASD untuk berjalan ke kiri menuju Pendopo, Spasi untuk melompat, E untuk berinteraksi, dan I untuk inventaris.</p>
 
     <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
     <script>
       (() => {
         'use strict';
@@ -720,8 +722,12 @@
             crop: { sx: MEGAPHONE.sx, sy: MEGAPHONE.sy, sw: MEGAPHONE.sw, sh: MEGAPHONE.sh },
           });
           status.textContent = 'Megafon berhasil diambil dan masuk ke inventaris.';
-          areaFade.style.transition = 'opacity .9s ease';
-          areaFade.classList.add('active');
+          window.ParindraTransition.play({
+            title: 'Rapat Akbar GNI',
+            subtitle: 'Megafon Rapat Akbar Terkumpul',
+            holdDuration: 1.5,
+            stayClosed: true,
+          });
         }
 
         function findNearbyNpc() {
@@ -784,22 +790,25 @@
           if (transitioning || nextIndex < 0 || nextIndex >= areas.length) return;
           transitioning = true;
           player.clear();
-          areaFade.classList.add('active');
-          window.setTimeout(() => {
-            areaIndex = nextIndex;
-            player.x = spawnX;
-            player.footY = spawnY;
-            player.direction = direction;
-            player.scale = currentArea().isMaze ? .4 : 1;
-            player.speedScale = currentArea().isMaze ? .78 : 1;
-            player.jumpHeight = 0;
-            player.jumpVelocity = 0;
-            sceneTitle.textContent = currentArea().title;
-            status.textContent = `Memasuki area: ${currentArea().title}.`;
-            draw();
-            areaFade.classList.remove('active');
-            window.setTimeout(() => { transitioning = false; }, 140);
-          }, 180);
+          window.ParindraTransition.play({
+            holdDuration: 0.14,
+            onMidpoint() {
+              areaIndex = nextIndex;
+              player.x = spawnX;
+              player.footY = spawnY;
+              player.direction = direction;
+              player.scale = currentArea().isMaze ? .4 : 1;
+              player.speedScale = currentArea().isMaze ? .78 : 1;
+              player.jumpHeight = 0;
+              player.jumpVelocity = 0;
+              sceneTitle.textContent = currentArea().title;
+              status.textContent = `Memasuki area: ${currentArea().title}.`;
+              draw();
+            },
+            onDone() {
+              transitioning = false;
+            },
+          });
         }
 
         function checkEdgeTransitions() {
@@ -1049,6 +1058,8 @@
 
         inventory.mount({ assetPrefix: ASSETS });
         player.bindControls(buttons, { isLocked: () => Boolean(activeDialog) || transitioning || levelEnded });
+        window.ParindraTransition.revealOnLoad();
+        window.ParindraAudio.start('arc2');
         resize();
         requestAnimationFrame(loop);
       })();

@@ -226,6 +226,7 @@
     let toastTimer = null;
     let assetPrefix = '../../assets/';
     let onItemClick = null;
+    let isDisabled = null;
     let mounted = false;
 
     function injectStyles() {
@@ -342,12 +343,13 @@
     function render() {
       if (!slotsEl) return;
       slotsEl.innerHTML = '';
+      const isEn = window.ParindraI18n && window.ParindraI18n.getLang() === 'en';
       for (let i = 0; i < INVENTORY_SLOTS; i += 1) {
         const item = items[i];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'parindra-inv-slot' + (item ? ' filled' : '');
-        btn.setAttribute('aria-label', item ? item.name : `Slot ${i + 1} kosong`);
+        btn.setAttribute('aria-label', item ? item.name : (isEn ? `Slot ${i + 1} empty` : `Slot ${i + 1} kosong`));
 
         const num = document.createElement('span');
         num.className = 'parindra-inv-num';
@@ -402,7 +404,10 @@
         slotsEl.appendChild(btn);
       }
       if (detailEl) {
-        detailEl.textContent = items.length ? `${items.length} / ${INVENTORY_SLOTS} item terkumpul` : 'Inventaris masih kosong (0 / 5)';
+        const isEn = window.ParindraI18n && window.ParindraI18n.getLang() === 'en';
+        detailEl.textContent = items.length
+          ? (isEn ? `${items.length} / ${INVENTORY_SLOTS} items collected` : `${items.length} / ${INVENTORY_SLOTS} item terkumpul`)
+          : (isEn ? `Inventory empty (0 / ${INVENTORY_SLOTS})` : `Inventaris masih kosong (0 / ${INVENTORY_SLOTS})`);
       }
     }
 
@@ -417,12 +422,35 @@
     const api = {
       getItems() { return items.slice(); },
       has(id) { return items.some((it) => it.id === id); },
+      clear() {
+        items = [];
+        saveInventory(items);
+        render();
+      },
       add(item) {
         if (!item || !item.id || api.has(item.id) || items.length >= INVENTORY_SLOTS) return false;
         items.push(item);
         saveInventory(items);
         render();
-        showToast(`${item.name} masuk inventaris [I]`);
+        const isEn = window.ParindraI18n && window.ParindraI18n.getLang() === 'en';
+        showToast(isEn ? `${item.name} added to inventory [I]` : `${item.name} masuk inventaris [I]`);
+        return true;
+      },
+      upsert(item, { silent = false } = {}) {
+        if (!item || !item.id) return false;
+        const idx = items.findIndex((it) => it.id === item.id);
+        if (idx >= 0) {
+          items[idx] = { ...items[idx], ...item };
+        } else {
+          if (items.length >= INVENTORY_SLOTS) return false;
+          items.push(item);
+        }
+        saveInventory(items);
+        render();
+        if (!silent) {
+          const isEn = window.ParindraI18n && window.ParindraI18n.getLang() === 'en';
+          showToast(isEn ? `${item.name} added to inventory [I]` : `${item.name} masuk inventaris [I]`);
+        }
         return true;
       },
       isOpen() { return open; },
@@ -447,18 +475,20 @@
       mount(options = {}) {
         if (options.assetPrefix) assetPrefix = options.assetPrefix;
         if (options.onItemClick) onItemClick = options.onItemClick;
+        if (options.isDisabled) isDisabled = options.isDisabled;
         if (mounted) { render(); return api; }
         mounted = true;
         injectStyles();
 
+        const isEn = window.ParindraI18n && window.ParindraI18n.getLang() === 'en';
         panel = document.createElement('aside');
         panel.className = 'parindra-inv';
-        panel.setAttribute('aria-label', 'Inventaris');
+        panel.setAttribute('aria-label', isEn ? 'Inventory' : 'Inventaris');
         panel.setAttribute('aria-hidden', 'true');
 
         const head = document.createElement('div');
         head.className = 'parindra-inv-head';
-        head.innerHTML = '<span>Inventaris</span><span>[I]</span>';
+        head.innerHTML = `<span>${isEn ? 'Inventory' : 'Inventaris'}</span><span>[I]</span>`;
         panel.appendChild(head);
 
         slotsEl = document.createElement('div');
@@ -479,6 +509,7 @@
 
         window.addEventListener('keydown', (event) => {
           if (event.key.toLowerCase() === 'i' && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+            if (isDisabled && isDisabled()) return;
             event.preventDefault();
             api.toggle();
           } else if (event.key === 'Escape' && open) {
