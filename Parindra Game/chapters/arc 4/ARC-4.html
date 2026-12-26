@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Keliling Nusantara & Harian Soeara Oemoem — Mei 1937 – Awal 1938 bersama dr. Soetomo." />
+    <title>Parindra — Keliling Nusantara &amp; Soeara Oemoem</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --ink: #1d1b18;
+        --paper: #f2ebdc;
+        --paper-warm: #e8d5a8;
+        --red: #9e4f32;
+        --crimson: #8f2d2a;
+        --gold: #e3b64e;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+      body {
+        color: var(--paper);
+        background: #3d6f7d;
+        font-family: "PixelOperator", monospace;
+        user-select: none;
+      }
+
+      #scene {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      /* ── HUD ─────────────────────────────────────────────────────────── */
+      .hud {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+      .hud.hidden { display: none; }
+
+      .koran-bar {
+        position: absolute;
+        top: clamp(12px, 1.8vw, 20px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 15px 10px;
+        min-width: min(410px, calc(100vw - 260px));
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.91);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .koran-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .koran-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gold);
+        font-size: clamp(13px, 1.25vw, 17px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .koran-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .koran-count {
+        color: var(--paper);
+        font-size: clamp(14px, 1.35vw, 18px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .koran-slots {
+        display: grid;
+        grid-template-columns: repeat(11, 1fr);
+        gap: 4px;
+        width: 100%;
+      }
+
+      .koran-slot {
+        height: 12px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, 0.14);
+        box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+      }
+
+      .koran-slot.filled {
+        background: linear-gradient(180deg, #f6d573 0%, var(--gold) 55%, #c78b2f 100%);
+        animation: slotPop 0.32s steps(4, end);
+      }
+
+      .koran-hint {
+        color: var(--paper-warm);
+        font-size: clamp(12px, 1.1vw, 15px);
+        letter-spacing: 0.05em;
+        text-align: center;
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      /* Upper-Right 11-City Checklist */
+      .city-checklist {
+        position: absolute;
+        top: clamp(12px, 1.8vw, 20px);
+        right: clamp(12px, 1.8vw, 20px);
+        width: clamp(176px, 16vw, 215px);
+        padding: 9px 12px 10px;
+        border: 3px solid var(--ink);
+        background: rgba(29, 27, 24, 0.91);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.48);
+        pointer-events: auto;
+      }
+
+      .checklist-title {
+        color: var(--gold);
+        font-size: clamp(12px, 1.1vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+        border-bottom: 2px solid rgba(227, 182, 78, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .checklist-items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .checklist-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: clamp(12px, 1.05vw, 14px);
+        color: var(--paper);
+        letter-spacing: 0.04em;
+        padding: 1px 4px;
+        border-left: 2px solid transparent;
+      }
+
+      .checklist-item.done {
+        color: var(--gold);
+        border-left-color: var(--gold);
+        background: rgba(227, 182, 78, 0.12);
+      }
+
+      .checklist-check {
+        display: inline-grid;
+        place-items: center;
+        width: 17px;
+        height: 17px;
+        border: 2px solid rgba(242, 235, 220, 0.45);
+        background: rgba(0, 0, 0, 0.35);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        color: transparent;
+      }
+
+      .checklist-item.done .checklist-check {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: var(--ink);
+      }
+
+      /* Bottom-Left D-Pad (matching Arc 1 & 2) */
+      .controls {
+        position: fixed;
+        bottom: max(15px, env(safe-area-inset-bottom));
+        left: max(15px, env(safe-area-inset-left));
+        z-index: 6;
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 42px);
+        gap: 4px;
+        touch-action: none;
+      }
+      .controls.hidden { display: none; }
+
+      .control {
+        width: 44px;
+        height: 42px;
+        border: 2px solid var(--ink);
+        background: rgba(242, 235, 220, 0.93);
+        color: var(--ink);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+        font: 700 18px/1 "PixelOperator", monospace;
+        transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+      }
+      .control:hover, .control:focus-visible { background: var(--gold); }
+      .control:active, .control.active { transform: translate(2px, 2px); box-shadow: none; background: #c99038; }
+      .up { grid-column: 2; grid-row: 1; }
+      .left { grid-column: 1; grid-row: 2; }
+      .down { grid-column: 2; grid-row: 2; }
+      .right { grid-column: 3; grid-row: 2; }
+
+      /* Bottom-Right Zoom Toggle Button */
+      .zoom-btn {
+        position: fixed;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        right: max(16px, env(safe-area-inset-right));
+        z-index: 6;
+        padding: 10px 16px;
+        border: 3px solid var(--ink);
+        background: rgba(242, 235, 220, 0.94);
+        color: var(--ink);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+        font: 700 clamp(13px, 1.3vw, 17px)/1 "PixelOperator", monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+      }
+      .zoom-btn.hidden { display: none; }
+      .zoom-btn:hover, .zoom-btn:focus-visible { background: var(--gold); }
+      .zoom-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+      /* ── PROLOG & VICTORY OVERLAY (pixel-matched to Homepage / ARC-1..3) ── */
+      .next-prologue {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: clamp(16px, 3vw, 36px);
+      }
+      .next-prologue.hidden { display: none; }
+
+      #prologBgCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .next-prologue-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(16px, 2.5vh, 26px);
+        width: min(760px, 94vw);
+        max-height: 94vh;
+      }
+
+      .emblem-showcase {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(190px, 29vh, 256px);
+        height: clamp(190px, 29vh, 256px);
+      }
+
+      #prologGlowCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        pointer-events: none;
+      }
+
+      .emblem-medallion {
+        position: relative;
+        z-index: 2;
+        width: 68%;
+        height: 68%;
+        padding: clamp(18px, 2.8vh, 26px);
+        display: grid;
+        place-items: center;
+        border: none;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 42%, #faf4e6 0%, #f2ebdc 74%, #e2d3b1 100%);
+        overflow: hidden;
+        animation: logoHover 2.6s steps(4, end) infinite;
+      }
+
+      .emblem-medallion img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .interlude-card {
+        width: 100%;
+        padding: clamp(16px, 2.4vw, 24px) clamp(20px, 3.2vw, 32px);
+        background: rgba(24, 19, 16, 0.72);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+        cursor: pointer;
+      }
+
+      .interlude-body {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(12px, 1.8vh, 18px);
+        min-height: clamp(118px, 18vh, 164px);
+        text-align: center;
+      }
+
+      .interlude-body p {
+        margin: 0;
+        color: #f2ebdc;
+        font-size: clamp(17px, 1.85vw, 24px);
+        line-height: 1.46;
+        text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.78);
+      }
+
+      .interlude-body p.cta-line { color: #e8d5a8; }
+
+      .type-cursor {
+        display: inline-block;
+        width: 0.55em;
+        height: 0.92em;
+        margin-left: 3px;
+        vertical-align: -0.08em;
+        background: var(--gold);
+        animation: cursorBlink 0.7s steps(2, end) infinite;
+      }
+
+      .interlude-start-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .interlude-start-row.ready {
+        pointer-events: auto;
+        animation: fadeStepIn 0.45s steps(4, end) forwards;
+      }
+
+      .interlude-start-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: clamp(11px, 1.6vh, 15px) clamp(22px, 3vw, 34px);
+        border: 3px solid var(--ink);
+        background: #f2ebdc;
+        color: var(--ink);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.6);
+        font: 700 clamp(17px, 1.9vw, 24px)/1 "PixelOperator", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        animation: promptPulse 1.15s steps(3, end) infinite;
+      }
+      .interlude-start-btn:hover, .interlude-start-btn:focus-visible { background: var(--gold); }
+
+      .keycap {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.55em;
+        padding: 3px 7px 2px;
+        border: 2px solid var(--ink);
+        background: var(--crimson);
+        color: #f2ebdc;
+        box-shadow: 2px 2px 0 var(--ink);
+        font-family: inherit;
+        font-weight: 700;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px; height: 1px;
+        padding: 0; overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap; border: 0;
+      }
+
+      @keyframes slotPop {
+        0% { transform: scaleY(0.4); filter: brightness(1.5); }
+        100% { transform: scaleY(1); filter: brightness(1); }
+      }
+      @keyframes fadeStepIn {
+        0% { opacity: 0; transform: translateY(8px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes logoHover {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes promptPulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes cursorBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      @media (max-width: 760px) {
+        .koran-bar { min-width: calc(100vw - 20px); left: 50%; top: 8px; }
+        .city-checklist { top: 96px; right: 8px; width: 156px; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Peta Nusantara 1937-1938 — Keliling Daerah bersama Dr. Soetomo dan Harian Soeara Oemoem"></canvas>
+
+    <!-- HUD -->
+    <div class="hud hidden" id="hud">
+      <div class="koran-bar" role="status">
+        <div class="koran-top">
+          <span class="koran-label">
+            <img class="koran-icon" src="koran.png" alt="" />
+            <span id="koranBarLabel">Koran Soeara Oemoem</span>
+          </span>
+          <span class="koran-count" id="koranCount">0 / 11</span>
+        </div>
+        <div class="koran-slots" id="koranSlots"></div>
+        <div class="koran-hint" id="koranHint">WASD / Panah: Bergerak · SPASI: Zoom Peta</div>
+      </div>
+
+      <aside class="city-checklist" aria-label="Daftar Kota Nusantara">
+        <div class="checklist-title">
+          <span id="checklistTitle">Daftar Kota</span>
+          <span id="checklistCount">0/11</span>
+        </div>
+        <ul class="checklist-items" id="checklistItems"></ul>
+      </aside>
+    </div>
+
+    <div class="controls hidden" id="dpadControls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Ke kanan">▶</button>
+    </div>
+
+    <button class="zoom-btn hidden" id="zoomBtn" type="button">🔍 ZOOM OUT [SPASI]</button>
+
+    <!-- PROLOG / VICTORY OVERLAY (pixel-matched to Homepage / ARC-1..3) -->
+    <section class="next-prologue" id="prologueOverlay" aria-label="Prolog Arc 4 Keliling Nusantara">
+      <canvas id="prologBgCanvas" aria-hidden="true"></canvas>
+      <div class="next-prologue-wrap">
+        <div class="emblem-showcase">
+          <canvas id="prologGlowCanvas" width="72" height="72" aria-hidden="true"></canvas>
+          <div class="emblem-medallion">
+            <img src="koran.png" alt="Koran Soeara Oemoem" />
+          </div>
+        </div>
+        <div class="interlude-card" id="prologCard">
+          <div class="interlude-body">
+            <p id="prologP1"></p>
+            <p id="prologP2" class="cta-line"></p>
+          </div>
+        </div>
+        <div class="interlude-start-row" id="prologStartRow">
+          <button class="interlude-start-btn" id="startBtn" type="button" disabled>
+            <span id="startPrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="startSuffix">untuk Mulai</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <script src="../../js/i18n.js"></script>
+    <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const { CELL, ANIMATION, KEY_MAP: keyMap, inventory } = window.ParindraPlayer;
+        const i18n = window.ParindraI18n;
+        const isEn = i18n ? i18n.getLang() === 'en' : false;
+        const ASSETS = '../../assets/';
+
+        // ── BILINGUAL UI STRINGS ──────────────────────────────────────────
+        const UI = isEn ? {
+          pageTitle: 'Parindra — Across the Archipelago & Soeara Oemoem',
+          prologParagraphs: [
+            'May 1937 – Early 1938. Dr. Soetomo presented his study findings on 1 May 1937 at Cultureelen Studiekring Surabaya, then attended the First Parindra Congress in Jakarta on 15 May 1937. Re-elected Chairman, he toured regions across the archipelago promoting Parindra\'s program while shaping public opinion through the daily Soeara Oemoem.',
+            'Now, use WASD or Arrow keys to walk across land and sail across the sea by boat, press SPACE to zoom in or out of the map, and deliver Soeara Oemoem newspapers to the residents in all 11 cities.',
+          ],
+          victoryParagraphs: [
+            'Early 1938. From Banda Aceh to Merauke, Dr. Soetomo has visited all 11 cities across the archipelago and delivered Soeara Oemoem to every local resident.',
+            'All 11 Soeara Oemoem deliveries are now recorded in Dr. Soetomo\'s chronicle.',
+          ],
+          startPrefix: 'Press',
+          startSuffix: 'to Start',
+          replaySuffix: 'to Explore Again',
+          barLabel: 'Soeara Oemoem Delivered',
+          checklistTitle: 'Cities',
+          hintText: 'WASD / Arrows: Move · SPACE: Zoom Map · Walk to residents to deliver!',
+          zoomOutLabel: '🔍 ZOOM OUT [SPACE]',
+          zoomInLabel: '🔍 ZOOM IN [SPACE]',
+          pickupToast: (city) => `DELIVERED · ${city.toUpperCase()} ✓`,
+          invName: (n, total) => `Soeara Oemoem Newspaper (${n}/${total})`,
+        } : {
+          pageTitle: 'Parindra — Keliling Nusantara & Soeara Oemoem',
+          prologParagraphs: [
+            'Mei 1937 – Awal 1938. dr. Soetomo mempresentasikan hasil studinya pada 1 Mei 1937 di Cultureelen Studiekring Surabaya, lalu menghadiri Kongres Pertama Parindra di Jakarta pada 15 Mei 1937. Ia terpilih kembali sebagai Ketua Umum dan berkeliling daerah mensosialisasikan program Parindra sembari mengawal opini lewat harian Soeara Oemoem.',
+            'Kini, gunakan tombol panah atau WASD untuk berjalan di darat dan berlayar di laut, tekan SPASI untuk memperbesar atau memperkecil peta, dan bagikan koran Soeara Oemoem kepada warga di 11 kota Nusantara.',
+          ],
+          victoryParagraphs: [
+            'Awal 1938. Dari Banda Aceh hingga Merauke, dr. Soetomo telah menyapa warga di 11 kota di seluruh Nusantara dan membagikan harian Soeara Oemoem.',
+            'Seluruh 11 edisi Koran Soeara Oemoem telah tersampaikan dan tercatat dalam perjalanan dr. Soetomo.',
+          ],
+          startPrefix: 'Tekan',
+          startSuffix: 'untuk Mulai',
+          replaySuffix: 'untuk Jelajah Lagi',
+          barLabel: 'Koran Soeara Oemoem',
+          checklistTitle: 'Daftar Kota',
+          hintText: 'WASD / Panah: Bergerak · SPASI: Zoom Peta · Dekati warga untuk memberi koran',
+          zoomOutLabel: '🔍 ZOOM OUT [SPASI]',
+          zoomInLabel: '🔍 ZOOM IN [SPASI]',
+          pickupToast: (city) => `KORAN DISERAHKAN · ${city.toUpperCase()} ✓`,
+          invName: (n, total) => `Koran Soeara Oemoem (${n}/${total})`,
+        };
+
+        document.title = UI.pageTitle;
+        document.getElementById('startPrefix').textContent = UI.startPrefix;
+        document.getElementById('startSuffix').textContent = UI.startSuffix;
+        document.getElementById('koranBarLabel').textContent = UI.barLabel;
+        document.getElementById('checklistTitle').textContent = UI.checklistTitle;
+        document.getElementById('koranHint').textContent = UI.hintText;
+
+        // ── WORLD & MAP CONSTANTS (2688 x 1512 simplified Indonesia map) ──
+        const MAP_W = 2688;
+        const MAP_H = 1512;
+        const MASK_W = 320;
+        const MASK_H = 180;
+
+        // Pre-baked 320x180 land-vs-ocean bitmask from Gemini_Generated_Image_afffb387aa6d7e69.jpeg
+        // Works 100% identically over both file:// and http:// with zero canvas tainting!
+        const LAND_MASK_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANgBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/ycAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID//wEAAAAAAAAAAAAAAAAAAAAAAACABwAAAAAAAAAAAAAAAAAAAADQ//8DAAAAAAAAAAAAAAAAAAAAAAAAgA8AAAAAAAAAAAAAAAAAAAAA+P//DwAAAAAAAAAAAAAAAAAAAAAAAIA/BAAAAAAAAAAAAAAAAAAAAPj//38AAAAAAAAAAAAAAAAAAAAAAACA//8AAAAAAAAAAAAAAAAAAADw//8/AAAAAAAAAAAAAAAAAAAAAAAAAP//AQAAAAAAAAAAAAAAAAAA+f//DwAAAAAAAAAAAAAAAAAAAAAAAAD//wMAAAAAAAAAAAAAAAAAgP3/fwAAAAAAAAAAAAAAAAAAAAAAAAAA//8DAAAAAAAAAAAAAAAAAOD//38AAAAAAAAAAAAAAAAAAAAAAAAAAPz/BwAAAAAAAAAAAAAAAADw////AAAAAAAAAAAAAAAAAAAAAAAAAAD4/w8AAAAAAAAAAAAAAAAA/v///wMAAAAAAAAAAAAAAAAAAAAAAAAA+P8fAAAAAAAAAAAAAAAAAP7///8BAAAAAAAAAAAAAAAAAAAAAAAAAPD/DwAAAAAAAAAAAAAAAAD+//8fAAAAAAAAAAAAAAAAAAAAAAAAAADA/x8AAAAAAAAAAAAAAAAA////EQAAAAAAAAAAAAAAAAAAAAAAAAAAgP9/AAAAAAAAAAAAAAAAgP///wMAAAAAAAAAAAAAAAAAAAAAAAAAAID/fwAAAAAAAAAAAAAAAMD///8PAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P8DAAAAAAAAAAAAAADg////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAA8P///xAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/x8AAAAAAAAAAAAAAPj///8FAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8/AAAAAAAAAAAAAAD4////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/fwAAAAAAAAAAAAAA/////wMAAAAAAAAAAAAAAAAAAAAAAAAAAADA//8AAAAAAAAAAAAA4P////8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP//AAAAAAAAAAAAAP7/////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAID//wIAAAAAAAAAAAD//////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8HAAAAAAAAAAAA//////8fAAAAAAAAAAAwAAAAAAAAAAAAAAAAAP//BwAAAAAAAAAAgP//////PwAAAAAAAAAAOAAAAAAAAAAAAAAAAAD//88AAAAAAAAAAMD//////z8AAAAAAAAAADgAAAAAAAAAAAAAAAAA+P//AQAAAAAAAACA//////8fAAAAAAAAAAA7AAAAAAAAAAAAAAAAAOD//x8AAAAAAAAEwP//////DwAAAAAAAAAAAQAAAAAAAAAAAAAAAADA//8fAAAAAAAADuD//////x8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAP//AwAAAAAAAN7h//////8/AAAAAAAAAMADAAAAAAAAAAAAAAAAAID//58BAAAAAAD/6///////fwAAAAAAcADAAwAAAAAAAAAAAAAAAACA////AwAAAACA//////////8AAAAAAHgAwDMAAAAAAAAAAAAAAAAAAP///wMAAAAAgP//////////AwAGAAA8AMB5AAAAAAAAAAAAAAAAAAD///8DAAAAAMD//////////wcAPgAAPgDgOQAAAAAAAAAAAAAAAAAA////PwAAAADA//////////8fQP8HAB8AwD8AAAAAAAAAAAAAAAAAAP7//z8AAAAAwP//////////DyD///8PAIAPAAAAAAAAAAAAAAAAAAD+//8fAAAAAMD/////////DwDw////BwDABwAAAAAAAAAAAAAAAAAA/P//XwAAAADA/////////w8A+P///wcAwB8AAAAAAAAAAAAAAAAAAPz///8BAAAAwP////////8HADyeI/8DAMA/AAAAAAAAAAAAAAAAAAD8////AwAAAMD/////////BwAYAAB+AACgIQAAAAAAAAAAAAAAAAAA+P///wcAAAAA/////////wMAHAAAAAAAgAEAAAAAAAAAAAAAAAAAAOD///8HAAAAAP////////8DAAgAAAAAACABAAAAAAAAAAAAAAAAAADA////AQAAAAD/////////AwAMAAAAAACAAQAAAAAAAAAAAAAAAAAAwP///wAAAAAA/////////wMADAAAAAAAgAEAAAAAAAAAAAAAAAAAAID///8DAAAAAP////////8DAAwAAwAAAOgDAACAAQAAAAAAAAAAAAAA////AAAAAAD/////////BwAMAAADAADgAwAA4A8AAAAAAAAAAAAAAP7//wAAAAAA/P///////wMADACABwAA4AcAAPAfAAAAAAAAAAAAAAD+//8BAAAAAP7///////8DAB4A+AcAANAFAAD+/wMAAAAAAAAAAAAA/P//AwAAAAD8////////AAA/YH8GAAAAAAAY//8DAAAAAAAAAAAAAPz//18AAAAA/P//////fwAAf/A/AAAAAAAAsP//AwAAAAAAAAAAAAD8//9/AAAAAOT//////z8AgH/wPwMAAAAAAPD//wcAAAAAAAAAAAAA8P///wAAAADA//////8fAID/+Z8NAAAAAADg//8HAAAAAAAAAAAAAPD//38AAAAAwP//////DwCA//+PBAAAAAAAwP7/BwAABAAAAAAAAADg////AAAAAMD//////wcAwP//BwgAAAAAAADw/wMAADYAAAAAAAAA4P///wAAAADg//////8BAID//wAAAAAAAAAA8P8HAID3AQAAAAAAAMD///8AAAAAwP//////BwCA/38AAAAAAAAAAPD/BwCA9wMAAAAAAADA////AwAAAMD//////wcAwP8/AAAAAAAAAADw/wMAgP8PAAAAAAAAwP///wMAAADA//////8HAOD/fwAAAAAAAAAA4H8GAOD/PwAAAAAAAMD///8PAAAAwP//////DwDg//8AAAAAAAAAAAAABgD+//8LAAAAAACA////fwAAAID//////wcA4P//AQAAAAAAAAAAGAcA/v//PwAAAAAAAP///38AAACA//////8DAPD//wEAAAAAAAAAAPw/AP////8AAAAAAAD+////AAAAgP//////AwD4f/gDAAAAAAAIAPD+P4D/////AAAAAAAA/P///wEAAID9/////wIA+D/8BwAAAAD8PQDw/z/A/////wAAAAAAAPz///8DAAAAHPz7//8AAPAf+AcAAAAA//8DwP9/wP////8AAAAAAAD4////BwAAAAD88///AQD4P/gPAAAAgPj/BwD/f+D/////AAAAAAAA+P///wMAAAAA/IH//wMA+D/8DwAAAAA5/wcA///w/////wAAAAAAAOD///8BAAAAAAyA8f8HAPA//A8AAAAAEYwPAP7///////8AAAAAAADA////AQAAAAAAAMB/AwAAP/wHAAAAABCAHwA8////////AAAAAAAAgP///wEAAAAAAADAPwMAgD/4DwAAAAAEAAwAHv///////wAAAAAAAAD///8DAAAAAAAAwA8DAAA/8B8AAAAAAAAIAB78//////8AAAAAAAAA////AQAAAAAAAMABAQAAP+AfAQAAAAAAAAAe0P//////AAAAAAAAAP7//wEAAAAAAABAAAAAAD7AfwMAAAAAAAAAAMD//////wAAAAAAAAD4//8BAAAAAAAAAAAAAAA/wH8AAAAAAAAAAACA//////8AAAAAAAAA8P//AQAAAAAAAAAAAAAAP+B/AAAAAAAAAAAAAP//////AAAAAAAAAOD//wEAAAAAAAAAAAAAAD/ggQEAAAAAAAAAAADA/////wAAAAAAAADA//8BAAAAAAAAAAAAAAA/4KEBAAAAAAAAAAAAAP7///8AAAAAAAAAgP//AQAAAAAAAAAAAAAAPwC7AAAAAAAAAAAAAAD8////AAAAAAAAAAD+/wEAAAAAAAAAAAAAAD8AuAAAAAAAAAAAAAAA4P///wAAAAAAAAAA+P8BAAAAAAAAAAAAAIAfAJgAAAAAAAAAAAAAAAD///8AAAAAAAAAAPj/AQAAAAAAAAAAAACAPwD5AQAAAAAAAAAAAAAA/v//AAAAAAAAAADw/wEAAAAAAAAAAAAAgD8A+QEAAAAAAAAAAAAAAPj//wAAAAAAAAAAYP4BAAAAAAAAAAAAAIA/AGAAAAAAAAAAAAAAAADg//8AAAAAAAAAAMDMAQAAAAAAAAAAAAAAAwBAAAAAAAAAAAAAAAAA4P//AAAAAAAAAACAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD//wAAAAAAAAAAAAAEDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA//8AAAAAAAAAAAAA/h8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//AAAAAAAAAAAAAP7/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD//wAAAAAAAAAAAAD+/wcAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA//8AAAAAAAAAAACA//8PADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAkP//DwD8AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAOD///8E/m8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA+P//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAOD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/wAAAAAAAAAAAADg//////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA4P//////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/AAAAAAAAAAAAAAD8/////wMAAAAAAAAAAAAAAAAAAAAAAAAAAOD//wAAAAAAAAAAAAAA4P////8HBgAAAAAAAAAAAAAAAAAAAAAAAADw//8AAAAAAAAAAAAAAIBH/P///x8AAAAAAAAAAAAAAAAAAAAAAAAA+P//AAAAAAAAAAAAAAAAAOD///8fAAAAAAAAAAAAAAAAAAAAAAAAAPj//wAAAAAAAAAAAAAAAAAA////HwYAIAAAAAAAAAAAAAAAAAAAAAD8//8AAAAAAAAAAAAAAAAAAPz///8fAHwAAADAMj4AAAAAAAAAAAAA/Df+AAAAAAAAAAAAAAAAAAAA+//PPx/+H/ADwI8eAAQAAAAAAAAAAHwD/AAAAAAAAAAAAAAAAAAAAACADx/f/5/8z+GPAOQPAAAAAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAB4O7/+//f8/AMD/BwAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAwlOd/D/z/AQDA/wEAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAADvHwAAFgAA4H8AAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAA4AMAAAAAAPgPAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAADAfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwDwAA4D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8B8AAPAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOB/AADwDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAA+AcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgBAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAD4AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+        const landMaskBytes = Uint8Array.from(atob(LAND_MASK_B64), (c) => c.charCodeAt(0));
+
+        function isLand(wx, wy) {
+          const mx = Math.floor((wx / MAP_W) * MASK_W);
+          const my = Math.floor((wy / MAP_H) * MASK_H);
+          if (mx < 0 || mx >= MASK_W || my < 0 || my >= MASK_H) return false;
+          const idx = my * MASK_W + mx;
+          return ((landMaskBytes[idx >> 3] >> (idx & 7)) & 1) === 1;
+        }
+
+        // Strict open-ocean check with generous coastline clearance (so dolphins never touch land!)
+        function isDeepOcean(wx, wy, rx = 100, ry = 70) {
+          if (wx < 80 || wx > MAP_W - 80 || wy < 80 || wy > MAP_H - 80) return false;
+          const offsets = [
+            [0, 0], [-rx, 0], [rx, 0], [0, -ry], [0, ry],
+            [-rx * 0.7, -ry * 0.7], [rx * 0.7, -ry * 0.7],
+            [-rx * 0.7, ry * 0.7], [rx * 0.7, ry * 0.7],
+          ];
+          for (const [ox, oy] of offsets) {
+            if (isLand(wx + ox, wy + oy)) return false;
+          }
+          return true;
+        }
+
+        // 11 Historical Pre-1938 Cities + Resident NPC rects (from NPC-a.png & NPC-b.png)
+        // Every NPC stands 100% on solid interior land with zero ocean overlap!
+        const CITIES = [
+          { id: 'surabaya',    name: 'Surabaya',    src: 'landmarks/surabaya.png',    x: 1074, y: 1152, drawH: 88,  npcOx: -28, npcOy: -4, npcSheet: 'a', npcRect: { x: 1186, y: 818, w: 316, h: 621 } },
+          { id: 'banda-aceh',  name: 'Banda Aceh',  src: 'landmarks/banda-aceh.png',  x: 272,  y: 472,  drawH: 92,  npcOx: 36,  npcOy: 6,  npcSheet: 'a', npcRect: { x: 566,  y: 73,  w: 306, h: 641 } },
+          { id: 'bukittinggi', name: 'Bukittinggi', src: 'landmarks/bukittinggi.png', x: 420,  y: 706,  drawH: 106, npcOx: 34,  npcOy: 4,  npcSheet: 'a', npcRect: { x: 1186, y: 105, w: 316, h: 609 } },
+          { id: 'bandung',     name: 'Bandung',     src: 'landmarks/bandung.png',     x: 786,  y: 1106, drawH: 84,  npcOx: 36,  npcOy: 6,  npcSheet: 'a', npcRect: { x: 1816, y: 83,  w: 305, h: 631 } },
+          { id: 'magelang',    name: 'Magelang',    src: 'landmarks/magelang.png',    x: 944,  y: 1144, drawH: 88,  npcOx: 34,  npcOy: 6,  npcSheet: 'a', npcRect: { x: 556,  y: 818, w: 305, h: 621 } },
+          { id: 'bali',        name: 'Bali',        src: 'landmarks/bali.png',        x: 1226, y: 1164, drawH: 88,  npcOx: 6,   npcOy: 4,  npcSheet: 'a', npcRect: { x: 1827, y: 818, w: 304, h: 621 } },
+          { id: 'samarinda',   name: 'Samarinda',   src: 'landmarks/samarinda.png',   x: 1272, y: 622,  drawH: 112, npcOx: 44,  npcOy: 6,  npcSheet: 'b', npcRect: { x: 566,  y: 104, w: 306, h: 610 } },
+          { id: 'banjarmasin', name: 'Banjarmasin', src: 'landmarks/banjarmasin.png', x: 1152, y: 806,  drawH: 114, npcOx: 42,  npcOy: 6,  npcSheet: 'b', npcRect: { x: 1186, y: 104, w: 316, h: 610 } },
+          { id: 'toraja',      name: 'Toraja',      src: 'landmarks/toraja.png',      x: 1536, y: 804,  drawH: 102, npcOx: 12,  npcOy: 4,  npcSheet: 'b', npcRect: { x: 1816, y: 104, w: 305, h: 610 } },
+          { id: 'makassar',    name: 'Makassar',    src: 'landmarks/makassar.png',    x: 1504, y: 896,  drawH: 86,  npcOx: 6,   npcOy: 4,  npcSheet: 'b', npcRect: { x: 577,  y: 818, w: 285, h: 621 } },
+          { id: 'merauke',     name: 'Merauke',     src: 'landmarks/merauke.png',     x: 2512, y: 930,  drawH: 96,  npcOx: -14, npcOy: 4,  npcSheet: 'b', npcRect: { x: 1186, y: 818, w: 316, h: 620 } },
+        ];
+
+        // 4 exact handover animation frames from drsoetomo-give-koran.png (2688x1512)
+        const GIVE_FRAMES = [
+          { x: 117,  y: 346, w: 448, h: 829, pivotX: 205 },
+          { x: 746,  y: 346, w: 608, h: 829, pivotX: 205 },
+          { x: 1425, y: 353, w: 648, h: 822, pivotX: 205 },
+          { x: 2130, y: 346, w: 412, h: 829, pivotX: 205 },
+        ];
+
+        // 6 gentle top-down ocean ripple frames from wave-animation.png (2688x1512)
+        const WAVE_FRAMES = [
+          { x: 0,    y: 655, w: 448, h: 243 },
+          { x: 448,  y: 655, w: 448, h: 243 },
+          { x: 896,  y: 655, w: 448, h: 243 },
+          { x: 1344, y: 655, w: 448, h: 243 },
+          { x: 1792, y: 655, w: 448, h: 243 },
+          { x: 2240, y: 655, w: 448, h: 243 },
+        ];
+
+        // Ocean wave placements (100% verified open ocean, never touching land!)
+        const OCEAN_WAVES = [
+          { x: 150,  y: 920,  scale: 0.24, speed: 3.4, phase: 0.2 },
+          { x: 520,  y: 1240, scale: 0.26, speed: 3.1, phase: 1.5 },
+          { x: 760,  y: 520,  scale: 0.24, speed: 3.6, phase: 2.8 },
+          { x: 940,  y: 260,  scale: 0.25, speed: 3.0, phase: 4.1 },
+          { x: 960,  y: 940,  scale: 0.22, speed: 3.5, phase: 0.9 },
+          { x: 1360, y: 1320, scale: 0.26, speed: 3.2, phase: 2.1 },
+          { x: 1840, y: 860,  scale: 0.23, speed: 3.7, phase: 3.4 },
+          { x: 1760, y: 420,  scale: 0.25, speed: 3.3, phase: 1.2 },
+          { x: 1920, y: 1160, scale: 0.26, speed: 3.1, phase: 4.7 },
+          { x: 2220, y: 520,  scale: 0.24, speed: 3.5, phase: 2.5 },
+          { x: 2260, y: 1340, scale: 0.27, speed: 3.0, phase: 0.6 },
+        ];
+
+        // 8 exact dolphin leap frames from dolphin-animation.png (2688x1512)
+        const DOLPHIN_FRAMES = [
+          { x: 62,   y: 580, w: 204, h: 430 },
+          { x: 341,  y: 580, w: 297, h: 430 },
+          { x: 654,  y: 580, w: 339, h: 430 },
+          { x: 1009, y: 580, w: 347, h: 430 },
+          { x: 1374, y: 580, w: 310, h: 430 },
+          { x: 1728, y: 580, w: 248, h: 430 },
+          { x: 2032, y: 580, w: 299, h: 430 },
+          { x: 2403, y: 580, w: 209, h: 430 },
+        ];
+
+        // Open-sea spots across Indonesia where small ambient dolphins leap
+        const DOLPHIN_SPOTS = [
+          { x: 960,  y: 970  }, // Java Sea
+          { x: 1410, y: 740  }, // Makassar Strait
+          { x: 1840, y: 1040 }, // Banda Sea
+          { x: 640,  y: 1260 }, // Indian Ocean south of Java
+          { x: 740,  y: 580  }, // Natuna / Karimata Sea
+          { x: 1340, y: 1300 }, // Flores / Savu Sea
+          { x: 2140, y: 660  }, // Halmahera / Maluku Sea
+          { x: 2180, y: 1280 }, // Arafura Sea
+        ];
+
+        // ── ASSETS ────────────────────────────────────────────────────────
+        function loadImg(src) {
+          const img = new Image();
+          img.src = src;
+          return img;
+        }
+        const isReady = (img) => img && img.complete && img.naturalWidth > 0;
+
+        const mapImg = loadImg('Gemini_Generated_Image_afffb387aa6d7e69.jpeg');
+        const walkImg = loadImg(ASSETS + 'character/drsoetomo_char.png');
+        const boatImg = loadImg('drsoetomo-boat-sheet.png'); // 2048x2048, 4x4 (512x512): Row 0 Down, 1 Up, 2 Left, 3 Right
+        const giveKoranImg = loadImg('drsoetomo-give-koran.png'); // 4-frame newspaper handover strip
+        const npcAImg = loadImg('NPC-a.png');
+        const npcBImg = loadImg('NPC-b.png');
+        const waveImg = loadImg('wave-animation.png');
+        const dolphinImg = loadImg('dolphin-animation.png');
+        const cloudsImg = loadImg('clouds-animation.png'); // 2688x1512 transparent 2x2 pixel clouds sheet
+        const birdsImg = loadImg('birds-arc4.png'); // 2688x1512 transparent 4x1 soaring seabird strip
+        const koranImg = loadImg('koran.png');
+        const cityImgs = CITIES.map((c) => loadImg(c.src));
+
+        // 4 exact cloud rects from clouds-animation.png (2688x1512)
+        const CLOUD_FRAMES = [
+          { x: 136,  y: 210, w: 1200, h: 420 },
+          { x: 1344, y: 210, w: 1200, h: 400 },
+          { x: 324,  y: 914, w: 1020, h: 400 },
+          { x: 1344, y: 798, w: 1212, h: 548 },
+        ];
+
+        // 4 exact flight frames from birds-arc4.png (2688x1512, uniform vertical center for smooth flapping)
+        const BIRD_FRAMES = [
+          { x: 64,   y: 280, w: 544, h: 960 },
+          { x: 736,  y: 280, w: 544, h: 960 },
+          { x: 1408, y: 280, w: 544, h: 960 },
+          { x: 2080, y: 280, w: 544, h: 960 },
+        ];
+
+        // Ambient drifting clouds scattered all over the archipelago (left -> right)
+        const CLOUDS = [
+          { x: 140,  y: 150,  scale: 0.22, speed: 18, variant: 0, alpha: 0.78 },
+          { x: 640,  y: 260,  scale: 0.19, speed: 15, variant: 1, alpha: 0.72 },
+          { x: 1180, y: 170,  scale: 0.24, speed: 22, variant: 3, alpha: 0.76 },
+          { x: 1760, y: 240,  scale: 0.20, speed: 17, variant: 2, alpha: 0.74 },
+          { x: 2360, y: 180,  scale: 0.23, speed: 20, variant: 0, alpha: 0.76 },
+          { x: 280,  y: 560,  scale: 0.18, speed: 24, variant: 2, alpha: 0.72 },
+          { x: 880,  y: 620,  scale: 0.21, speed: 19, variant: 1, alpha: 0.74 },
+          { x: 1460, y: 510,  scale: 0.19, speed: 23, variant: 0, alpha: 0.72 },
+          { x: 2060, y: 580,  scale: 0.24, speed: 16, variant: 3, alpha: 0.76 },
+          { x: 2580, y: 660,  scale: 0.18, speed: 21, variant: 2, alpha: 0.72 },
+          { x: 440,  y: 960,  scale: 0.22, speed: 18, variant: 1, alpha: 0.74 },
+          { x: 1060, y: 920,  scale: 0.19, speed: 25, variant: 2, alpha: 0.72 },
+          { x: 1680, y: 1020, scale: 0.23, speed: 20, variant: 0, alpha: 0.75 },
+          { x: 2320, y: 980,  scale: 0.20, speed: 17, variant: 1, alpha: 0.74 },
+          { x: 760,  y: 1340, scale: 0.24, speed: 16, variant: 3, alpha: 0.76 },
+          { x: 1960, y: 1360, scale: 0.21, speed: 22, variant: 0, alpha: 0.75 },
+        ];
+
+        // Ambient soaring seabirds scattered all over the map with variable sizes (left -> right)
+        const BIRDS = [
+          { x: 210,  y: 290,  scale: 0.048, speed: 54, flapSpeed: 7.5, phase: 0.2 },
+          { x: 255,  y: 318,  scale: 0.040, speed: 54, flapSpeed: 8.1, phase: 1.4 },
+          { x: 540,  y: 520,  scale: 0.068, speed: 66, flapSpeed: 6.8, phase: 2.1 },
+          { x: 720,  y: 180,  scale: 0.052, speed: 58, flapSpeed: 7.8, phase: 0.9 },
+          { x: 890,  y: 860,  scale: 0.082, speed: 74, flapSpeed: 6.2, phase: 3.0 },
+          { x: 942,  y: 894,  scale: 0.062, speed: 74, flapSpeed: 6.9, phase: 0.5 },
+          { x: 1120, y: 410,  scale: 0.044, speed: 52, flapSpeed: 8.4, phase: 1.7 },
+          { x: 1290, y: 1080, scale: 0.075, speed: 70, flapSpeed: 6.5, phase: 2.6 },
+          { x: 1460, y: 260,  scale: 0.058, speed: 60, flapSpeed: 7.2, phase: 0.4 },
+          { x: 1510, y: 288,  scale: 0.046, speed: 60, flapSpeed: 7.9, phase: 2.0 },
+          { x: 1640, y: 690,  scale: 0.088, speed: 78, flapSpeed: 6.0, phase: 1.1 },
+          { x: 1820, y: 1260, scale: 0.050, speed: 56, flapSpeed: 7.6, phase: 3.3 },
+          { x: 1980, y: 440,  scale: 0.072, speed: 68, flapSpeed: 6.7, phase: 0.8 },
+          { x: 2150, y: 840,  scale: 0.045, speed: 53, flapSpeed: 8.2, phase: 2.4 },
+          { x: 2195, y: 872,  scale: 0.056, speed: 53, flapSpeed: 7.4, phase: 1.0 },
+          { x: 2380, y: 360,  scale: 0.080, speed: 72, flapSpeed: 6.4, phase: 1.9 },
+          { x: 2490, y: 1180, scale: 0.060, speed: 62, flapSpeed: 7.1, phase: 2.9 },
+          { x: 420,  y: 1280, scale: 0.064, speed: 64, flapSpeed: 7.0, phase: 0.6 },
+        ];
+
+        function drawAmbientCloud(cl) {
+          if (!isReady(cloudsImg)) return;
+          const fr = CLOUD_FRAMES[cl.variant % CLOUD_FRAMES.length];
+          const dw = Math.round(fr.w * cl.scale);
+          const dh = Math.round(fr.h * cl.scale);
+          const dx = Math.round(cl.x - dw * 0.5);
+          const dy = Math.round(cl.y - dh * 0.5);
+          ctx.save();
+          // Subtle soft cloud shadow below on the archipelago
+          ctx.globalAlpha = cl.alpha * 0.14;
+          ctx.filter = 'brightness(0)';
+          ctx.drawImage(cloudsImg, fr.x, fr.y, fr.w, fr.h, dx + 14, dy + 32, dw, dh);
+          ctx.filter = 'none';
+          ctx.globalAlpha = cl.alpha;
+          ctx.drawImage(cloudsImg, fr.x, fr.y, fr.w, fr.h, dx, dy, dw, dh);
+          ctx.restore();
+        }
+
+        function drawAmbientBird(b) {
+          if (!isReady(birdsImg)) return;
+          const fIdx = Math.floor(elapsed * b.flapSpeed + b.phase) % BIRD_FRAMES.length;
+          const fr = BIRD_FRAMES[fIdx];
+          const dw = Math.round(fr.w * b.scale);
+          const dh = Math.round(fr.h * b.scale);
+          const bobY = Math.sin(elapsed * 2.4 + b.phase) * 4;
+          const bx = Math.round(b.x - dw * 0.5);
+          const by = Math.round(b.y - dh * 0.5 + bobY);
+          ctx.save();
+          // Tiny soft shadow beneath soaring bird
+          ctx.globalAlpha = 0.18;
+          ctx.filter = 'brightness(0)';
+          ctx.drawImage(birdsImg, fr.x, fr.y, fr.w, fr.h, bx + 8, by + 22, Math.round(dw * 0.85), Math.round(dh * 0.85));
+          ctx.filter = 'none';
+          ctx.globalAlpha = 0.94;
+          ctx.drawImage(birdsImg, fr.x, fr.y, fr.w, fr.h, bx, by, dw, dh);
+          ctx.restore();
+        }
+
+        // ── DOM REFERENCES ────────────────────────────────────────────────
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        const koranSlotsEl = document.getElementById('koranSlots');
+        const koranCountEl = document.getElementById('koranCount');
+        const checklistItemsEl = document.getElementById('checklistItems');
+        const checklistCountEl = document.getElementById('checklistCount');
+        const dpadControls = document.getElementById('dpadControls');
+        const dpadButtons = Array.from(dpadControls.querySelectorAll('.control'));
+        const zoomBtn = document.getElementById('zoomBtn');
+
+        const prologueOverlay = document.getElementById('prologueOverlay');
+        const prologBgCanvas = document.getElementById('prologBgCanvas');
+        const prologBgCtx = prologBgCanvas.getContext('2d');
+        const prologGlowCanvas = document.getElementById('prologGlowCanvas');
+        const prologGlowCtx = prologGlowCanvas.getContext('2d');
+        const prologCard = document.getElementById('prologCard');
+        const prologP1 = document.getElementById('prologP1');
+        const prologP2 = document.getElementById('prologP2');
+        const prologStartRow = document.getElementById('prologStartRow');
+        const startBtn = document.getElementById('startBtn');
+        const startSuffixEl = document.getElementById('startSuffix');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Build 11 gold HUD slots + 11 upper-right checklist items
+        const slotEls = [];
+        const checkItemEls = [];
+        CITIES.forEach((c) => {
+          const slot = document.createElement('div');
+          slot.className = 'koran-slot';
+          koranSlotsEl.appendChild(slot);
+          slotEls.push(slot);
+
+          const li = document.createElement('li');
+          li.className = 'checklist-item';
+          li.innerHTML = `<span>${c.name}</span><span class="checklist-check">✓</span>`;
+          checklistItemsEl.appendChild(li);
+          checkItemEls.push(li);
+        });
+
+        // ── PROLOG BACKDROP (pixel-matched to Homepage / ARC-1..3) ────────
+        const PX_W = 320, PX_H = 180;
+        const pxCanvas = document.createElement('canvas');
+        pxCanvas.width = PX_W; pxCanvas.height = PX_H;
+        const pxCtx = pxCanvas.getContext('2d');
+        const BAYER4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+        const prologStars = Array.from({ length: 42 }, (_, i) => ({
+          x: (i * 61 + 19) % PX_W, y: 6 + ((i * 37 + 11) % 92), speed: 1.4 + (i % 4) * 0.6, phase: i * 1.1,
+        }));
+        const prologMotes = Array.from({ length: 18 }, (_, i) => ({
+          x: (i * 47 + 13) % PX_W, y: (i * 29 + 7) % PX_H, speed: 4 + (i % 5) * 1.6, phase: i * 0.7,
+        }));
+        const auraSparks = Array.from({ length: 12 }, (_, i) => ({
+          angle: (i / 12) * Math.PI * 2, radius: 26 + (i % 3) * 3, speed: i % 2 === 0 ? 0.42 : -0.34, phase: i * 0.9,
+        }));
+        let prologTypingDone = false;
+        let prologTimer = null;
+        let activePrologParagraphs = UI.prologParagraphs;
+
+        function fillPrologDither(y0, y1, colorA, colorB) {
+          pxCtx.fillStyle = colorA;
+          pxCtx.fillRect(0, y0, PX_W, y1 - y0);
+          pxCtx.fillStyle = colorB;
+          const height = Math.max(1, y1 - y0);
+          for (let y = y0; y < y1; y += 1) {
+            const level = Math.floor(((y - y0) / height) * 16);
+            for (let x = 0; x < PX_W; x += 1) {
+              if (BAYER4[y & 3][x & 3] < level) pxCtx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+
+        function renderPrologBackdrop(dt) {
+          fillPrologDither(0, 52, '#16120f', '#221914');
+          fillPrologDither(52, 112, '#221914', '#33231a');
+          fillPrologDither(112, 154, '#33231a', '#4a3020');
+          fillPrologDither(154, PX_H, '#4a3020', '#241812');
+
+          for (const s of prologStars) {
+            const blink = Math.sin(elapsed * s.speed + s.phase);
+            if (blink > -0.2) {
+              pxCtx.fillStyle = blink > 0.65 ? '#f5d67b' : '#b89b6e';
+              pxCtx.fillRect(s.x, s.y, 1, 1);
+            }
+          }
+
+          pxCtx.fillStyle = '#1c1410';
+          pxCtx.fillRect(0, 160, PX_W, 20);
+          for (let start = 22; start < PX_W; start += 160) {
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(start + 18, 136, 14, 4);
+            pxCtx.fillRect(start + 12, 140, 26, 4);
+            pxCtx.fillRect(start + 4, 144, 42, 5);
+            pxCtx.fillRect(start, 149, 50, 11);
+            pxCtx.fillRect(start + 96, 132, 32, 4);
+            pxCtx.fillRect(start + 90, 136, 44, 5);
+            pxCtx.fillRect(start + 84, 141, 56, 19);
+            pxCtx.fillStyle = '#e3b64e';
+            for (let wx = 0; wx < 4; wx += 1) pxCtx.fillRect(start + 90 + wx * 12, 147, 6, 8);
+            const poleX = start + 64;
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(poleX, 132, 2, 28);
+            const fw = Math.round(Math.sin(elapsed * 4 + start) * 1);
+            pxCtx.fillStyle = '#a8322c';
+            pxCtx.fillRect(poleX + 2, 133 + fw, 10, 3);
+            pxCtx.fillStyle = '#f2ebdc';
+            pxCtx.fillRect(poleX + 2, 136 + fw, 10, 3);
+          }
+
+          for (const m of prologMotes) {
+            if (!reducedMotion) { m.y -= m.speed * dt; if (m.y < 10) m.y = 160; }
+            const mx = Math.floor(m.x + Math.sin(elapsed + m.phase) * 2);
+            pxCtx.fillStyle = 'rgba(227, 182, 78, 0.65)';
+            pxCtx.fillRect(mx, Math.floor(m.y), 1, 1);
+          }
+
+          prologBgCtx.imageSmoothingEnabled = false;
+          prologBgCtx.drawImage(pxCanvas, 0, 0, prologBgCanvas.width, prologBgCanvas.height);
+
+          const size = prologGlowCanvas.width;
+          const half = size / 2;
+          prologGlowCtx.clearRect(0, 0, size, size);
+          const stepT = reducedMotion ? 0 : Math.floor(elapsed * 8) / 8;
+          const pulse = Math.sin(stepT * 2.2) * 1.6;
+          const innerR = 23.5, outerR = 34.5 + pulse;
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              const dist = Math.hypot(x + 0.5 - half, y + 0.5 - half);
+              if (dist > outerR) continue;
+              const norm = Math.max(0, (dist - innerR) / Math.max(1, outerR - innerR));
+              const intensity = Math.pow(1 - norm, 1.35);
+              if (intensity <= (BAYER4[y & 3][x & 3] / 16) * 0.92) continue;
+              prologGlowCtx.fillStyle = dist <= innerR + 2.8 ? '#fff3b0' : (intensity > 0.55 ? '#f2c95c' : (intensity > 0.28 ? '#d99e36' : 'rgba(227, 182, 78, 0.55)'));
+              prologGlowCtx.fillRect(x, y, 1, 1);
+            }
+          }
+          for (const s of auraSparks) {
+            const a = s.angle + stepT * s.speed;
+            const r = s.radius + Math.sin(stepT * 2.4 + s.phase) * 2.2;
+            prologGlowCtx.fillStyle = Math.sin(stepT * 3.5 + s.phase) > 0 ? '#fff7cf' : '#e3b64e';
+            prologGlowCtx.fillRect(Math.floor(half + Math.cos(a) * r), Math.floor(half + Math.sin(a) * r), 1, 1);
+          }
+        }
+
+        function revealPrologStart() {
+          prologTypingDone = true;
+          startBtn.disabled = false;
+          prologStartRow.classList.add('ready');
+        }
+
+        function finishPrologTyping() {
+          if (prologTimer) { window.clearTimeout(prologTimer); prologTimer = null; }
+          prologP1.textContent = activePrologParagraphs[0];
+          prologP2.textContent = activePrologParagraphs[1];
+          revealPrologStart();
+        }
+
+        function startPrologTyping(paragraphs, suffixText) {
+          activePrologParagraphs = paragraphs;
+          startSuffixEl.textContent = suffixText;
+          if (prologTimer) window.clearTimeout(prologTimer);
+          prologTypingDone = false;
+          startBtn.disabled = true;
+          prologStartRow.classList.remove('ready');
+          if (reducedMotion) { finishPrologTyping(); return; }
+          prologP1.textContent = '';
+          prologP2.textContent = '';
+
+          const cursor = document.createElement('span');
+          cursor.className = 'type-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+          let pIdx = 0, cIdx = 0;
+
+          function step() {
+            const full = activePrologParagraphs[pIdx];
+            const target = pIdx === 0 ? prologP1 : prologP2;
+            cIdx += 1;
+            target.textContent = full.slice(0, cIdx);
+            target.appendChild(cursor);
+            const ch = full[cIdx - 1];
+            if (cIdx % 3 === 0 && ch !== ' ' && window.ParindraAudio && window.ParindraAudio.playTypeTick) {
+              window.ParindraAudio.playTypeTick();
+            }
+            if (cIdx < full.length) {
+              prologTimer = window.setTimeout(step, (ch === '.' || ch === ',') ? 90 : 20);
+            } else if (pIdx === 0) {
+              pIdx = 1; cIdx = 0;
+              prologTimer = window.setTimeout(step, 320);
+            } else {
+              cursor.remove();
+              prologTimer = null;
+              revealPrologStart();
+            }
+          }
+          prologTimer = window.setTimeout(step, 420);
+        }
+
+        // ── GAME STATE ────────────────────────────────────────────────────
+        let phase = 'prologue'; // 'prologue' | 'playing' | 'victory'
+        let elapsed = 0;
+        let lastTime = performance.now();
+
+        // Player state (starts on solid land at Surabaya, facing the screen!)
+        const player = {
+          x: 1140,
+          y: 1156,
+          dir: 'down',
+          moving: false,
+          onOcean: false,
+          frame: 0,
+          frameElapsed: 0,
+          landSpeed: 290,
+          boatSpeed: 370,
+        };
+
+        const pressed = new Set();
+        let collected = new Set();
+        let wakeRipples = [];
+        let dolphins = [];
+        let nextDolphinTimer = 1.6;
+        let sparkles = [];
+        let popups = [];
+        let npcBounce = {}; // cityId -> remaining bounce timer (0..0.75s)
+        let npcReveal = {}; // cityId -> 0..1 pop-out entrance progress when resident steps out!
+        let giveAnim = null; // { city, age, dur, delivered, flipLeft }
+        let victoryDelay = 0;
+
+        function spawnSparkles(x, y, count = 14) {
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+            const spd = 45 + Math.random() * 85;
+            sparkles.push({
+              x: x + (Math.random() - 0.5) * 16,
+              y: y - 22 + (Math.random() - 0.5) * 20,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 30,
+              size: 4 + Math.floor(Math.random() * 4),
+              life: 0,
+              dur: 0.55 + Math.random() * 0.3,
+              color: i % 2 === 0 ? '#fff3b0' : '#e3b64e',
+            });
+          }
+        }
+
+        // Camera & Smooth Zoom (SPACE toggles between Zoomed-In 2.25x & Zoomed-Out 1.0x full map!)
+        let zoomedIn = true;
+        let camZoom = 2.25;
+        let targetZoom = 2.25;
+        let camX = player.x;
+        let camY = player.y;
+
+        function updateZoomBtn() {
+          zoomBtn.textContent = zoomedIn ? UI.zoomOutLabel : UI.zoomInLabel;
+        }
+
+        function toggleZoom() {
+          if (phase !== 'playing') return;
+          zoomedIn = !zoomedIn;
+          targetZoom = zoomedIn ? 2.25 : 1.0;
+          updateZoomBtn();
+          if (window.ParindraAudio && window.ParindraAudio.playTransitionSfx) {
+            window.ParindraAudio.playTransitionSfx();
+          }
+        }
+
+        function updateHud() {
+          const count = collected.size;
+          koranCountEl.textContent = `${count} / ${CITIES.length}`;
+          checklistCountEl.textContent = `${count}/${CITIES.length}`;
+          CITIES.forEach((c, idx) => {
+            const done = collected.has(c.id);
+            slotEls[idx].classList.toggle('filled', done);
+            checkItemEls[idx].classList.toggle('done', done);
+          });
+        }
+
+        function startGame() {
+          phase = 'playing';
+          collected = new Set();
+          wakeRipples = [];
+          dolphins = [];
+          nextDolphinTimer = 1.2;
+          sparkles = [];
+          popups = [];
+          npcBounce = {};
+          npcReveal = {};
+          giveAnim = null;
+          victoryDelay = 0;
+          player.x = 1140;
+          player.y = 1156;
+          player.dir = 'down';
+          player.moving = false;
+          player.onOcean = !isLand(player.x, player.y);
+          player.frame = 0;
+          player.frameElapsed = 0;
+          pressed.clear();
+
+          zoomedIn = true;
+          camZoom = 2.25;
+          targetZoom = 2.25;
+          camX = player.x;
+          camY = player.y;
+          updateZoomBtn();
+          updateHud();
+
+          prologueOverlay.classList.add('hidden');
+          hud.classList.remove('hidden');
+          dpadControls.classList.remove('hidden');
+          zoomBtn.classList.remove('hidden');
+
+          if (window.ParindraAudio) {
+            if (window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
+            window.ParindraAudio.setTrack('arc4');
+          }
+        }
+
+        function triggerVictory() {
+          phase = 'victory';
+          pressed.clear();
+          hud.classList.add('hidden');
+          dpadControls.classList.add('hidden');
+          zoomBtn.classList.add('hidden');
+          prologueOverlay.classList.remove('hidden');
+          if (window.ParindraAudio) {
+            if (window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
+            window.ParindraAudio.setTrack('prologue');
+          }
+          startPrologTyping(UI.victoryParagraphs, UI.replaySuffix);
+        }
+
+        // ── UPDATE LOOP ───────────────────────────────────────────────────
+        function update(dt) {
+          elapsed += dt;
+
+          if (phase !== 'playing') {
+            renderPrologBackdrop(dt);
+            return;
+          }
+
+          // Active Dr. Soetomo newspaper handover animation (brief 0.78s beat!)
+          if (giveAnim) {
+            giveAnim.age += dt;
+            if (!giveAnim.delivered && giveAnim.age >= 0.42) {
+              giveAnim.delivered = true;
+              const c = giveAnim.city;
+              collected.add(c.id);
+              npcBounce[c.id] = 0.72; // Happy double bounce!
+              spawnSparkles(c.x + c.npcOx, c.y + c.npcOy, 16);
+              updateHud();
+              if (window.ParindraAudio && window.ParindraAudio.playCollectSfx) {
+                window.ParindraAudio.playCollectSfx();
+              }
+              popups.push({
+                text: UI.pickupToast(c.name),
+                x: c.x + c.npcOx,
+                y: c.y - 54,
+                life: 0,
+                dur: 1.55,
+              });
+              try {
+                inventory.addItem({
+                  id: 'arc4-koran-soeara-oemoem',
+                  name: UI.invName(collected.size, CITIES.length),
+                  icon: '../arc%204/koran.png',
+                });
+              } catch {}
+              if (collected.size >= CITIES.length && victoryDelay <= 0) {
+                victoryDelay = 1.8;
+              }
+            }
+            if (giveAnim.age >= giveAnim.dur) {
+              giveAnim = null;
+            }
+          }
+
+          // Directional movement (paused briefly during handover animation; NO jumping!)
+          let dx = 0, dy = 0;
+          if (!giveAnim) {
+            if (pressed.has('left')) dx -= 1;
+            if (pressed.has('right')) dx += 1;
+            if (pressed.has('up')) dy -= 1;
+            if (pressed.has('down')) dy += 1;
+          }
+
+          player.moving = dx !== 0 || dy !== 0;
+          if (player.moving) {
+            const len = Math.hypot(dx, dy);
+            dx /= len; dy /= len;
+            if (Math.abs(dx) >= Math.abs(dy)) player.dir = dx < 0 ? 'left' : 'right';
+            else player.dir = dy < 0 ? 'up' : 'down';
+
+            const spd = player.onOcean ? player.boatSpeed : player.landSpeed;
+            player.x = Math.max(40, Math.min(MAP_W - 40, player.x + dx * spd * dt));
+            player.y = Math.max(40, Math.min(MAP_H - 40, player.y + dy * spd * dt));
+
+            // Instant Land <-> Ocean mode switch!
+            const nowOcean = !isLand(player.x, player.y);
+            if (nowOcean !== player.onOcean) {
+              player.onOcean = nowOcean;
+              wakeRipples.push({ x: player.x, y: player.y + 8, r: 8, maxR: 34, life: 0, dur: 0.45 });
+            }
+
+            player.frameElapsed += dt;
+            const frameDur = player.onOcean ? 0.16 : 0.13;
+            if (player.frameElapsed >= frameDur) {
+              player.frameElapsed -= frameDur;
+              player.frame = (player.frame + 1) % 4;
+            }
+
+            // Boat wake ripples while sailing
+            if (player.onOcean && Math.random() < dt * 9) {
+              wakeRipples.push({ x: player.x - dx * 16, y: player.y + 10 - dy * 10, r: 4, maxR: 26, life: 0, dur: 0.55 });
+            }
+          } else {
+            player.frame = 0;
+            player.frameElapsed = 0;
+            // When stopping on land, always face the screen in the standing pose!
+            if (!player.onOcean && !giveAnim) player.dir = 'down';
+          }
+
+          // Auto-trigger resident pop-out & newspaper handover when approaching any unvisited landmark!
+          if (!giveAnim) {
+            for (let i = 0; i < CITIES.length; i++) {
+              const c = CITIES[i];
+              if (collected.has(c.id)) continue;
+              const npcX = c.x + c.npcOx;
+              const npcY = c.y + c.npcOy;
+              const distLandmark = Math.hypot(player.x - c.x, player.y - c.y);
+              const distNpc = Math.hypot(player.x - npcX, player.y - npcY);
+              if (distLandmark < 58 || distNpc < 54) {
+                npcReveal[c.id] = 0.01; // Trigger pop-out entrance!
+                giveAnim = {
+                  city: c,
+                  age: 0,
+                  dur: 0.82,
+                  delivered: false,
+                  flipLeft: npcX < player.x,
+                };
+                player.dir = npcX < player.x ? 'left' : 'right';
+                break;
+              }
+            }
+          }
+
+          // Advance resident pop-out entrance animations
+          for (const id of Object.keys(npcReveal)) {
+            if (npcReveal[id] < 1) {
+              npcReveal[id] = Math.min(1, npcReveal[id] + dt / 0.26);
+            }
+          }
+
+          if (victoryDelay > 0) {
+            victoryDelay -= dt;
+            if (victoryDelay <= 0) {
+              triggerVictory();
+              return;
+            }
+          }
+
+          // Spawn & animate small leaping dolphins strictly on deep open Indonesian seas
+          nextDolphinTimer -= dt;
+          if (nextDolphinTimer <= 0 && dolphins.length < 4) {
+            for (let tries = 0; tries < 8; tries++) {
+              const spot = DOLPHIN_SPOTS[Math.floor(Math.random() * DOLPHIN_SPOTS.length)];
+              const dx = spot.x + (Math.random() - 0.5) * 140;
+              const dy = spot.y + (Math.random() - 0.5) * 90;
+              const flip = Math.random() < 0.5;
+              const vx = flip ? -38 : 38;
+              const dur = 1.55;
+              // Ensure both start and end of the leap stay 100% in deep open ocean!
+              if (isDeepOcean(dx, dy, 100, 70) && isDeepOcean(dx + vx * dur, dy, 100, 70)) {
+                dolphins.push({
+                  x: dx,
+                  y: dy,
+                  vx,
+                  flip,
+                  scale: 0.20 + Math.random() * 0.06, // Small, cute overworld scale!
+                  age: 0,
+                  dur,
+                });
+                break;
+              }
+            }
+            nextDolphinTimer = 1.8 + Math.random() * 2.4;
+          }
+          for (let i = dolphins.length - 1; i >= 0; i--) {
+            const d = dolphins[i];
+            d.age += dt;
+            d.x += d.vx * dt;
+            if (d.age >= d.dur || !isDeepOcean(d.x, d.y, 45, 35)) dolphins.splice(i, 1);
+          }
+
+          // Drift ambient clouds & soaring birds smoothly left -> right across the archipelago
+          for (const cl of CLOUDS) {
+            cl.x += cl.speed * dt;
+            if (cl.x > MAP_W + 260) cl.x = -260;
+          }
+          for (const b of BIRDS) {
+            b.x += b.speed * dt;
+            if (b.x > MAP_W + 120) b.x = -120;
+          }
+
+          // Update resident bounce timers, wake ripples, sparkles & popups
+          for (const id of Object.keys(npcBounce)) {
+            npcBounce[id] -= dt;
+            if (npcBounce[id] <= 0) delete npcBounce[id];
+          }
+          for (let i = wakeRipples.length - 1; i >= 0; i--) {
+            const w = wakeRipples[i];
+            w.life += dt;
+            if (w.life >= w.dur) wakeRipples.splice(i, 1);
+          }
+          for (let i = sparkles.length - 1; i >= 0; i--) {
+            const sp = sparkles[i];
+            sp.life += dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            if (sp.life >= sp.dur) sparkles.splice(i, 1);
+          }
+          for (let i = popups.length - 1; i >= 0; i--) {
+            const p = popups[i];
+            p.life += dt;
+            p.y -= 34 * dt;
+            if (p.life >= p.dur) popups.splice(i, 1);
+          }
+
+          // Smooth camera zoom & follow
+          camZoom += (targetZoom - camZoom) * Math.min(1, dt * 7.5);
+          const targetCamX = zoomedIn ? player.x : MAP_W * 0.5;
+          const targetCamY = zoomedIn ? player.y : MAP_H * 0.5;
+          camX += (targetCamX - camX) * Math.min(1, dt * 6.5);
+          camY += (targetCamY - camY) * Math.min(1, dt * 6.5);
+        }
+
+        // ── DRAW LOOP ─────────────────────────────────────────────────────
+        function draw() {
+          const cw = canvas.width;
+          const ch = canvas.height;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#59939f'; // Exact ocean teal match
+          ctx.fillRect(0, 0, cw, ch);
+
+          if (phase !== 'playing') return;
+
+          // Base scale covers screen cleanly when zoomed out; multiply by camZoom when zoomed in!
+          const baseScale = Math.max(cw / MAP_W, ch / MAP_H);
+          const effScale = baseScale * camZoom;
+
+          // Clamp camera center so map stays nicely framed within viewport
+          const halfViewW = (cw / effScale) * 0.5;
+          const halfViewH = (ch / effScale) * 0.5;
+          let drawCamX = camX;
+          let drawCamY = camY;
+          if (halfViewW * 2 >= MAP_W) drawCamX = MAP_W * 0.5;
+          else drawCamX = Math.max(halfViewW, Math.min(MAP_W - halfViewW, drawCamX));
+          if (halfViewH * 2 >= MAP_H) drawCamY = MAP_H * 0.5;
+          else drawCamY = Math.max(halfViewH, Math.min(MAP_H - halfViewH, drawCamY));
+
+          ctx.save();
+          ctx.translate(cw * 0.5, ch * 0.5);
+          ctx.scale(effScale, effScale);
+          ctx.translate(-drawCamX, -drawCamY);
+
+          // 1. Simplified Indonesia Archipelago Map
+          if (isReady(mapImg)) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(mapImg, 0, 0, MAP_W, MAP_H);
+          }
+
+          // 2. Animated 6-frame pixel waves scattered strictly across open ocean (never touching land!)
+          if (isReady(waveImg)) {
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            for (const wv of OCEAN_WAVES) {
+              const fIdx = Math.floor(elapsed * wv.speed + wv.phase) % WAVE_FRAMES.length;
+              const fr = WAVE_FRAMES[fIdx];
+              const dw = Math.round(fr.w * wv.scale);
+              const dh = Math.round(fr.h * wv.scale);
+              if (!isDeepOcean(wv.x, wv.y, Math.ceil(dw * 0.5) + 16, Math.ceil(dh * 0.5) + 16)) continue;
+              ctx.drawImage(waveImg, fr.x, fr.y, fr.w, fr.h, Math.round(wv.x - dw * 0.5), Math.round(wv.y - dh * 0.5), dw, dh);
+            }
+            ctx.restore();
+          }
+
+          // 2b. Small leaping dolphins across the open Indonesian seas
+          if (isReady(dolphinImg) && dolphins.length > 0) {
+            for (const d of dolphins) {
+              const fIdx = Math.min(DOLPHIN_FRAMES.length - 1, Math.floor((d.age / d.dur) * DOLPHIN_FRAMES.length));
+              const fr = DOLPHIN_FRAMES[fIdx];
+              const dw = Math.round(fr.w * d.scale);
+              const dh = Math.round(fr.h * d.scale);
+              ctx.save();
+              ctx.translate(Math.round(d.x), Math.round(d.y));
+              if (d.flip) ctx.scale(-1, 1);
+              ctx.drawImage(dolphinImg, fr.x, fr.y, fr.w, fr.h, Math.round(-dw * 0.5), Math.round(-dh), dw, dh);
+              ctx.restore();
+            }
+          }
+
+          // 3. Boat wake ripples
+          for (const w of wakeRipples) {
+            const t = w.life / w.dur;
+            const r = w.r + (w.maxR - w.r) * t;
+            ctx.strokeStyle = `rgba(242, 248, 246, ${(0.72 * (1 - t)).toFixed(2)})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(w.x, w.y, r, r * 0.45, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // 4. Depth-sorted 11 City Landmarks + Revealed Residents + Dr. Soetomo
+          const drawables = [];
+          CITIES.forEach((c, idx) => {
+            drawables.push({ sortY: c.y, kind: 'city', city: c, img: cityImgs[idx], idx });
+            // Resident only comes out during delivery & stays afterward!
+            const isRevealed = collected.has(c.id) || (giveAnim && giveAnim.city.id === c.id) || (npcReveal[c.id] > 0);
+            if (isRevealed) {
+              drawables.push({ sortY: c.y + c.npcOy, kind: 'npc', city: c, idx });
+            }
+          });
+          drawables.push({ sortY: player.y, kind: 'player' });
+          drawables.sort((a, b) => a.sortY - b.sortY);
+
+          for (const item of drawables) {
+            if (item.kind === 'city') {
+              const c = item.city;
+              const img = item.img;
+              if (isReady(img)) {
+                const drawH = c.drawH;
+                const drawW = Math.round(img.naturalWidth * (drawH / img.naturalHeight));
+                const lx = Math.round(c.x - drawW * 0.5);
+                const ly = Math.round(c.y - drawH);
+                ctx.drawImage(img, lx, ly, drawW, drawH);
+
+                // Unvisited city indicator: bobbing gold "!" right above the landmark
+                if (!collected.has(c.id) && !(giveAnim && giveAnim.city.id === c.id)) {
+                  const bob = Math.sin(elapsed * 4.5 + item.idx) * 4;
+                  const mx = Math.round(c.x);
+                  const my = Math.round(ly - 14 + bob);
+                  ctx.fillStyle = '#1d1b18';
+                  ctx.fillRect(mx - 9, my - 11, 18, 20);
+                  ctx.fillStyle = '#f6d573';
+                  ctx.fillRect(mx - 7, my - 9, 14, 16);
+                  ctx.fillStyle = '#8f2d2a';
+                  ctx.font = '700 15px "PixelOperator", monospace';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText('!', mx, my);
+                }
+              }
+            } else if (item.kind === 'npc') {
+              const c = item.city;
+              const sheet = c.npcSheet === 'a' ? npcAImg : npcBImg;
+              if (!isReady(sheet)) continue;
+              const done = collected.has(c.id);
+              const revT = npcReveal[c.id] ?? 1;
+              const easeOut = 1 - Math.pow(1 - Math.min(1, revT), 3);
+              const popHop = revT < 1 ? Math.sin(revT * Math.PI) * 14 : 0;
+
+              // Slide smoothly out from landmark base to solid-land standing spot
+              const nx = Math.round(c.x + c.npcOx * easeOut);
+              const ny = Math.round(c.y + c.npcOy * easeOut);
+              const nr = c.npcRect;
+              const npcH = Math.round(74 * (0.45 + 0.55 * easeOut));
+              const npcW = Math.round((nr.w / nr.h) * npcH);
+
+              // Happy double-bounce when receiving the newspaper!
+              const bRem = npcBounce[c.id] || 0;
+              const bounceY = (bRem > 0 ? Math.abs(Math.sin((bRem / 0.72) * Math.PI * 2)) * 16 : 0) + popHop;
+
+              ctx.save();
+              ctx.globalAlpha = Math.min(1, revT * 2.2);
+
+              // Grounded foot shadow
+              ctx.fillStyle = 'rgba(20, 18, 15, 0.34)';
+              ctx.beginPath();
+              ctx.ellipse(nx, ny + 2, npcW * 0.38, 5, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Draw resident sprite
+              ctx.drawImage(
+                sheet,
+                nr.x, nr.y, nr.w, nr.h,
+                Math.round(nx - npcW * 0.5), Math.round(ny - npcH - bounceY), npcW, npcH
+              );
+
+              if (done) {
+                // Resident proudly holds the folded Soeara Oemoem newspaper right in front of their hands!
+                if (isReady(koranImg)) {
+                  const kSize = 22;
+                  ctx.imageSmoothingEnabled = false;
+                  ctx.drawImage(koranImg, Math.round(nx - kSize * 0.5), Math.round(ny - npcH * 0.44 - bounceY), kSize, kSize);
+                  ctx.imageSmoothingEnabled = true;
+                }
+                // Compact gold ✓ above resident
+                const bx = nx;
+                const by = Math.round(ny - npcH - 14 - bounceY);
+                ctx.fillStyle = '#1d1b18';
+                ctx.fillRect(bx - 10, by - 10, 20, 20);
+                ctx.fillStyle = '#e3b64e';
+                ctx.fillRect(bx - 8, by - 8, 16, 16);
+                ctx.fillStyle = '#1d1b18';
+                ctx.font = '700 14px "PixelOperator", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✓', bx, by + 1);
+              }
+              ctx.restore();
+            } else {
+              // Draw Dr. Soetomo: Handover Animation -> Boat on Ocean -> Walking Sprite on Land!
+              if (giveAnim && isReady(giveKoranImg)) {
+                const fIdx = Math.min(GIVE_FRAMES.length - 1, Math.floor((giveAnim.age / giveAnim.dur) * GIVE_FRAMES.length));
+                const fr = GIVE_FRAMES[fIdx];
+                const drawH = 74;
+                const scale = drawH / fr.h;
+                const drawW = Math.round(fr.w * scale);
+                const pivotPx = Math.round(fr.pivotX * scale);
+
+                ctx.fillStyle = 'rgba(20, 18, 15, 0.36)';
+                ctx.beginPath();
+                ctx.ellipse(player.x, player.y + 2, 18, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(Math.round(player.x), Math.round(player.y));
+                if (giveAnim.flipLeft) ctx.scale(-1, 1);
+                ctx.drawImage(
+                  giveKoranImg,
+                  fr.x, fr.y, fr.w, fr.h,
+                  -pivotPx, -drawH, drawW, drawH
+                );
+                ctx.restore();
+              } else if (player.onOcean && isReady(boatImg)) {
+                const rowMap = { down: 0, up: 1, left: 2, right: 3 };
+                const row = rowMap[player.dir] ?? 0;
+                const col = player.moving ? player.frame : 0;
+                const cellW = boatImg.naturalWidth / 4;
+                const cellH = boatImg.naturalHeight / 4;
+                const bob = Math.sin(elapsed * 4.2) * 3;
+                const bSize = 98;
+                ctx.drawImage(
+                  boatImg,
+                  col * cellW, row * cellH, cellW, cellH,
+                  Math.round(player.x - bSize * 0.5), Math.round(player.y - bSize * 0.72 + bob), bSize, bSize
+                );
+              } else if (isReady(walkImg)) {
+                // Always show front-facing standing pose when idle on land!
+                const anim = player.moving ? (ANIMATION[player.dir] || ANIMATION.down) : ANIMATION.down;
+                const frameIdx = player.moving ? anim.frames[player.frame % anim.frames.length] : 0;
+                const drawH = 74;
+                const drawW = Math.round((CELL.width / CELL.height) * drawH);
+                ctx.fillStyle = 'rgba(20, 18, 15, 0.36)';
+                ctx.beginPath();
+                ctx.ellipse(player.x, player.y + 2, drawW * 0.32, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(Math.round(player.x), Math.round(player.y));
+                if (player.moving && anim.flip) ctx.scale(-1, 1);
+                ctx.drawImage(
+                  walkImg,
+                  frameIdx * CELL.width, anim.row * CELL.height, CELL.width, CELL.height,
+                  -drawW * 0.5, -drawH, drawW, drawH
+                );
+                ctx.restore();
+              }
+            }
+          }
+
+          // 5. Soaring ambient birds & drifting archipelago clouds (scattered all over the map!)
+          for (const b of BIRDS) {
+            drawAmbientBird(b);
+          }
+          for (const cl of CLOUDS) {
+            drawAmbientCloud(cl);
+          }
+
+          // 6. Golden delivery sparkles
+          for (const sp of sparkles) {
+            const al = Math.max(0, 1 - sp.life / sp.dur);
+            ctx.save();
+            ctx.globalAlpha = al;
+            ctx.fillStyle = sp.color;
+            ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+            ctx.restore();
+          }
+
+          // 7. Floating delivery popups
+          for (const pp of popups) {
+            const al = Math.max(0, 1 - pp.life / pp.dur);
+            ctx.save();
+            ctx.globalAlpha = al;
+            ctx.font = '700 22px "PixelOperator", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1d1b18';
+            ctx.fillText(pp.text, pp.x + 2, pp.y + 2);
+            ctx.fillStyle = '#f6d573';
+            ctx.fillText(pp.text, pp.x, pp.y);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          prologBgCanvas.width = window.innerWidth;
+          prologBgCanvas.height = window.innerHeight;
+        }
+
+        function loop(now) {
+          const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+          lastTime = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        // ── INPUTS (WASD / ARROWS + SPACE ZOOM TOGGLE, NO JUMP!) ─────────
+        prologCard.addEventListener('click', () => {
+          if (phase !== 'playing' && !prologTypingDone) finishPrologTyping();
+        });
+        startBtn.addEventListener('click', () => {
+          if (prologTypingDone) startGame();
+          else finishPrologTyping();
+        });
+        zoomBtn.addEventListener('click', toggleZoom);
+
+        dpadButtons.forEach((btn) => {
+          const dir = btn.dataset.direction;
+          const down = (e) => { e.preventDefault(); if (phase === 'playing') { pressed.add(dir); btn.classList.add('active'); } };
+          const up = () => { pressed.delete(dir); btn.classList.remove('active'); };
+          btn.addEventListener('pointerdown', down);
+          btn.addEventListener('pointerup', up);
+          btn.addEventListener('pointerleave', up);
+          btn.addEventListener('pointercancel', up);
+        });
+
+        window.addEventListener('keydown', (event) => {
+          const k = event.key.toLowerCase();
+          if (phase !== 'playing') {
+            if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
+              event.preventDefault();
+              if (!prologTypingDone) finishPrologTyping();
+              else startGame();
+            }
+            return;
+          }
+          if (event.code === 'Space') {
+            event.preventDefault();
+            if (!event.repeat) toggleZoom();
+            return;
+          }
+          if (k === 'f') {
+            event.preventDefault();
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else document.documentElement.requestFullscreen().catch(() => {});
+            return;
+          }
+          const dir = keyMap[event.key];
+          if (dir) {
+            event.preventDefault();
+            pressed.add(dir);
+          }
+        });
+
+        window.addEventListener('keyup', (event) => {
+          const dir = keyMap[event.key];
+          if (dir) {
+            event.preventDefault();
+            pressed.delete(dir);
+          }
+        });
+
+        window.addEventListener('blur', () => pressed.clear());
+        window.addEventListener('resize', resize);
+
+        inventory.mount({ assetPrefix: ASSETS });
+        if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
+        if (window.ParindraAudio) window.ParindraAudio.start('prologue');
+        resize();
+        startPrologTyping(UI.prologParagraphs, UI.startSuffix);
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

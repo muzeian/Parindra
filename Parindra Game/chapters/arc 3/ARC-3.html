@@ -187,6 +187,79 @@
       }
       .country-banner.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+      /* Arc 1-style auto speech bubble above Dr. Soetomo (non-blocking!) */
+      .speech-bubble {
+        position: absolute;
+        z-index: 8;
+        width: min(360px, calc(100vw - 32px));
+        padding: 10px 14px 9px;
+        border: 3px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.52);
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, -100%) scale(0.94);
+        transition: opacity 0.2s ease, transform 0.2s steps(3, end);
+      }
+      .speech-bubble.visible {
+        opacity: 1;
+        transform: translate(-50%, -100%) scale(1);
+      }
+      .speech-bubble::after {
+        content: "";
+        position: absolute;
+        left: 34%;
+        bottom: -15px;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border-left: 11px solid transparent;
+        border-right: 11px solid transparent;
+        border-top: 15px solid var(--ink);
+      }
+      .speech-bubble::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        left: 34%;
+        bottom: -10px;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 11px solid var(--paper);
+      }
+      .speech-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+        border-bottom: 2px solid rgba(29, 23, 21, 0.2);
+      }
+      .speech-name {
+        color: #8f2d2a;
+        font-size: clamp(12px, 1.1vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .speech-step {
+        color: #5d4736;
+        font-size: clamp(11px, 1vw, 13px);
+        font-weight: 700;
+      }
+      .speech-text {
+        margin: 0;
+        color: var(--ink);
+        font-size: clamp(15px, 1.4vw, 18px);
+        font-weight: 700;
+        line-height: 1.32;
+      }
+
       /* Countdown 3 - 2 - 1 - GO! */
       .countdown-banner {
         position: absolute;
@@ -461,7 +534,6 @@
           </span>
           <span class="voyage-meta">
             <span id="scrollCount">0 / 9</span>
-            <span class="voyage-timer" id="voyageTimer">02:30</span>
           </span>
         </div>
         <div class="scroll-slots" id="scrollSlots"></div>
@@ -469,6 +541,13 @@
       </div>
 
       <div class="country-banner" id="countryBanner"></div>
+      <div class="speech-bubble" id="soetomoBubble" aria-live="polite">
+        <div class="speech-head">
+          <span class="speech-name">DR. SOETOMO</span>
+          <span class="speech-step" id="soetomoStep"></span>
+        </div>
+        <p class="speech-text" id="soetomoText"></p>
+      </div>
       <div class="countdown-banner" id="countdownBanner"></div>
       <div class="checkpoint-toast" id="checkpointToast"></div>
     </div>
@@ -519,7 +598,7 @@
           pageTitle: 'Parindra — Voyage of Nagoya Maru',
           prologParagraphs: [
             'Diplomatic Mission & Cross-Continental Study, March 1936 – March 1937. Sailing aboard the Nagoya Maru, Dr. Soetomo carried the ideals of Indonesia Raya to Ceylon, Egypt, and the Netherlands—including a historic audience with Minister of Colonies Colijn.',
-            'Now, press SPACE or tap JUMP to leap over sea rocks, depart from Indonesia across 9 nations from morning to midnight, and collect all 9 diplomatic letters.',
+            'Now, press SPACE or tap JUMP to leap over SEA ROCKS, depart from Indonesia across 9 nations from morning to midnight, and collect all 9 diplomatic letters.',
           ],
           victoryParagraphs: [
             'March 1937. The Nagoya Maru has returned safely to Indonesia after sailing past 9 nations from Japan to Palestine.',
@@ -532,6 +611,9 @@
           barLabel: 'Diplomatic Letters',
           departingHome: 'Departing Indonesia · Surabaya...',
           returningHome: 'Returning to Indonesia!',
+          calloutDepart: 'Set sail from Indonesia! Onward across the seas!',
+          calloutCountry: (name) => `Look ahead! We have reached ${name}!`,
+          calloutReturn: 'At last—we are back home in Indonesia!',
           sailingToward: (name) => `Sailing toward ${name}...`,
           passingCountry: (idx, total, name) => `${idx}/${total} · ${name}`,
           finalStretch: 'Sailing home to Indonesia...',
@@ -542,7 +624,7 @@
           pageTitle: 'Parindra — Pelayaran Nagoya Maru',
           prologParagraphs: [
             'Misi Diplomatik & Studi Lintas Benua Maret 1936 – Maret 1937. Berlayar dengan kapal Nagoya Maru, dr. Soetomo membawa cita-cita Indonesia Raya ke Ceylon, Mesir, hingga Belanda—termasuk audiensi bersejarah bersama Menteri Koloni Colijn.',
-            'Kini, tekan SPASI atau tombol LOMPAT untuk melompati batu karang di laut, berangkat dari Indonesia melintasi 9 negara hingga tengah malam, dan kumpulkan seluruh 9 surat diplomatik.',
+            'Kini, tekan SPASI atau tombol LOMPAT untuk melompati BATU KARANG di laut, berangkat dari Indonesia melintasi 9 negara hingga tengah malam, dan kumpulkan seluruh 9 surat diplomatik.',
           ],
           victoryParagraphs: [
             'Maret 1937. Kapal Nagoya Maru telah kembali ke tanah air Indonesia setelah melintasi 9 negara dari Jepang hingga Palestina.',
@@ -555,6 +637,9 @@
           barLabel: 'Surat Diplomatik',
           departingHome: 'Berangkat dari Indonesia · Surabaya...',
           returningHome: 'Kembali ke Tanah Air · Indonesia!',
+          calloutDepart: 'Kita bertolak dari Indonesia! Mari berlayar!',
+          calloutCountry: (name) => `Lihat! Kita telah tiba di ${name}!`,
+          calloutReturn: 'Akhirnya kita kembali ke tanah air, Indonesia!',
           sailingToward: (name) => `Berlayar menuju ${name}...`,
           passingCountry: (idx, total, name) => `${idx}/${total} · ${name}`,
           finalStretch: 'Berlayar pulang menuju Indonesia...',
@@ -572,33 +657,60 @@
         // ── WORLD CONSTANTS (1920 x 1080 native, 320 x 180 @ 6x grid) ─────
         const WORLD_W = 1920;
         const WORLD_H = 1080;
-        const TOTAL_DURATION = 150; // Exact 2 minutes 30 seconds
+        const TOTAL_DURATION = 120; // Exact 2 minutes!
         const MAX_HEARTS = 5;
 
         // Ship placement & jump physics (fixed horizontal, jump only!)
-        const SHIP_X = 290;
-        const SHIP_W = 460;
-        const SHIP_H = 257;
+        const SHIP_X = 280;
+        const SHIP_W = 540;
+        const SHIP_H = 297;
         const SHIP_BASE_Y = 998 - SHIP_H; // Keel tucked behind front wave
-        const JUMP_VELOCITY = 1280;       // High, floaty arc (~400px peak, ~1.25s airtime) to easily clear rocks
+        const JUMP_VELOCITY = 1330;       // High, floaty arc (~430px peak) to cleanly clear bigger rocks
         const GRAVITY = 2050;
+        const STONE_SCALE = 1.35;         // Bigger, more visible sea rocks
 
         // Start (Indonesia, far-left) -> 9 foreign destinations with Diplomatic Letters -> Finish (Indonesia, far-right)
-        const ISLAND_SPEED = 245; // px/s
+        const ISLAND_SPEED = 275; // px/s (~11s pacing across 2 minutes)
         const FOREIGN_COUNT = 9;
         const ISLANDS_DATA = [
           { id: 'indonesia-start',  nameId: 'Indonesia', nameEn: 'Indonesia',   src: 'islands/0-indonesia.png', spawnAt: 0,   hasLetter: false, startVisible: true },
-          { id: 'jepang',           nameId: 'Jepang',    nameEn: 'Japan',       src: 'islands/1-jepang.png',    spawnAt: 11,  hasLetter: true,  countryNum: 1 },
-          { id: 'malaka',           nameId: 'Malaka',    nameEn: 'Malacca',     src: 'islands/2-malaka.png',    spawnAt: 25,  hasLetter: true,  countryNum: 2 },
-          { id: 'india',            nameId: 'India',     nameEn: 'India',       src: 'islands/3-india.png',     spawnAt: 39,  hasLetter: true,  countryNum: 3 },
-          { id: 'sailan',           nameId: 'Sailan',    nameEn: 'Ceylon',      src: 'islands/4-sailan.png',    spawnAt: 53,  hasLetter: true,  countryNum: 4 },
-          { id: 'mesir',            nameId: 'Mesir',     nameEn: 'Egypt',       src: 'islands/5-mesir.png',     spawnAt: 67,  hasLetter: true,  countryNum: 5 },
-          { id: 'belanda',          nameId: 'Belanda',   nameEn: 'Netherlands', src: 'islands/6-belanda.png',   spawnAt: 81,  hasLetter: true,  countryNum: 6 },
-          { id: 'inggris',          nameId: 'Inggris',   nameEn: 'England',     src: 'islands/7-inggris.png',   spawnAt: 95,  hasLetter: true,  countryNum: 7 },
-          { id: 'turki',            nameId: 'Turki',     nameEn: 'Turkey',      src: 'islands/8-turki.png',     spawnAt: 109, hasLetter: true,  countryNum: 8 },
-          { id: 'palestina',        nameId: 'Palestina', nameEn: 'Palestine',   src: 'islands/9-palestina.png', spawnAt: 123, hasLetter: true,  countryNum: 9 },
-          { id: 'indonesia-finish', nameId: 'Indonesia', nameEn: 'Indonesia',   src: 'islands/0-indonesia.png', spawnAt: 141, hasLetter: false, isFinish: true },
+          { id: 'jepang',           nameId: 'Jepang',    nameEn: 'Japan',       src: 'islands/1-jepang.png',    spawnAt: 7,   hasLetter: true,  countryNum: 1 },
+          { id: 'malaka',           nameId: 'Malaka',    nameEn: 'Malacca',     src: 'islands/2-malaka.png',    spawnAt: 18,  hasLetter: true,  countryNum: 2 },
+          { id: 'india',            nameId: 'India',     nameEn: 'India',       src: 'islands/3-india.png',     spawnAt: 29,  hasLetter: true,  countryNum: 3 },
+          { id: 'sailan',           nameId: 'Sailan',    nameEn: 'Ceylon',      src: 'islands/4-sailan.png',    spawnAt: 40,  hasLetter: true,  countryNum: 4 },
+          { id: 'mesir',            nameId: 'Mesir',     nameEn: 'Egypt',       src: 'islands/5-mesir.png',     spawnAt: 51,  hasLetter: true,  countryNum: 5 },
+          { id: 'belanda',          nameId: 'Belanda',   nameEn: 'Netherlands', src: 'islands/6-belanda.png',   spawnAt: 62,  hasLetter: true,  countryNum: 6 },
+          { id: 'inggris',          nameId: 'Inggris',   nameEn: 'England',     src: 'islands/7-inggris.png',   spawnAt: 73,  hasLetter: true,  countryNum: 7 },
+          { id: 'turki',            nameId: 'Turki',     nameEn: 'Turkey',      src: 'islands/8-turki.png',     spawnAt: 84,  hasLetter: true,  countryNum: 8 },
+          { id: 'palestina',        nameId: 'Palestina', nameEn: 'Palestine',   src: 'islands/9-palestina.png', spawnAt: 95,  hasLetter: true,  countryNum: 9 },
+          { id: 'indonesia-finish', nameId: 'Indonesia', nameEn: 'Indonesia',   src: 'islands/0-indonesia.png', spawnAt: 108, hasLetter: false, isFinish: true },
         ];
+
+        // Exact sprite-sheet frame rects measured from the new high-res Arc 3 assets
+        const SHIP_FRAMES = [
+          { x: 86,   y: 59,  w: 1228, h: 674 }, // 0: Idle
+          { x: 1408, y: 59,  w: 1228, h: 674 }, // 1: Telescope
+          { x: 86,   y: 796, w: 1228, h: 674 }, // 2: Opening Scroll
+          { x: 1408, y: 796, w: 1228, h: 674 }, // 3: Reading Scroll
+        ];
+        const BIRD_FRAMES = [
+          { x: 83,   y: 440, w: 506, h: 700 },
+          { x: 682,  y: 440, w: 642, h: 700 },
+          { x: 1427, y: 440, w: 506, h: 700 },
+          { x: 2099, y: 440, w: 506, h: 700 },
+        ];
+        const DOLPHIN_FRAMES = [
+          { x: 62,   y: 580, w: 204, h: 430 },
+          { x: 341,  y: 580, w: 297, h: 430 },
+          { x: 654,  y: 580, w: 339, h: 430 },
+          { x: 1009, y: 580, w: 347, h: 430 },
+          { x: 1374, y: 580, w: 310, h: 430 },
+          { x: 1728, y: 580, w: 248, h: 430 },
+          { x: 2032, y: 580, w: 299, h: 430 },
+          { x: 2403, y: 580, w: 209, h: 430 },
+        ];
+        const SUN_RECT  = { x: 252,  y: 335, w: 840, h: 841 };
+        const MOON_RECT = { x: 1659, y: 399, w: 715, h: 714 };
 
         // ── ASSETS ────────────────────────────────────────────────────────
         function loadImg(src) {
@@ -615,7 +727,9 @@
           loadImg('arc3-bg-midnight.png'),
         ];
         const shipImg = loadImg('nagoya-maru-sprite.png');
-        const sunStripImg = loadImg('sun-descent-strip.png'); // 12 frames of 336x672
+        const sunMoonImg = loadImg('sunandmoon.png');
+        const birdImg = loadImg('bird-animation.png');
+        const dolphinImg = loadImg('dolphin-animation.png');
         const scrollImg = loadImg('map-scroll.png');
         const stoneImgs = [
           loadImg('obstacles/stone-1.png'),
@@ -648,9 +762,11 @@
         const heartsBox = document.getElementById('heartsBox');
         const scrollSlotsEl = document.getElementById('scrollSlots');
         const scrollCountEl = document.getElementById('scrollCount');
-        const voyageTimerEl = document.getElementById('voyageTimer');
         const voyageStatusEl = document.getElementById('voyageStatus');
         const countryBannerEl = document.getElementById('countryBanner');
+        const soetomoBubbleEl = document.getElementById('soetomoBubble');
+        const soetomoStepEl = document.getElementById('soetomoStep');
+        const soetomoTextEl = document.getElementById('soetomoText');
         const countdownBannerEl = document.getElementById('countdownBanner');
         const checkpointToastEl = document.getElementById('checkpointToast');
         const jumpBtn = document.getElementById('jumpBtn');
@@ -907,8 +1023,36 @@
         let nextStoneTimer = 2.6;
         let scrollOffset = 0;
         let bannerTimer = 0;
+        let bubbleTimer = 0;
         let toastTimer = 0;
+        let scrollAnimTimer = 0;    // >0: Dr. Soetomo opens & reads Diplomatic Letter!
+        let telescopeAnimTimer = 0; // >0: Dr. Soetomo peers through telescope!
         let lastTime = performance.now();
+
+        // Ambient animated seagulls flying across the sky
+        const skyBirds = [
+          { x: 240,  y: 165, scale: 0.17, speed: 92,  flapSpeed: 6.2, phase: 0.2, bobAmp: 12 },
+          { x: 640,  y: 125, scale: 0.14, speed: 78,  flapSpeed: 5.5, phase: 1.7, bobAmp: 9  },
+          { x: 1080, y: 205, scale: 0.19, speed: 108, flapSpeed: 6.8, phase: 3.1, bobAmp: 14 },
+          { x: 1480, y: 150, scale: 0.15, speed: 86,  flapSpeed: 5.9, phase: 4.5, bobAmp: 10 },
+          { x: 1820, y: 245, scale: 0.13, speed: 72,  flapSpeed: 5.2, phase: 2.3, bobAmp: 8  },
+        ];
+
+        // Ambient leaping dolphins next to the Nagoya Maru
+        let dolphins = [];
+        let nextDolphinTimer = 3.2;
+
+        function spawnDolphin() {
+          // Leap right beside/ahead of the ship between back wave and front wave
+          const sideX = SHIP_X + SHIP_W * 0.72 + Math.random() * 240;
+          dolphins.push({
+            x: sideX,
+            y: 942,
+            scale: 0.44 + Math.random() * 0.10,
+            age: 0,
+            dur: 1.45,
+          });
+        }
 
         // Offscreen 320x180 pixel wave canvases (drawn at 6x nearest-neighbor!)
         const backWaveCanvas = document.createElement('canvas');
@@ -954,16 +1098,40 @@
         }
 
         function updateTimerHud() {
-          const rem = Math.max(0, Math.ceil(TOTAL_DURATION - voyageTime));
-          const mins = String(Math.floor(rem / 60)).padStart(2, '0');
-          const secs = String(rem % 60).padStart(2, '0');
-          voyageTimerEl.textContent = `${mins}:${secs}`;
+          // Timer hidden by design — level ends naturally upon returning to Indonesia
         }
 
         function showBanner(text, dur = 3.6) {
           countryBannerEl.textContent = text;
           countryBannerEl.classList.add('visible');
           bannerTimer = dur;
+        }
+
+        function showSoetomoBubble(text, stepLabel = '', dur = 3.8) {
+          soetomoTextEl.textContent = text;
+          soetomoStepEl.textContent = stepLabel;
+          soetomoBubbleEl.classList.add('visible');
+          bubbleTimer = dur;
+        }
+
+        function updateSoetomoBubblePos() {
+          if (bubbleTimer <= 0) return;
+          const cw = window.innerWidth;
+          const ch = window.innerHeight;
+          const scale = Math.min(cw / WORLD_W, ch / WORLD_H);
+          const offX = (cw - WORLD_W * scale) * 0.5;
+          const offY = (ch - WORLD_H * scale) * 0.5;
+          const bob = isAirborne ? 0 : Math.sin(elapsed * 3.2) * 7;
+          const shipY = SHIP_BASE_Y - jumpOffset + bob;
+          // Anchor bubble cleanly above Dr. Soetomo's head on the right bow deck
+          const headWorldX = SHIP_X + SHIP_W * 0.84;
+          const headWorldY = shipY + SHIP_H * 0.14;
+          const screenX = offX + headWorldX * scale;
+          const screenY = offY + headWorldY * scale - 18;
+          const clampedX = Math.max(195, Math.min(cw - 195, screenX + 55));
+          const clampedY = Math.max(150, screenY);
+          soetomoBubbleEl.style.left = `${Math.round(clampedX)}px`;
+          soetomoBubbleEl.style.top = `${Math.round(clampedY)}px`;
         }
 
         function showToast(text, dur = 2.1) {
@@ -1013,6 +1181,12 @@
           splashes = [];
           smokePuffs = [];
           popups = [];
+          dolphins = [];
+          nextDolphinTimer = 2.8;
+          scrollAnimTimer = 0;
+          telescopeAnimTimer = 0;
+          bubbleTimer = 0;
+          soetomoBubbleEl.classList.remove('visible');
           nextStoneTimer = 2.8;
           buildIslandsState(0, 0);
 
@@ -1024,7 +1198,7 @@
           updateScrollsHud();
           updateTimerHud();
           voyageStatusEl.textContent = UI.departingHome;
-          if (window.ParindraAudio) window.ParindraAudio.setTrack('arc2');
+          if (window.ParindraAudio) window.ParindraAudio.setTrack('arc3');
         }
 
         function respawnAtCheckpoint() {
@@ -1122,12 +1296,14 @@
           if (!isSafeToSpawnStone()) return false;
           const idx = Math.floor(Math.random() * stoneImgs.length);
           const img = stoneImgs[idx];
-          const w = isReady(img) ? img.naturalWidth : 132;
-          const h = isReady(img) ? img.naturalHeight : 96;
+          const rawW = isReady(img) ? img.naturalWidth : 132;
+          const rawH = isReady(img) ? img.naturalHeight : 96;
+          const w = Math.round(rawW * STONE_SCALE);
+          const h = Math.round(rawH * STONE_SCALE);
           stones.push({
             img,
             x: WORLD_W + 60,
-            y: 988 - h,
+            y: 994 - h,
             w,
             h,
             hit: false,
@@ -1189,10 +1365,14 @@
           elapsed += dt;
           scrollOffset += dt * (phase === 'playing' ? 110 : 38);
 
-          // Banner & Toast timers
+          // Banner, Speech Bubble & Toast timers
           if (bannerTimer > 0) {
             bannerTimer -= dt;
             if (bannerTimer <= 0) countryBannerEl.classList.remove('visible');
+          }
+          if (bubbleTimer > 0) {
+            bubbleTimer -= dt;
+            if (bubbleTimer <= 0) soetomoBubbleEl.classList.remove('visible');
           }
           if (toastTimer > 0) {
             toastTimer -= dt;
@@ -1200,6 +1380,32 @@
           }
           if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
           if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+          if (scrollAnimTimer > 0) scrollAnimTimer = Math.max(0, scrollAnimTimer - dt);
+          if (telescopeAnimTimer > 0) telescopeAnimTimer = Math.max(0, telescopeAnimTimer - dt);
+
+          // Animate seagull flocks across the sky
+          for (const b of skyBirds) {
+            b.x += b.speed * dt;
+            if (b.x > WORLD_W + 160) {
+              b.x = -160;
+              b.y = 110 + Math.random() * 190;
+            }
+          }
+
+          // Animate leaping dolphins next to the ship
+          if (phase === 'playing') {
+            nextDolphinTimer -= dt;
+            if (nextDolphinTimer <= 0) {
+              spawnDolphin();
+              nextDolphinTimer = 4.2 + Math.random() * 4.5;
+            }
+          }
+          for (let i = dolphins.length - 1; i >= 0; i--) {
+            const d = dolphins[i];
+            d.age += dt;
+            d.x += 120 * dt; // Leaps forward alongside the sailing ship
+            if (d.age >= d.dur) dolphins.splice(i, 1);
+          }
 
           // Smoke puffs from Nagoya Maru "N" funnel
           if (Math.random() < dt * 5.5) {
@@ -1266,16 +1472,16 @@
             if (countdownTimer <= 0) {
               countdownBannerEl.classList.remove('visible', 'go');
               phase = 'playing';
-              showBanner('INDONESIA · SURABAYA', 2.8);
+              showSoetomoBubble(UI.calloutDepart, 'SURABAYA', 3.4);
+              telescopeAnimTimer = 2.2;
             }
             return;
           }
 
-          // Advance 3-minute voyage timer
-          voyageTime += dt;
-          updateTimerHud();
-          if (voyageTime >= TOTAL_DURATION) {
-            voyageTime = TOTAL_DURATION;
+          // Advance voyage progress (level ends naturally once Finish Indonesia arrives & Dr. Soetomo's bubble finishes!)
+          voyageTime = Math.min(TOTAL_DURATION, voyageTime + dt);
+          const finishIsl = islands[islands.length - 1];
+          if (finishIsl && finishIsl.data.isFinish && finishIsl.bannerShown && bubbleTimer <= 0) {
             finishVoyage();
             return;
           }
@@ -1317,16 +1523,19 @@
                 isl.x -= ISLAND_SPEED * dt;
               }
 
-              // Show country banner when island enters clearly on screen
+              // Trigger Dr. Soetomo telescope + Arc 1-style auto speech bubble when island enters on screen
               if (!isl.bannerShown && isl.x < WORLD_W - 220) {
                 isl.bannerShown = true;
                 const cname = isEn ? isl.data.nameEn : isl.data.nameId;
                 if (isl.data.hasLetter) {
-                  showBanner(UI.passingCountry(isl.data.countryNum, FOREIGN_COUNT, cname), 3.6);
+                  const tag = `${isl.data.countryNum}/${FOREIGN_COUNT}`;
+                  showSoetomoBubble(UI.calloutCountry(cname), tag, 3.6);
                   voyageStatusEl.textContent = UI.passingCountry(isl.data.countryNum, FOREIGN_COUNT, cname);
+                  telescopeAnimTimer = 2.6;
                 } else if (isl.data.isFinish) {
-                  showBanner(UI.returningHome, 4.5);
+                  showSoetomoBubble(UI.calloutReturn, '1937', 4.5);
                   voyageStatusEl.textContent = UI.returningHome;
+                  telescopeAnimTimer = 2.6;
                 }
               }
 
@@ -1335,6 +1544,7 @@
               if (isl.data.hasLetter && !isl.scrollCollected && scrollX <= SHIP_X + SHIP_W * 0.82) {
                 isl.scrollCollected = true;
                 checkpointIdx = Math.max(checkpointIdx, isl.idx);
+                scrollAnimTimer = 2.4; // Opening scroll -> Reading scroll animation!
                 updateScrollsHud();
                 playSfx('pickup');
                 const gotCount = islands.filter((it) => it.data.hasLetter && it.scrollCollected).length;
@@ -1468,14 +1678,64 @@
           drawTiledBg(bgImgs[palIdx], 1);
           drawTiledBg(bgImgs[palIdx + 1], palFrac);
 
-          // 2. Descending 12-frame pixel sun strip (top -> swallowed by horizon during Morning -> Evening)
-          if (isReady(sunStripImg) && voyageTime < TOTAL_DURATION * 0.84) {
-            const sunT = Math.min(1, voyageTime / (TOTAL_DURATION * 0.80));
-            const frame = Math.min(11, Math.floor(sunT * 12));
-            const frameW = sunStripImg.naturalWidth / 12;
-            const frameH = sunStripImg.naturalHeight;
-            const sunX = 1360;
-            ctx.drawImage(sunStripImg, frame * frameW, 0, frameW, frameH, sunX, 0, frameW, frameH);
+          // 2. Smooth 60 FPS Right -> Left Sun (Morning -> Evening) & Full Moon (Evening -> Midnight)
+          if (isReady(sunMoonImg)) {
+            const p = Math.min(1, voyageTime / TOTAL_DURATION);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, WORLD_W, 672); // Clip cleanly at exact horizon line (y = 672)
+            ctx.clip();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            // Sun glides smoothly right -> left across Morning -> Evening (p: 0.00 -> 0.72)
+            if (p < 0.74) {
+              const st = Math.min(1, p / 0.72);
+              const sunSize = 270;
+              const sunCx = lerp(1720, 180, st);
+              const sunCy = 520 - Math.sin(st * Math.PI) * 340 + st * 140; // Gentle rising-then-setting arc
+              ctx.globalAlpha = st > 0.88 ? Math.max(0, 1 - (st - 0.88) / 0.12) : 1;
+              ctx.drawImage(
+                sunMoonImg,
+                SUN_RECT.x, SUN_RECT.y, SUN_RECT.w, SUN_RECT.h,
+                Math.round(sunCx - sunSize * 0.5), Math.round(sunCy - sunSize * 0.5), sunSize, sunSize
+              );
+            }
+
+            // Full Moon rises gently on the right as night falls (p: 0.62 -> 1.00)
+            if (p > 0.62) {
+              const mt = Math.min(1, (p - 0.62) / 0.38);
+              const moonSize = 225;
+              const moonCx = lerp(1760, 560, mt);
+              const moonCy = 560 - Math.sin(mt * Math.PI * 0.68) * 380;
+              ctx.globalAlpha = Math.min(1, mt * 3.5);
+              ctx.drawImage(
+                sunMoonImg,
+                MOON_RECT.x, MOON_RECT.y, MOON_RECT.w, MOON_RECT.h,
+                Math.round(moonCx - moonSize * 0.5), Math.round(moonCy - moonSize * 0.5), moonSize, moonSize
+              );
+            }
+            ctx.restore();
+            ctx.imageSmoothingEnabled = false;
+          }
+
+          // 2b. Animated seagull flocks flying smoothly across the sky
+          if (isReady(birdImg)) {
+            const isNightFade = Math.max(0.28, 1 - Math.max(0, (voyageTime / TOTAL_DURATION - 0.68) * 2.2));
+            ctx.save();
+            ctx.globalAlpha = isNightFade;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            for (const b of skyBirds) {
+              const fIdx = Math.floor(elapsed * b.flapSpeed + b.phase) % BIRD_FRAMES.length;
+              const fr = BIRD_FRAMES[fIdx];
+              const dw = Math.round(fr.w * b.scale);
+              const dh = Math.round(fr.h * b.scale);
+              const by = Math.round(b.y + Math.sin(elapsed * 2.4 + b.phase) * b.bobAmp);
+              ctx.drawImage(birdImg, fr.x, fr.y, fr.w, fr.h, Math.round(b.x), by, dw, dh);
+            }
+            ctx.restore();
+            ctx.imageSmoothingEnabled = false;
           }
 
           // 3. Passing Historical Islands (behind the back wave — flags baked directly into island art)
@@ -1526,10 +1786,33 @@
             ctx.fillRect(Math.round(p.x), Math.round(p.y), sz, sz);
           }
 
-          // 8. Nagoya Maru + mini Dr. Soetomo (with gentle wave bob, jump tilt, and invuln blink)
+          // 7b. Animated leaping dolphins beside the ship (behind front wave!)
+          if (isReady(dolphinImg) && dolphins.length > 0) {
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            for (const d of dolphins) {
+              const fIdx = Math.min(DOLPHIN_FRAMES.length - 1, Math.floor((d.age / d.dur) * DOLPHIN_FRAMES.length));
+              const fr = DOLPHIN_FRAMES[fIdx];
+              const dw = Math.round(fr.w * d.scale);
+              const dh = Math.round(fr.h * d.scale);
+              ctx.drawImage(dolphinImg, fr.x, fr.y, fr.w, fr.h, Math.round(d.x - dw * 0.5), Math.round(d.y - dh), dw, dh);
+            }
+            ctx.restore();
+            ctx.imageSmoothingEnabled = false;
+          }
+
+          // 8. Nagoya Maru + animated Dr. Soetomo (Idle / Telescope / Opening Scroll / Reading Scroll)
           if (isReady(shipImg)) {
             const blinkHide = invulnTimer > 0 && Math.floor(elapsed * 16) % 2 === 0;
             if (!blinkHide) {
+              let shipFrameIdx = 0; // Idle
+              if (scrollAnimTimer > 0) {
+                shipFrameIdx = scrollAnimTimer > 1.85 ? 2 : 3; // Opening -> Reading scroll!
+              } else if (telescopeAnimTimer > 0 || (phase === 'playing' && Math.floor(elapsed / 3.2) % 3 === 1)) {
+                shipFrameIdx = 1; // Looking through brass telescope!
+              }
+              const sf = SHIP_FRAMES[shipFrameIdx];
               const bob = isAirborne ? 0 : Math.sin(elapsed * 3.2) * 7;
               const shipY = SHIP_BASE_Y - jumpOffset + bob;
               const tilt = isAirborne
@@ -1539,14 +1822,14 @@
               ctx.save();
               ctx.translate(SHIP_X + SHIP_W * 0.5, shipY + SHIP_H * 0.65);
               ctx.rotate(tilt);
-              // Smooth crisp draw for 80% ship scale
               ctx.imageSmoothingEnabled = true;
               ctx.imageSmoothingQuality = 'high';
-              ctx.drawImage(shipImg, -SHIP_W * 0.5, -SHIP_H * 0.65, SHIP_W, SHIP_H);
+              ctx.drawImage(shipImg, sf.x, sf.y, sf.w, sf.h, -SHIP_W * 0.5, -SHIP_H * 0.65, SHIP_W, SHIP_H);
               ctx.restore();
               ctx.imageSmoothingEnabled = false;
             }
           }
+          updateSoetomoBubblePos();
 
           // 9. Animated 6x pixelated front wave (laps cleanly over the ship keel & stone bases)
           ctx.drawImage(frontWaveCanvas, 0, 900, WORLD_W, 180);
