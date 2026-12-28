@@ -1212,9 +1212,7 @@
 
           // Bayangan tanah proporsional untuk warga maupun hewan.
           ctx.fillStyle = 'rgba(24, 18, 12, 0.28)';
-          ctx.beginPath();
-          ctx.ellipse(npc.x, npc.footY - 4, drawW * 0.35, Math.max(5, Math.round(drawH * 0.045)), 0, 0, Math.PI * 2);
-          ctx.fill();
+          window.ParindraPlayer.drawGroundShadow(ctx, npc.x, npc.footY, drawH, 0);
 
           const sx = npc.frame * meta.fw;
           const baseX = Math.round(npc.x);
