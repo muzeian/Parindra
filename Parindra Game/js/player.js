@@ -124,13 +124,9 @@
       },
 
       drawShadow(ctx) {
-        // Bayangan rapat tepat di bawah kaki karakter, mengecil dan memudar saat melompat.
         const s = player.scale;
         const lift = Math.min(player.jumpHeight / JUMP.peak, 1);
-        const shadowWidth = 114 * s * (1 - lift * .45);
-        const shadowHeight = Math.max(4, Math.round(9 * s));
-        ctx.fillStyle = `rgba(0, 0, 0, ${.32 * (1 - lift * .5)})`;
-        ctx.fillRect(Math.round(player.x - shadowWidth / 2), Math.round(player.footY - Math.round(4 * s)), Math.round(shadowWidth), shadowHeight);
+        drawGroundShadow(ctx, player.x, player.footY, SIZE.height * s, lift);
       },
 
       draw(ctx) {
@@ -142,9 +138,14 @@
         const pose = ANIMATION[player.direction];
         // Di udara, tahan pose langkah (indeks 1) agar tidak tampak berjalan di udara.
         const frameIndex = player.isAirborne() ? 1 : player.frame;
-        const sourceX = pose.frames[frameIndex] * CELL.width;
+        const col = player.isAirborne()
+          ? 1
+          : (player.moving ? pose.frames[frameIndex] : (pose.row === 3 ? 1 : 0));
+        const sourceX = col * CELL.width;
         const sourceY = pose.row * CELL.height;
-        const drawY = Math.round(player.footY - drawH - player.jumpHeight * s);
+        // Kompensasi padding transparan di bawah sepatu pada Row 0 & Row 1 agar sepatu selalu menapak tepat di bayangan!
+        const shoeOffset = pose.row <= 1 ? Math.round(drawH * 0.038) : 0;
+        const drawY = Math.round(player.footY - drawH - player.jumpHeight * s + shoeOffset);
 
         ctx.save();
         if (pose.flip) {
@@ -523,7 +524,34 @@
     return api;
   }
 
-  const inventory = createInventory();
+  // Unified grounded oval foot shadow shared across Arc 1..5 for Dr. Soetomo & all NPCs
+  function drawGroundShadow(ctx, x, footY, charHeight, liftRatio = 0) {
+    const lift = Math.max(0, Math.min(1, liftRatio));
+    const rx = Math.max(8, Math.round(charHeight * 0.23 * (1 - lift * 0.42)));
+    const ry = Math.max(3, Math.round(charHeight * 0.052 * (1 - lift * 0.35)));
+    const alpha = 0.34 * (1 - lift * 0.48);
+    ctx.save();
+    ctx.fillStyle = `rgba(20, 16, 12, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(Math.round(x), Math.round(footY - Math.max(1, ry * 0.25)), rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
-  window.ParindraPlayer = { WORLD, SIZE, CELL, JUMP, ANIMATION, KEY_MAP, create, inventory };
+  // Inventory UI removed across the game; safe no-op shim kept so all chapters stay error-free.
+  const inventory = {
+    getItems() { return []; },
+    has() { return false; },
+    clear() {},
+    add() { return false; },
+    addItem() { return false; },
+    upsert() { return false; },
+    isOpen() { return false; },
+    open() {},
+    close() {},
+    toggle() {},
+    mount() { return this; },
+  };
+
+  window.ParindraPlayer = { WORLD, SIZE, CELL, JUMP, ANIMATION, KEY_MAP, create, drawGroundShadow, inventory };
 })();

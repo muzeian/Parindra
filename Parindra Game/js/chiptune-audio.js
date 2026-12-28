@@ -132,12 +132,93 @@
     ['Bb2', 'F2', 'F2', 'C3'], ['G2', 'D3', 'C3', 'G2'], ['Bb2', 'C3', 'F2', 'C3'], ['F2', 'C3', 'F2', 'C3'],
   ];
 
+  // Track 6: Arc 3 (Pelayaran Nagoya Maru 1936-1937) — Breezy ocean voyage maritime chiptune in G major (122 BPM, 8 bars).
+  const ARC3_LEAD = [
+    ['D4', 2], null, ['G4', 3], null, null, ['A4', 1], ['B4', 3], null, null, ['D5', 1], ['E5', 2], null, ['D5', 2], null, ['B4', 2], null,
+    ['C5', 3], null, null, ['B4', 1], ['A4', 2], null, ['G4', 2], null, ['A4', 6], null, null, null, null, null, ['D4', 2], null,
+    ['G4', 3], null, null, ['B4', 1], ['D5', 4], null, null, null, ['E5', 3], null, null, ['D5', 1], ['C5', 2], null, ['B4', 2], null,
+    ['A4', 2], null, ['B4', 2], null, ['C5', 2], null, ['A4', 2], null, ['D5', 6], null, null, null, null, null, ['D5', 2], null,
+    ['E5', 3], null, null, ['Fs5', 1], ['G5', 4], null, null, null, ['E5', 3], null, null, ['D5', 1], ['C5', 4], null, null, null,
+    ['D5', 3], null, null, ['E5', 1], ['D5', 2], null, ['B4', 2], null, ['G4', 6], null, null, null, null, null, ['G4', 2], null,
+    ['A4', 3], null, null, ['B4', 1], ['C5', 2], null, ['E5', 2], null, ['D5', 3], null, null, ['B4', 1], ['A4', 3], null, null, ['Fs4', 1],
+    ['G4', 10], null, null, null, null, null, null, null, null, null, ['B4', 2], null, ['D5', 4], null, null, null,
+  ];
+  const ARC3_HARMONY = [
+    null, null, ['B3', 2], null, null, null, ['G4', 2], null, null, null, ['C5', 2], null, ['B4', 2], null, ['G4', 2], null,
+    ['E4', 3], null, null, null, ['Fs4', 2], null, ['E4', 2], null, ['Fs4', 4], null, null, null, null, null, null, null,
+    ['B3', 2], null, null, null, ['G4', 3], null, null, null, ['C5', 3], null, null, null, ['G4', 2], null, ['G4', 2], null,
+    ['E4', 2], null, ['G4', 2], null, ['A4', 2], null, ['Fs4', 2], null, ['B4', 4], null, null, null, null, null, null, null,
+    ['C5', 3], null, null, null, ['B4', 3], null, null, null, ['C5', 3], null, null, null, ['A4', 3], null, null, null,
+    ['B4', 3], null, null, null, ['B4', 2], null, ['G4', 2], null, ['D4', 4], null, null, null, null, null, null, null,
+    ['E4', 3], null, null, null, ['A4', 2], null, ['C5', 2], null, ['B4', 3], null, null, null, ['Fs4', 3], null, null, null,
+    ['D4', 6], null, null, null, null, null, null, null, null, null, ['G4', 2], null, ['B4', 3], null, null, null,
+  ];
+  const ARC3_BASS = [
+    ['G2', 'D3', 'G2', 'B2'], ['C3', 'G2', 'D3', 'A2'], ['G2', 'B2', 'C3', 'G2'], ['A2', 'E3', 'D3', 'Fs3'],
+    ['C3', 'G2', 'C3', 'E3'], ['G2', 'D3', 'G2', 'B2'], ['A2', 'C3', 'D3', 'Fs3'], ['G2', 'D3', 'G2', 'D3'],
+  ];
+
+  // Track 7: Arc 4 (Keliling Nusantara & Soeara Oemoem 1937-1938) — Upbeat archipelago exploration chiptune in D major (118 BPM, 8 bars).
+  const ARC4_LEAD = [
+    ['A4', 2], null, ['D5', 3], null, null, ['E5', 1], ['Fs5', 3], null, null, ['E5', 1], ['D5', 2], null, ['B4', 2], null, ['A4', 2], null,
+    ['B4', 3], null, null, ['D5', 1], ['E5', 4], null, null, null, ['D5', 6], null, null, null, null, null, ['A4', 2], null,
+    ['G4', 3], null, null, ['A4', 1], ['B4', 3], null, null, ['D5', 1], ['Cs5', 2], null, ['B4', 2], null, ['A4', 4], null, null, null,
+    ['Fs4', 2], null, ['A4', 2], null, ['D5', 3], null, null, ['Cs5', 1], ['E5', 6], null, null, null, null, null, ['E5', 2], null,
+    ['Fs5', 3], null, null, ['G5', 1], ['A5', 4], null, null, null, ['Fs5', 3], null, null, ['E5', 1], ['D5', 4], null, null, null,
+    ['E5', 3], null, null, ['Fs5', 1], ['E5', 2], null, ['D5', 2], null, ['B4', 6], null, null, null, null, null, ['B4', 2], null,
+    ['A4', 2], null, ['B4', 2], null, ['D5', 2], null, ['Fs5', 2], null, ['E5', 3], null, null, ['D5', 1], ['Cs5', 3], null, null, ['E5', 1],
+    ['D5', 10], null, null, null, null, null, null, null, null, null, ['A4', 2], null, ['D5', 4], null, null, null,
+  ];
+  const ARC4_HARMONY = [
+    null, null, ['Fs4', 2], null, null, null, ['A4', 2], null, null, null, ['Fs4', 2], null, ['G4', 2], null, ['Fs4', 2], null,
+    ['G4', 3], null, null, null, ['B4', 3], null, null, null, ['A4', 4], null, null, null, null, null, null, null,
+    ['D4', 3], null, null, null, ['G4', 3], null, null, null, ['A4', 2], null, ['G4', 2], null, ['E4', 3], null, null, null,
+    ['D4', 2], null, ['Fs4', 2], null, ['A4', 3], null, null, null, ['Cs5', 4], null, null, null, null, null, null, null,
+    ['D5', 3], null, null, null, ['Fs5', 3], null, null, null, ['D5', 3], null, null, null, ['A4', 3], null, null, null,
+    ['B4', 3], null, null, null, ['B4', 2], null, ['A4', 2], null, ['G4', 4], null, null, null, null, null, null, null,
+    ['Fs4', 2], null, ['G4', 2], null, ['A4', 2], null, ['D5', 2], null, ['Cs5', 3], null, null, null, ['A4', 3], null, null, null,
+    ['Fs4', 6], null, null, null, null, null, null, null, null, null, ['Fs4', 2], null, ['A4', 3], null, null, null,
+  ];
+  const ARC4_BASS = [
+    ['D3', 'A2', 'D3', 'Fs3'], ['G2', 'D3', 'D3', 'A2'], ['G2', 'B2', 'A2', 'E3'], ['D3', 'Fs3', 'A2', 'Cs3'],
+    ['D3', 'A2', 'B2', 'Fs3'], ['G2', 'D3', 'G2', 'B2'], ['D3', 'B2', 'A2', 'E3'], ['D3', 'A2', 'D3', 'A2'],
+  ];
+
+  // Track 8: Arc 5 (Warisan Abadi dr. Soetomo 1938) — Warm, noble, hopeful chiptune anthem in G major (86 BPM, 8 bars).
+  const ARC5_LEAD = [
+    ['D5', 4], null, null, null, ['B4', 2], null, ['D5', 2], null, ['G5', 6], null, null, null, null, null, ['Fs5', 2], null,
+    ['E5', 4], null, null, null, ['D5', 2], null, ['B4', 2], null, ['D5', 6], null, null, null, null, null, ['B4', 2], null,
+    ['C5', 4], null, null, null, ['E5', 2], null, ['D5', 2], null, ['B4', 4], null, null, null, ['G4', 4], null, null, null,
+    ['A4', 4], null, null, null, ['B4', 2], null, ['C5', 2], null, ['D5', 8], null, null, null, null, null, null, null,
+    ['E5', 4], null, null, null, ['Fs5', 2], null, ['G5', 2], null, ['A5', 6], null, null, null, null, null, ['G5', 2], null,
+    ['Fs5', 4], null, null, null, ['E5', 2], null, ['D5', 2], null, ['B4', 6], null, null, null, null, null, ['D5', 2], null,
+    ['C5', 4], null, null, null, ['B4', 2], null, ['A4', 2], null, ['B4', 4], null, null, null, ['D5', 4], null, null, null,
+    ['G4', 12], null, null, null, null, null, null, null, null, null, null, null, ['B4', 4], null, null, null,
+  ];
+  const ARC5_HARMONY = [
+    ['B4', 4], null, null, null, ['G4', 2], null, ['B4', 2], null, ['D5', 6], null, null, null, null, null, ['D5', 2], null,
+    ['C5', 4], null, null, null, ['B4', 2], null, ['G4', 2], null, ['B4', 6], null, null, null, null, null, ['G4', 2], null,
+    ['G4', 4], null, null, null, ['C5', 2], null, ['B4', 2], null, ['G4', 4], null, null, null, ['D4', 4], null, null, null,
+    ['Fs4', 4], null, null, null, ['G4', 2], null, ['A4', 2], null, ['A4', 8], null, null, null, null, null, null, null,
+    ['C5', 4], null, null, null, ['D5', 2], null, ['E5', 2], null, ['Fs5', 6], null, null, null, null, null, ['E5', 2], null,
+    ['D5', 4], null, null, null, ['C5', 2], null, ['B4', 2], null, ['G4', 6], null, null, null, null, null, ['B4', 2], null,
+    ['G4', 4], null, null, null, ['G4', 2], null, ['Fs4', 2], null, ['G4', 4], null, null, null, ['A4', 4], null, null, null,
+    ['D4', 12], null, null, null, null, null, null, null, null, null, null, null, ['G4', 4], null, null, null,
+  ];
+  const ARC5_BASS = [
+    ['G2', 'D3', 'B2', 'D3'], ['C3', 'G2', 'G2', 'D3'], ['C3', 'E3', 'G2', 'B2'], ['D3', 'A2', 'D3', 'Fs3'],
+    ['C3', 'G2', 'D3', 'A2'], ['B2', 'Fs3', 'E3', 'B2'], ['C3', 'G2', 'D3', 'A2'], ['G2', 'D3', 'G2', 'D3'],
+  ];
+
   const TRACKS = {
     bumper: { bpm: 116, lead: BUMPER_LEAD, harmony: BUMPER_HARMONY, bass: BUMPER_BASS, drums: 'march', leadVol: 0.22, bassVol: 0.28 },
     prologue: { bpm: 84, lead: PROLOGUE_LEAD, harmony: null, bass: PROLOGUE_BASS, drums: 'none', leadVol: 0.12, bassVol: 0.21, arp: ['D4', 'B3'] },
     'arc1-outside': { bpm: 98, lead: ARC1_OUT_LEAD, harmony: null, bass: ARC1_OUT_BASS, drums: 'soft', leadVol: 0.13, bassVol: 0.20, arp: ['G4', 'E4'] },
     'arc1-inside': { bpm: 104, lead: ARC1_IN_LEAD, harmony: null, bass: ARC1_IN_BASS, drums: 'stately', leadVol: 0.14, bassVol: 0.22, arp: ['A4', 'Fs4'] },
     arc2: { bpm: 112, lead: ARC2_LEAD, harmony: null, bass: ARC2_BASS, drums: 'rally', leadVol: 0.15, bassVol: 0.23, arp: ['C5', 'A4'] },
+    arc3: { bpm: 122, lead: ARC3_LEAD, harmony: ARC3_HARMONY, bass: ARC3_BASS, drums: 'soft', leadVol: 0.15, bassVol: 0.24, arp: ['D5', 'B4'] },
+    arc4: { bpm: 118, lead: ARC4_LEAD, harmony: ARC4_HARMONY, bass: ARC4_BASS, drums: 'rally', leadVol: 0.15, bassVol: 0.23, arp: ['A4', 'Fs4'] },
+    arc5: { bpm: 86, lead: ARC5_LEAD, harmony: ARC5_HARMONY, bass: ARC5_BASS, drums: 'none', leadVol: 0.14, bassVol: 0.22, arp: ['D5', 'B4', 'G4'] },
   };
 
   function createNoiseBuffer(ctx) {
@@ -521,6 +602,97 @@
       });
     }
 
+    function playJumpSfx() {
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      if (pulse25) osc.setPeriodicWave(pulse25);
+      else osc.type = 'square';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(590, now + 0.14);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    function playCollectSfx() {
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        playTone(freq, now + i * 0.055, i === notes.length - 1 ? 0.22 : 0.075, {
+          wave: 'pulse25',
+          volume: 0.16,
+          attack: 0.004,
+          release: 0.04,
+        });
+      });
+    }
+
+    function playHitSfx() {
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.20);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.23);
+      playSnare(now, 0.18, 0.15);
+    }
+
+    function playVictoryFanfare() {
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      // Classic Zelda-inspired triumphant rising "item obtained!" retro fanfare
+      const lead = [
+        [523.25, 0.00, 0.12], // C5
+        [554.37, 0.12, 0.12], // C#5
+        [587.33, 0.24, 0.12], // D5
+        [622.25, 0.36, 0.12], // D#5
+        [659.25, 0.48, 0.13], // E5
+        [698.46, 0.61, 0.13], // F5
+        [739.99, 0.74, 0.14], // F#5
+        [783.99, 0.90, 0.16], // G5!
+        [987.77, 1.06, 0.16], // B5!
+        [1046.50, 1.24, 0.68], // C6!! (heroic resolve)
+      ];
+      lead.forEach(([freq, off, dur]) => {
+        playTone(freq, now + off, dur, { wave: 'pulse25', volume: 0.22, attack: 0.006, release: 0.06 });
+      });
+      // Warm harmony & triangle bass on the final heroic chord
+      playTone(659.25, now + 1.24, 0.68, { wave: 'pulse50', volume: 0.14, attack: 0.01, release: 0.12 });
+      playTone(783.99, now + 1.24, 0.68, { wave: 'pulse50', volume: 0.12, attack: 0.01, release: 0.12 });
+      playTone(261.63, now + 1.24, 0.72, { wave: 'triangle', volume: 0.28, attack: 0.01, release: 0.14 });
+      playKick(now + 1.24, 0.28);
+    }
+
+    function playFinaleChord() {
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      // Warm, radiant ascending major-9th chime arpeggio for the 5-item finale orbit
+      const notes = [392.00, 493.88, 587.33, 739.99, 783.99, 880.00, 987.77];
+      notes.forEach((freq, i) => {
+        playTone(freq, now + i * 0.14, 1.8 - i * 0.12, {
+          wave: 'pulse50',
+          volume: 0.13,
+          attack: 0.04,
+          release: 0.45,
+        });
+      });
+      playTone(196.00, now, 2.2, { wave: 'triangle', volume: 0.24, attack: 0.06, release: 0.5 });
+    }
+
     return {
       start,
       setTrack,
@@ -531,6 +703,11 @@
       playTransitionSfx,
       playStartSfx,
       playTypeTick,
+      playJumpSfx,
+      playCollectSfx,
+      playHitSfx,
+      playVictoryFanfare,
+      playFinaleChord,
     };
   }
 
