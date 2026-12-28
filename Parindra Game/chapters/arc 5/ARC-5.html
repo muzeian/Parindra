@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parindra — Warisan Abadi dr. Soetomo (1938)</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #14100d;
+        font-family: "PixelOperator", "Courier New", monospace;
+        color: #f5f0e6;
+      }
+
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        image-rendering: pixelated;
+      }
+
+      /* ── HUD & PROMPTS ──────────────────────────────────────────────── */
+      .hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+      .hud.hidden { display: none; }
+
+      .objective-bar {
+        position: fixed;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(24, 19, 15, 0.90);
+        border: 3px solid #e3b64e;
+        box-shadow: 0 5px 0 #140f0c;
+        padding: 8px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 17px;
+        letter-spacing: 0.06em;
+        color: #f8f1e1;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .objective-bar img {
+        width: 24px;
+        height: 24px;
+        image-rendering: pixelated;
+      }
+      .objective-bar.hidden { display: none; }
+
+      /* Mobile / Touch D-pad (only shown in Room 1 empty Congress hall) */
+      .controls {
+        position: fixed;
+        left: 16px;
+        bottom: 16px;
+        z-index: 16;
+        display: grid;
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(3, 46px);
+        gap: 4px;
+        opacity: 0.85;
+      }
+      .controls.hidden { display: none; }
+      .control {
+        border: 3px solid #1d1b18;
+        background: rgba(245, 240, 230, 0.9);
+        color: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        font-size: 18px;
+        font-weight: 700;
+        box-shadow: 0 3px 0 #1d1b18;
+        cursor: pointer;
+        user-select: none;
+        touch-action: manipulation;
+      }
+      .control:active, .control.active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b18; background: #e3b64e; }
+      .control.up { grid-column: 2; grid-row: 1; }
+      .control.left { grid-column: 1; grid-row: 2; }
+      .control.down { grid-column: 2; grid-row: 3; }
+      .control.right { grid-column: 3; grid-row: 2; }
+
+      /* Grave Action Prompt (Press E at Makam dr. Soetomo) */
+      .grave-prompt-btn {
+        position: fixed;
+        left: 50%;
+        bottom: 30px;
+        transform: translateX(-50%);
+        z-index: 24;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 24px;
+        border: 3px solid #1d1b18;
+        background: #f5f0e6;
+        color: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        font-size: clamp(16px, 2.2vw, 22px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow: 0 5px 0 #1d1b18, 0 0 26px rgba(242, 201, 92, 0.65);
+        cursor: pointer;
+        user-select: none;
+        animation: promptPulse 1.5s ease-in-out infinite;
+      }
+      .grave-prompt-btn:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 2px 0 #1d1b18; }
+      .grave-prompt-btn.hidden { display: none; }
+
+      /* Remembrance speech bubbles during Room 2 procession (large, crisp readability, E to continue!) */
+      .remembrance-bubble {
+        position: fixed;
+        z-index: 22;
+        width: min(520px, calc(100vw - 32px));
+        padding: 16px 22px;
+        background: rgba(247, 241, 228, 0.98);
+        border: 4px solid #1d1b18;
+        box-shadow: 0 6px 0 #1d1b18;
+        color: #1d1b18;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+      .remembrance-bubble.visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .remembrance-bubble.left {
+        left: clamp(16px, 3.5vw, 48px);
+        top: clamp(20px, 4vh, 42px);
+      }
+      .remembrance-bubble.right {
+        right: clamp(16px, 3.5vw, 48px);
+        top: clamp(20px, 4vh, 42px);
+      }
+      .remembrance-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 7px;
+        font-size: clamp(15px, 1.7vw, 18px);
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #7c2520;
+      }
+      .remembrance-text {
+        margin: 0 0 12px;
+        font-size: clamp(20px, 2.3vw, 25px);
+        line-height: 1.46;
+        color: #201a16;
+      }
+      .remembrance-footer {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .remembrance-next-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border: 3px solid #1d1b18;
+        background: #e3b64e;
+        color: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        box-shadow: 0 3px 0 #1d1b18;
+        cursor: pointer;
+      }
+      .remembrance-next-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b18; }
+
+      /* Tribute text shown over the glowing 5-item finale right before pure white */
+      .tribute-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 28;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 1.1s ease;
+      }
+      .tribute-overlay.visible { opacity: 1; }
+      .tribute-box {
+        max-width: min(760px, 92vw);
+        background: rgba(252, 248, 238, 0.92);
+        border: 3px solid #b58932;
+        box-shadow: 0 10px 40px rgba(255, 245, 210, 0.75);
+        padding: 24px 30px;
+        text-align: center;
+      }
+      .tribute-box p {
+        margin: 0;
+        color: #241b14;
+        font-size: clamp(19px, 2.4vw, 26px);
+        line-height: 1.62;
+        letter-spacing: 0.02em;
+      }
+
+      /* Ceremony dialogue box spoken by Surya Wirawan Scout Leader at TOP of screen (never covering Dr. Soetomo!) */
+      .ceremony-dialog {
+        position: fixed;
+        left: 50%;
+        top: clamp(18px, 3.5vh, 38px);
+        transform: translateX(-50%) translateY(-10px);
+        z-index: 26;
+        width: min(780px, calc(100vw - 32px));
+        background: rgba(247, 241, 228, 0.98);
+        color: #1d1b18;
+        border: 4px solid #1d1b18;
+        box-shadow: 0 7px 0 #1d1b18, 0 0 28px rgba(227, 182, 78, 0.5);
+        padding: 18px 24px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+      .ceremony-dialog.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        pointer-events: auto;
+      }
+      .ceremony-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .ceremony-head img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      .ceremony-speaker {
+        font-size: clamp(16px, 1.9vw, 20px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #7c2520;
+      }
+      .ceremony-text {
+        margin: 0 0 14px;
+        font-size: clamp(19px, 2.2vw, 24px);
+        line-height: 1.5;
+        color: #201a16;
+      }
+      .ceremony-footer {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .ceremony-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 18px;
+        border: 3px solid #1d1b18;
+        background: #e3b64e;
+        color: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow: 0 4px 0 #1d1b18;
+        cursor: pointer;
+      }
+      .ceremony-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d1b18; }
+
+      /* Pure warm-white screen & final "THE END" card */
+      .white-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.12s linear;
+      }
+
+      .the-end-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 28px;
+        background: #ffffff;
+        color: #201a15;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.4s ease;
+      }
+      .the-end-screen.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .end-emblem {
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 6px 18px rgba(227, 182, 78, 0.45));
+      }
+      .end-title {
+        margin: 6px 0 0;
+        font-size: clamp(34px, 5vw, 56px);
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #1d1b18;
+      }
+      .end-subtitle {
+        margin: 0;
+        font-size: clamp(18px, 2.3vw, 24px);
+        color: #6b5332;
+        letter-spacing: 0.08em;
+      }
+      .end-quote {
+        max-width: 620px;
+        margin: 4px 0 12px;
+        font-size: clamp(16px, 1.9vw, 20px);
+        line-height: 1.6;
+        color: #463a2f;
+      }
+      .end-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+        margin-top: 10px;
+      }
+      .end-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border: 3px solid #1d1b18;
+        background: #f5f0e6;
+        color: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        box-shadow: 0 4px 0 #1d1b18;
+        cursor: pointer;
+      }
+      .end-btn.primary { background: #e3b64e; }
+      .end-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1b18; }
+
+      /* ── PROLOG OVERLAY (pixel-matched to Homepage / ARC-1..4) ──────── */
+      .next-prologue {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: grid;
+        place-items: center;
+        padding: clamp(16px, 3vw, 32px);
+        background: #14100d;
+      }
+      .next-prologue.hidden { display: none; }
+      #prologBgCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
+      .next-prologue-wrap {
+        position: relative;
+        z-index: 2;
+        width: min(780px, calc(100vw - 28px));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(12px, 2vh, 22px);
+      }
+      .emblem-showcase {
+        position: relative;
+        width: 144px;
+        height: 144px;
+        display: grid;
+        place-items: center;
+        animation: logoHover 3.4s ease-in-out infinite;
+      }
+      #prologGlowCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
+      .emblem-medallion {
+        position: relative;
+        z-index: 1;
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        background: #f5f0e6;
+        border: 4px solid #1d1b18;
+        box-shadow: 0 0 0 3px #e3b64e, 0 8px 24px rgba(0, 0, 0, 0.55);
+        display: grid;
+        place-items: center;
+      }
+      .emblem-medallion img {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      .interlude-card {
+        width: min(740px, 100%);
+        background: rgba(20, 15, 11, 0.86);
+        border: 3px solid rgba(227, 182, 78, 0.35);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        padding: clamp(18px, 2.8vw, 28px) clamp(20px, 3.2vw, 34px);
+        text-align: center;
+        cursor: pointer;
+      }
+      .interlude-body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 152px;
+        justify-content: center;
+      }
+      .interlude-body p {
+        margin: 0;
+        font-size: clamp(17px, 2.05vw, 22px);
+        line-height: 1.62;
+        letter-spacing: 0.02em;
+        color: #f4eee1;
+      }
+      .interlude-body .cta-line { color: #f6d573; }
+      .type-cursor {
+        display: inline-block;
+        width: 9px;
+        height: 1em;
+        margin-left: 3px;
+        vertical-align: -2px;
+        background: #f6d573;
+        animation: cursorBlink 0.7s steps(2, end) infinite;
+      }
+      .interlude-start-row {
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+        pointer-events: none;
+      }
+      .interlude-start-row.ready {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .interlude-start-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 26px;
+        border: 3px solid #1d1b18;
+        background: #f5f0e6;
+        color: #1d1b18;
+        font-family: "PixelOperator", monospace;
+        font-size: clamp(18px, 2.2vw, 23px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 5px 0 #1d1b18;
+        cursor: pointer;
+        animation: promptPulse 1.6s ease-in-out infinite;
+      }
+      .interlude-start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d1b18; }
+      .keycap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 7px;
+        border: 2px solid #1d1b18;
+        background: #a8322c;
+        color: #fff6e6;
+        font-family: "PixelOperator", monospace;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      @keyframes logoHover {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes promptPulse {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-4px); }
+      }
+      .interlude-start-btn {
+        animation: startBtnPulse 1.6s ease-in-out infinite;
+      }
+      @keyframes startBtnPulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes cursorBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Arc 5 — Perjalanan Terakhir dan Warisan Abadi dr. Soetomo, Mei-Juni 1938"></canvas>
+
+    <div class="hud hidden" id="hud">
+      <div class="objective-bar" id="objectiveBar" role="status">
+        <img src="surya-wirawan-badge.png" alt="" />
+        <span id="objectiveText">Ambil Lencana Surya Wirawan</span>
+      </div>
+    </div>
+
+    <div class="controls hidden" id="dpadControls" aria-label="Kontrol arah">
+      <button class="control up" data-direction="up" aria-label="Ke atas">▲</button>
+      <button class="control left" data-direction="left" aria-label="Ke kiri">◀</button>
+      <button class="control down" data-direction="down" aria-label="Ke bawah">▼</button>
+      <button class="control right" data-direction="right" aria-label="Ke kanan">▶</button>
+    </div>
+
+    <div class="remembrance-bubble left" id="remembranceBubble" aria-live="polite">
+      <div class="remembrance-head">
+        <span id="remembranceSpeaker">KEPANDUAN SURYA WIRAWAN</span>
+        <span id="remembranceTag">1938</span>
+      </div>
+      <p class="remembrance-text" id="remembranceText"></p>
+      <div class="remembrance-footer">
+        <button class="remembrance-next-btn" id="remembranceNextBtn" type="button">
+          <span id="remBtnPrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="remBtnSuffix">untuk Lanjut</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="grave-prompt-btn hidden" id="gravePromptBtn" type="button">
+      <span id="gravePrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="graveSuffix">untuk Mengenang</span>
+    </button>
+
+    <div class="ceremony-dialog" id="ceremonyDialog" role="dialog" aria-live="polite">
+      <div class="ceremony-head">
+        <img src="surya-wirawan-badge.png" alt="Lencana Surya Wirawan" />
+        <span class="ceremony-speaker" id="ceremonySpeaker">PEMIMPIN KEPANDUAN SURYA WIRAWAN</span>
+      </div>
+      <p class="ceremony-text" id="ceremonyText"></p>
+      <div class="ceremony-footer">
+        <button class="ceremony-btn" id="ceremonyBtn" type="button">
+          <span id="ceremonyBtnPrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="ceremonyBtnSuffix">untuk Menerima</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tribute-overlay" id="tributeOverlay" aria-live="polite">
+      <div class="tribute-box">
+        <p id="tributeText"></p>
+      </div>
+    </div>
+
+    <div class="white-veil" id="whiteVeil" aria-hidden="true"></div>
+
+    <section class="the-end-screen" id="theEndScreen" aria-label="Akhir Kisah Parindra">
+      <img class="end-emblem" src="surya-wirawan-badge.png" alt="Lencana Surya Wirawan" />
+      <h1 class="end-title" id="endTitle">TAMAT</h1>
+      <p class="end-subtitle" id="endSubtitle">In Memoriam · dr. Soetomo (1888 – 1938)</p>
+      <p class="end-quote" id="endQuote">Semangat persatuan, pengabdian, dan cita-cita Indonesia Raya yang beliau tanamkan terus hidup bersama Parindra dan generasi penerus bangsa.</p>
+      <div class="end-actions">
+        <a class="end-btn primary" href="../arc%206/ARC-6.html" id="certBtn">Cetak Sertifikat</a>
+      </div>
+    </section>
+
+    <!-- PROLOG OVERLAY -->
+    <section class="next-prologue" id="prologueOverlay" aria-label="Prolog Arc 5 Warisan Abadi dr. Soetomo">
+      <canvas id="prologBgCanvas" aria-hidden="true"></canvas>
+      <div class="next-prologue-wrap">
+        <div class="emblem-showcase">
+          <canvas id="prologGlowCanvas" width="72" height="72" aria-hidden="true"></canvas>
+          <div class="emblem-medallion">
+            <img src="surya-wirawan-badge.png" alt="Lencana Surya Wirawan" />
+          </div>
+        </div>
+        <div class="interlude-card" id="prologCard">
+          <div class="interlude-body">
+            <p id="prologP1"></p>
+            <p id="prologP2" class="cta-line"></p>
+          </div>
+        </div>
+        <div class="interlude-start-row" id="prologStartRow">
+          <button class="interlude-start-btn" id="startBtn" type="button" disabled>
+            <span id="startPrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="startSuffix">untuk Mulai</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <script src="../../js/i18n.js"></script>
+    <script src="../../js/player.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const { CELL, ANIMATION, KEY_MAP: keyMap, inventory } = window.ParindraPlayer;
+        const i18n = window.ParindraI18n;
+        const isEn = i18n ? i18n.getLang() === 'en' : false;
+        const ASSETS = '../../assets/';
+
+        // ── BILINGUAL UI STRINGS ──────────────────────────────────────────
+        const UI = isEn ? {
+          pageTitle: 'Parindra — Eternal Legacy of dr. Soetomo (1938)',
+          prologParagraphs: [
+            'Declining health led dr. Soetomo to be hospitalized at CBZ Surabaya starting 1 March 1938. Parindra held a public prayer on 25 May 1938. On 30 May 1938 at 16:20, he passed away under the honor guard of the Surya Wirawan youth scouts at the gate and courtyard, was laid to rest on 1 June 1938 at GNI Bubutan, and commemorated with a 40-day tahlilan in July 1938.',
+            'Now, use WASD or Arrow keys to walk through the quiet Congress hall, collect the Surya Wirawan Badge, and step through the white doorway into his final remembrance.',
+          ],
+          tributeText: 'Until his final breath on 30 May 1938, dr. Soetomo departed under the honor guard of the Surya Wirawan scouts before being laid to rest at the heart of his struggle: Gedung Nasional Indonesia, Bubutan.',
+          startPrefix: 'Press',
+          startSuffix: 'to Start',
+          continueSuffix: 'to Continue',
+          acceptSuffix: 'to Accept Badge',
+          graveSuffix: 'to Remember',
+          objBadge: 'Approach the Surya Wirawan Scout Leader',
+          objDoor: 'Enter the White Doorway',
+          objProcession: 'GNI Bubutan · 1 June 1938',
+          badgePickup: '+1 SURYA WIRAWAN BADGE',
+          invBadgeName: 'Surya Wirawan Badge',
+          ceremonySpeaker: 'Surya Wirawan Scout Leader',
+          ceremonyLine: '"dr. Soetomo, on behalf of the entire Surya Wirawan youth scout movement of Parindra, we proudly present you this Surya Wirawan Badge. The spirit of discipline, unity, and Indonesia Raya that you taught us will live on through us forever."',
+          doorHint: 'ENTER ▲',
+          endTitle: 'THE END',
+          endSubtitle: 'In Memoriam · dr. Soetomo (1888 – 1938)',
+          endQuote: 'The spirit of unity, service, and the ideals of Indonesia Raya that he planted continue to live on through Parindra and the generations who follow.',
+          certBtn: 'Print Certificate',
+          remembrances: [
+            { y: 2360, side: 'left',  speaker: 'Parindra Member',    tag: '1935 · Solo',      text: 'Thank you, dr. Soetomo… at the Fusion Congress in Solo, you united Boedi Oetomo and PBI into Parindra.' },
+            { y: 2150, side: 'right', speaker: 'Surya Wirawan Scout', tag: '1936 · GNI',       text: 'Right here at Gedung Nasional Indonesia, your voice awakened the courage of youth across Surabaya!' },
+            { y: 1940, side: 'left',  speaker: 'Parindra Member',    tag: '1936–1937 · Voyage', text: 'Aboard the Nagoya Maru, you carried the ideals of Indonesia Raya across continents for the world to hear.' },
+            { y: 1730, side: 'right', speaker: 'Soeara Oemoem Reader', tag: '1937–1938 · Nusantara', text: 'Through Soeara Oemoem and your journeys across the archipelago, your devotion reached every corner of our homeland.' },
+            { y: 1520, side: 'left',  speaker: 'Surya Wirawan Guard', tag: '1 June 1938',      text: 'We, Surya Wirawan, will keep guarding your legacy—the dream of Indonesia Raya will never fade!' },
+          ],
+        } : {
+          pageTitle: 'Parindra — Warisan Abadi dr. Soetomo (1938)',
+          prologParagraphs: [
+            'Kondisi kesehatan menurun membuat dr. Soetomo dirawat di CBZ Surabaya sejak 1 Maret 1938. Parindra menggelar doa umum pada 25 Mei 1938. Pada 30 Mei 1938 pukul 16.20, ia wafat dengan penjagaan kepanduan Surya Wirawan di pintu gerbang dan pekarangan, dimakamkan pada 1 Juni 1938 di GNI Bubutan, dan diperingati tahlilan 40 hari pada Juli 1938.',
+            'Kini, gunakan tombol WASD atau panah untuk melangkah di ruang kongres yang hening, ambil Lencana Surya Wirawan, lalu masuki pintu putih menuju perjalanan kenangan terakhir dr. Soetomo.',
+          ],
+          tributeText: 'Hingga akhir hayatnya pada 30 Mei 1938, dr. Soetomo berpulang di tengah penjagaan kepanduan Surya Wirawan sebelum dimakamkan di jantung perjuangannya: Gedung Nasional Indonesia, Bubutan.',
+          startPrefix: 'Tekan',
+          startSuffix: 'untuk Mulai',
+          continueSuffix: 'untuk Lanjut',
+          acceptSuffix: 'untuk Menerima',
+          graveSuffix: 'untuk Mengenang',
+          objBadge: 'Temui Pemimpin Kepanduan Surya Wirawan',
+          objDoor: 'Masuki Pintu Putih',
+          objProcession: 'GNI Bubutan · 1 Juni 1938',
+          badgePickup: '+1 LENCANA SURYA WIRAWAN',
+          invBadgeName: 'Lencana Surya Wirawan',
+          ceremonySpeaker: 'Pemimpin Kepanduan Surya Wirawan',
+          ceremonyLine: '"dr. Soetomo, atas nama seluruh kepanduan pemuda Surya Wirawan di bawah naungan Parindra, kami dengan penuh hormat mempersembahkan Lencana Surya Wirawan ini. Semangat kedisiplinan, persatuan, dan cita-cita Indonesia Raya yang engkau tanamkan akan selalu kami jaga."',
+          doorHint: 'MASUK ▲',
+          endTitle: 'TAMAT',
+          endSubtitle: 'In Memoriam · dr. Soetomo (1888 – 1938)',
+          endQuote: 'Semangat persatuan, pengabdian, dan cita-cita Indonesia Raya yang beliau tanamkan terus hidup bersama Parindra dan generasi penerus bangsa.',
+          certBtn: 'Cetak Sertifikat',
+          remembrances: [
+            { y: 2360, side: 'left',  speaker: 'Anggota Parindra',        tag: '1935 · Solo',       text: 'Terima kasih, dr. Soetomo… dari Kongres Fusi di Solo, engkau menyatukan Boedi Oetomo dan PBI menjadi Parindra.' },
+            { y: 2150, side: 'right', speaker: 'Kepanduan Surya Wirawan', tag: '1936 · GNI',        text: 'Di Gedung Nasional Indonesia ini, suaramu menyalakan keberanian pemuda-pemudi Surabaya!' },
+            { y: 1940, side: 'left',  speaker: 'Anggota Parindra',        tag: '1936–1937 · Dunia', text: 'Di atas kapal Nagoya Maru, engkau membawa cita-cita Indonesia Raya melintasi samudra hingga didengar dunia.' },
+            { y: 1730, side: 'right', speaker: 'Pembaca Soeara Oemoem',   tag: '1937–1938 · Nusantara', text: 'Lewat harian Soeara Oemoem dan langkahmu keliling Nusantara, perjuanganmu menyentuh hati rakyat di setiap daerah.' },
+            { y: 1520, side: 'left',  speaker: 'Penjaga Surya Wirawan',   tag: '1 Juni 1938',       text: 'Kami, kepanduan Surya Wirawan, akan terus menjaga warisanmu—cita-cita Indonesia Raya tak akan pernah padam!' },
+          ],
+        };
+
+        document.title = UI.pageTitle;
+        document.getElementById('startPrefix').textContent = UI.startPrefix;
+        document.getElementById('startSuffix').textContent = UI.startSuffix;
+        document.getElementById('gravePrefix').textContent = UI.startPrefix;
+        document.getElementById('graveSuffix').textContent = UI.graveSuffix;
+        document.getElementById('ceremonySpeaker').textContent = UI.ceremonySpeaker;
+        document.getElementById('ceremonyText').textContent = UI.ceremonyLine;
+        document.getElementById('ceremonyBtnPrefix').textContent = UI.startPrefix;
+        document.getElementById('ceremonyBtnSuffix').textContent = UI.acceptSuffix;
+        document.getElementById('remBtnPrefix').textContent = UI.startPrefix;
+        document.getElementById('remBtnSuffix').textContent = UI.continueSuffix;
+        document.getElementById('tributeText').textContent = UI.tributeText;
+        document.getElementById('endTitle').textContent = UI.endTitle;
+        document.getElementById('endSubtitle').textContent = UI.endSubtitle;
+        document.getElementById('endQuote').textContent = UI.endQuote;
+        document.getElementById('certBtn').textContent = UI.certBtn;
+
+        // ── ASSETS ────────────────────────────────────────────────────────
+        function loadImg(src) {
+          const img = new Image();
+          img.src = src;
+          return img;
+        }
+        const isReady = (img) => img && img.complete && img.naturalWidth > 0;
+
+        // Build exact Arc 1 photo icon (matching ARC-1.html!)
+        function buildArc1PhotoIcon() {
+          const c = document.createElement('canvas');
+          c.width = 48; c.height = 48;
+          const g = c.getContext('2d');
+          g.imageSmoothingEnabled = false;
+          g.fillStyle = '#1d1715'; g.fillRect(4, 6, 40, 36);
+          g.fillStyle = '#f2e5c6'; g.fillRect(7, 9, 34, 30);
+          g.fillStyle = '#6c4d35'; g.fillRect(10, 12, 28, 20);
+          g.fillStyle = '#c9a675'; g.fillRect(12, 14, 24, 9);
+          g.fillStyle = '#f5c65a'; g.fillRect(14, 16, 4, 4);
+          const img = new Image();
+          img.src = c.toDataURL('image/png');
+          return img;
+        }
+
+        const hallImg = loadImg('congress-empty.jpeg'); // 2616 x 1472
+        const pathImg = loadImg('grave-walk.jpeg');     // 1512 x 2688
+        const badgeImg = loadImg('surya-wirawan-badge.png');
+        const scoutImg = loadImg('surya-wirawan-scout.png');            // 2048 x 2048 (2x2 hall ceremony scouts)
+        const presenterImg = loadImg('surya-wirawan-scout-badge.png');  // 2816 x 1408 (2 frames: giving badge -> salute!)
+        const grievingImg = loadImg('grieving-NPC.png');                // 1728 x 2304 (4x4 = 16 unique grieving mourners!)
+        const arc1PhotoFallback = buildArc1PhotoIcon();
+        const arc1PhotoImg = loadImg('../arc%201/photo-item.png'); // Upgraded 1935 Congress photo icon!
+        const walkImg = loadImg(ASSETS + 'character/drsoetomo_char.png');
+
+        // Exact 2-frame Surya Wirawan Presenter rects (surya-wirawan-scout-badge.png)
+        const PRESENTER_FRAMES = [
+          { x: 332,  y: 132, w: 748, h: 1144 }, // 0: Holding out Surya Wirawan Badge
+          { x: 1740, y: 132, w: 748, h: 1144 }, // 1: Proud honor salute after presenting badge!
+        ];
+
+        // Exact Surya Wirawan Scout rects for Room 1 honor ceremony (surya-wirawan-scout.png, 2048x2048)
+        const SCOUT_RECTS = {
+          boyRight:  { x: 256,  y: 96,   w: 560, h: 864 },
+          girlRight: { x: 1232, y: 112,  w: 548, h: 848 },
+          boyLeft:   { x: 256,  y: 1104, w: 560, h: 864 },
+          girlLeft:  { x: 1232, y: 1120, w: 548, h: 848 },
+        };
+
+        // Surya Wirawan scout honor guard lining the LEFT and RIGHT sides inside the Congress hall (Room 1)
+        const HALL_SCOUTS = [
+          { x: 230,  y: 885, rect: SCOUT_RECTS.boyRight },
+          { x: 390,  y: 865, rect: SCOUT_RECTS.girlRight },
+          { x: 550,  y: 855, rect: SCOUT_RECTS.boyRight },
+          { x: 1370, y: 855, rect: SCOUT_RECTS.boyLeft },
+          { x: 1530, y: 865, rect: SCOUT_RECTS.girlLeft },
+          { x: 1690, y: 885, rect: SCOUT_RECTS.boyLeft },
+        ];
+
+        // All 5 Historical Journey Artifacts for the Grand Finale Orbit!
+        const FIVE_ITEMS = [
+          { name: 'Arc 1 · Foto Kongres Fusi',     getImg: () => isReady(arc1PhotoImg) ? arc1PhotoImg : arc1PhotoFallback },
+          { name: 'Arc 2 · Corong Rapat Akbar',    img: loadImg('../arc%202/Corong.png') },
+          { name: 'Arc 3 · Surat Diplomatik',      img: loadImg('../arc%203/map-scroll.png') },
+          { name: 'Arc 4 · Koran Soeara Oemoem',   img: loadImg('../arc%204/koran.png') },
+          { name: 'Arc 5 · Lencana Surya Wirawan', img: badgeImg },
+        ];
+
+        // All 16 unique grieving/flower-holding mourners from grieving-NPC.png (1728x2304, exact tight shoe-to-hat bounds!)
+        // Exact tight bounds guarantee every single mourner's shoes rest flush on their ground shadow!
+        const GRIEVING_CHARS = [
+          { x: 123,  y: 78,   w: 198, h: 489, faces: 'right' }, // 0: White suit man holding flowers
+          { x: 531,  y: 102,  w: 237, h: 468, faces: 'right' }, // 1: Navy kebaya woman crying
+          { x: 960,  y: 96,   w: 222, h: 474, faces: 'right' }, // 2: Blangkon man bowed in prayer
+          { x: 1380, y: 96,   w: 246, h: 474, faces: 'left'  }, // 3: Cream headscarf woman holding white flower
+          { x: 84,   y: 642,  w: 237, h: 489, faces: 'left'  }, // 4: Cream shirt man holding flowers
+          { x: 540,  y: 672,  w: 234, h: 465, faces: 'left'  }, // 5: Maroon kebaya woman crying
+          { x: 978,  y: 663,  w: 204, h: 471, faces: 'left'  }, // 6: White shirt & tie gentleman bowed
+          { x: 1404, y: 672,  w: 213, h: 462, faces: 'left'  }, // 7: Grey headscarf older woman holding flowers
+          { x: 129,  y: 1191, w: 222, h: 501, faces: 'right' }, // 8: Batik shirt man holding flowers
+          { x: 525,  y: 1212, w: 231, h: 477, faces: 'right' }, // 9: Green kebaya woman crying
+          { x: 984,  y: 1197, w: 195, h: 495, faces: 'left'  }, // 10: Elder gentleman with tasbih
+          { x: 1386, y: 1218, w: 222, h: 471, faces: 'left'  }, // 11: Dark-blue kebaya headscarf woman holding flower
+          { x: 138,  y: 1800, w: 189, h: 432, faces: 'right' }, // 12: Young boy in peci holding white flower
+          { x: 540,  y: 1776, w: 219, h: 456, faces: 'left'  }, // 13: Black kebaya young woman crying
+          { x: 990,  y: 1746, w: 183, h: 486, faces: 'left'  }, // 14: Elder dark-suit gentleman bowed
+          { x: 1401, y: 1785, w: 219, h: 447, faces: 'left'  }, // 15: Elder batik-headscarf woman holding flowers
+        ];
+
+        // Densely packed, organically randomized grieving crowd filling BOTH left & right sides of the 1512x2688 pathway!
+        const PATH_NPCS = (() => {
+          // Deterministic seeded PRNG so the crowd is lush, natural, and never flickers between reloads
+          let seed = 19380601;
+          const rand = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+          };
+
+          const list = [];
+          const tryPlace = (x, y, side, charIdx) => {
+            // Keep natural breathing room so faces remain readable while looking genuinely packed!
+            for (const other of list) {
+              if (Math.abs(other.x - x) < 74 && Math.abs(other.y - y) < 62) return false;
+            }
+            list.push({
+              x: Math.round(x),
+              y: Math.round(y),
+              char: GRIEVING_CHARS[charIdx % GRIEVING_CHARS.length],
+              side,
+            });
+            return true;
+          };
+
+          // 1. Dense front edge hugging both sides of the stone pathway so the walkway feels truly lined with mourners
+          for (let y = 1565; y <= 2615; y += 84) {
+            tryPlace(530 + (rand() - 0.5) * 34, y + (rand() - 0.5) * 30, 'left', Math.floor(rand() * 16));
+            tryPlace(982 + (rand() - 0.5) * 34, y + (rand() - 0.5) * 30, 'right', Math.floor(rand() * 16));
+          }
+
+          // 2. Organic random scatter packing the entire left & right courtyard lawns behind the front line!
+          for (let i = 0; i < 360; i++) {
+            const side = i % 2 === 0 ? 'left' : 'right';
+            const y = 1580 + rand() * 1055;
+            // Slightly narrower X range near the top wooden gate (y < 1680) so nobody overlaps the gate walls
+            const nearGate = y < 1685;
+            const x = side === 'left'
+              ? (nearGate ? 340 + rand() * 190 : 215 + rand() * 320)
+              : (nearGate ? 982 + rand() * 190 : 977 + rand() * 320);
+            tryPlace(x, y, side, Math.floor(rand() * 16));
+          }
+          return list;
+        })();
+
+        // ── WORLD DIMENSIONS ──────────────────────────────────────────────
+        const HALL_W = 1920;
+        const HALL_H = 1080;
+        const PATH_W = 1512;
+        const PATH_H = 2688;
+
+        // ── DOM REFERENCES ────────────────────────────────────────────────
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        const objectiveBar = document.getElementById('objectiveBar');
+        const objectiveText = document.getElementById('objectiveText');
+        const dpadControls = document.getElementById('dpadControls');
+        const dpadButtons = Array.from(dpadControls.querySelectorAll('.control'));
+        const remembranceBubble = document.getElementById('remembranceBubble');
+        const remembranceSpeaker = document.getElementById('remembranceSpeaker');
+        const remembranceTag = document.getElementById('remembranceTag');
+        const remembranceText = document.getElementById('remembranceText');
+        const remembranceNextBtn = document.getElementById('remembranceNextBtn');
+        const gravePromptBtn = document.getElementById('gravePromptBtn');
+        const ceremonyDialog = document.getElementById('ceremonyDialog');
+        const ceremonyBtn = document.getElementById('ceremonyBtn');
+        const tributeOverlay = document.getElementById('tributeOverlay');
+        const whiteVeil = document.getElementById('whiteVeil');
+        const theEndScreen = document.getElementById('theEndScreen');
+
+        const prologueOverlay = document.getElementById('prologueOverlay');
+        const prologBgCanvas = document.getElementById('prologBgCanvas');
+        const prologBgCtx = prologBgCanvas.getContext('2d');
+        const prologGlowCanvas = document.getElementById('prologGlowCanvas');
+        const prologGlowCtx = prologGlowCanvas.getContext('2d');
+        const prologCard = document.getElementById('prologCard');
+        const prologP1 = document.getElementById('prologP1');
+        const prologP2 = document.getElementById('prologP2');
+        const prologStartRow = document.getElementById('prologStartRow');
+        const startBtn = document.getElementById('startBtn');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // ── PROLOG BACKDROP (pixel-matched to Homepage / ARC-1..4) ────────
+        const PX_W = 320, PX_H = 180;
+        const pxCanvas = document.createElement('canvas');
+        pxCanvas.width = PX_W; pxCanvas.height = PX_H;
+        const pxCtx = pxCanvas.getContext('2d');
+        const BAYER4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+        const prologStars = Array.from({ length: 42 }, (_, i) => ({
+          x: (i * 61 + 19) % PX_W, y: 6 + ((i * 37 + 11) % 92), speed: 1.4 + (i % 4) * 0.6, phase: i * 1.1,
+        }));
+        const prologMotes = Array.from({ length: 18 }, (_, i) => ({
+          x: (i * 47 + 13) % PX_W, y: (i * 29 + 7) % PX_H, speed: 4 + (i % 5) * 1.6, phase: i * 0.7,
+        }));
+        const auraSparks = Array.from({ length: 12 }, (_, i) => ({
+          angle: (i / 12) * Math.PI * 2, radius: 26 + (i % 3) * 3, speed: i % 2 === 0 ? 0.42 : -0.34, phase: i * 0.9,
+        }));
+        let prologTypingDone = false;
+        let prologTimer = null;
+
+        function fillPrologDither(y0, y1, colorA, colorB) {
+          pxCtx.fillStyle = colorA;
+          pxCtx.fillRect(0, y0, PX_W, y1 - y0);
+          pxCtx.fillStyle = colorB;
+          const height = Math.max(1, y1 - y0);
+          for (let y = y0; y < y1; y += 1) {
+            const level = Math.floor(((y - y0) / height) * 16);
+            for (let x = 0; x < PX_W; x += 1) {
+              if (BAYER4[y & 3][x & 3] < level) pxCtx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+
+        function renderPrologBackdrop(dt) {
+          fillPrologDither(0, 52, '#16120f', '#221914');
+          fillPrologDither(52, 112, '#221914', '#33231a');
+          fillPrologDither(112, 154, '#33231a', '#4a3020');
+          fillPrologDither(154, PX_H, '#4a3020', '#241812');
+
+          for (const s of prologStars) {
+            const blink = Math.sin(elapsed * s.speed + s.phase);
+            if (blink > -0.2) {
+              pxCtx.fillStyle = blink > 0.65 ? '#f5d67b' : '#b89b6e';
+              pxCtx.fillRect(s.x, s.y, 1, 1);
+            }
+          }
+
+          pxCtx.fillStyle = '#1c1410';
+          pxCtx.fillRect(0, 160, PX_W, 20);
+          for (let start = 22; start < PX_W; start += 160) {
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(start + 18, 136, 14, 4);
+            pxCtx.fillRect(start + 12, 140, 26, 4);
+            pxCtx.fillRect(start + 4, 144, 42, 5);
+            pxCtx.fillRect(start, 149, 50, 11);
+            pxCtx.fillRect(start + 96, 132, 32, 4);
+            pxCtx.fillRect(start + 90, 136, 44, 5);
+            pxCtx.fillRect(start + 84, 141, 56, 19);
+            pxCtx.fillStyle = '#e3b64e';
+            for (let wx = 0; wx < 4; wx += 1) pxCtx.fillRect(start + 90 + wx * 12, 147, 6, 8);
+            const poleX = start + 64;
+            pxCtx.fillStyle = '#1c1410';
+            pxCtx.fillRect(poleX, 132, 2, 28);
+            const fw = Math.round(Math.sin(elapsed * 4 + start) * 1);
+            pxCtx.fillStyle = '#a8322c';
+            pxCtx.fillRect(poleX + 2, 133 + fw, 10, 3);
+            pxCtx.fillStyle = '#f2ebdc';
+            pxCtx.fillRect(poleX + 2, 136 + fw, 10, 3);
+          }
+
+          for (const m of prologMotes) {
+            if (!reducedMotion) { m.y -= m.speed * dt; if (m.y < 10) m.y = 160; }
+            const mx = Math.floor(m.x + Math.sin(elapsed + m.phase) * 2);
+            pxCtx.fillStyle = 'rgba(227, 182, 78, 0.65)';
+            pxCtx.fillRect(mx, Math.floor(m.y), 1, 1);
+          }
+
+          prologBgCtx.imageSmoothingEnabled = false;
+          prologBgCtx.drawImage(pxCanvas, 0, 0, prologBgCanvas.width, prologBgCanvas.height);
+
+          const size = prologGlowCanvas.width;
+          const half = size / 2;
+          prologGlowCtx.clearRect(0, 0, size, size);
+          const stepT = reducedMotion ? 0 : Math.floor(elapsed * 8) / 8;
+          const pulse = Math.sin(stepT * 2.2) * 1.6;
+          const innerR = 23.5, outerR = 34.5 + pulse;
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              const dist = Math.hypot(x + 0.5 - half, y + 0.5 - half);
+              if (dist > outerR) continue;
+              const norm = Math.max(0, (dist - innerR) / Math.max(1, outerR - innerR));
+              const intensity = Math.pow(1 - norm, 1.35);
+              if (intensity <= (BAYER4[y & 3][x & 3] / 16) * 0.92) continue;
+              prologGlowCtx.fillStyle = dist <= innerR + 2.8 ? '#fff3b0' : (intensity > 0.55 ? '#f2c95c' : (intensity > 0.28 ? '#d99e36' : 'rgba(227, 182, 78, 0.55)'));
+              prologGlowCtx.fillRect(x, y, 1, 1);
+            }
+          }
+          for (const s of auraSparks) {
+            const a = s.angle + stepT * s.speed;
+            const r = s.radius + Math.sin(stepT * 2.4 + s.phase) * 2.2;
+            prologGlowCtx.fillStyle = Math.sin(stepT * 3.5 + s.phase) > 0 ? '#fff7cf' : '#e3b64e';
+            prologGlowCtx.fillRect(Math.floor(half + Math.cos(a) * r), Math.floor(half + Math.sin(a) * r), 1, 1);
+          }
+        }
+
+        function revealPrologStart() {
+          prologTypingDone = true;
+          startBtn.disabled = false;
+          prologStartRow.classList.add('ready');
+        }
+
+        function finishPrologTyping() {
+          if (prologTimer) { window.clearTimeout(prologTimer); prologTimer = null; }
+          prologP1.textContent = UI.prologParagraphs[0];
+          prologP2.textContent = UI.prologParagraphs[1];
+          revealPrologStart();
+        }
+
+        function startPrologTyping() {
+          if (prologTimer) window.clearTimeout(prologTimer);
+          prologTypingDone = false;
+          startBtn.disabled = true;
+          prologStartRow.classList.remove('ready');
+          if (reducedMotion) { finishPrologTyping(); return; }
+          prologP1.textContent = '';
+          prologP2.textContent = '';
+
+          const cursor = document.createElement('span');
+          cursor.className = 'type-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+          let pIdx = 0, cIdx = 0;
+
+          function step() {
+            const full = UI.prologParagraphs[pIdx];
+            const target = pIdx === 0 ? prologP1 : prologP2;
+            cIdx += 1;
+            target.textContent = full.slice(0, cIdx);
+            target.appendChild(cursor);
+            const ch = full[cIdx - 1];
+            if (cIdx % 3 === 0 && ch !== ' ' && window.ParindraAudio && window.ParindraAudio.playTypeTick) {
+              window.ParindraAudio.playTypeTick();
+            }
+            if (cIdx < full.length) {
+              prologTimer = window.setTimeout(step, (ch === '.' || ch === ',') ? 85 : 20);
+            } else if (pIdx === 0) {
+              pIdx = 1; cIdx = 0;
+              prologTimer = window.setTimeout(step, 320);
+            } else {
+              cursor.remove();
+              prologTimer = null;
+              revealPrologStart();
+            }
+          }
+          prologTimer = window.setTimeout(step, 420);
+        }
+
+        // ── GAME STATE ────────────────────────────────────────────────────
+        // 'prologue' | 'room1' | 'door-transition' | 'room2-walk' | 'room2-grave' | 'finale' | 'the-end'
+        let phase = 'prologue';
+        let elapsed = 0;
+        let lastTime = performance.now();
+        const pressed = new Set();
+
+        // Room 1 (Surya Wirawan Honor Ceremony in Congress Hall) state
+        let badgeCollected = false;
+        let ceremonyOpen = false;
+        let presenterX = HALL_W * 0.5;
+        let doorOpenProgress = 0; // 0..1 white door smoothly glows open on center back wall
+        let whiteFlash = 0;       // 0..1 brief white flash after receiving badge
+        let doorTransTimer = 0;
+
+        // Room 2 (Memorial Pathway) state
+        let camY = 2320;
+        let shownRemembrances = new Set();
+        let remembranceOpen = false;
+        let nearGrave = false;
+        let finaleTimer = 0;
+        let tributeShown = false;
+
+        // Dr. Soetomo state
+        const player = {
+          x: 420,
+          y: 940,
+          dir: 'down',
+          moving: false,
+          frame: 0,
+          frameElapsed: 0,
+        };
+
+        // Ambient particles (sunlit dust motes in Room 1, gentle frangipani petals in Room 2, golden finale sparkles)
+        const motes = Array.from({ length: 28 }, (_, i) => ({
+          x: (i * 137) % HALL_W,
+          y: 120 + ((i * 89) % (HALL_H - 180)),
+          vx: 10 + (i % 4) * 5,
+          vy: -8 - (i % 3) * 4,
+          size: 4 + (i % 2) * 3,
+          phase: i * 0.7,
+        }));
+        const petals = Array.from({ length: 34 }, (_, i) => ({
+          x: (i * 193) % PATH_W,
+          y: (i * 211) % PATH_H,
+          vx: 16 + (i % 5) * 6,
+          vy: 28 + (i % 4) * 9,
+          size: 5 + (i % 3) * 2,
+          phase: i * 0.9,
+        }));
+        let sparkles = [];
+        let popups = [];
+
+        function spawnSparkles(x, y, count = 18, colorA = '#fff6bd', colorB = '#e3b64e') {
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+            const spd = 40 + Math.random() * 110;
+            sparkles.push({
+              x: x + (Math.random() - 0.5) * 24,
+              y: y + (Math.random() - 0.5) * 24,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 30,
+              size: 5 + Math.floor(Math.random() * 4),
+              life: 0,
+              dur: 0.7 + Math.random() * 0.4,
+              color: i % 2 === 0 ? colorA : colorB,
+            });
+          }
+        }
+
+        function startArc5() {
+          phase = 'room1';
+          badgeCollected = false;
+          ceremonyOpen = false;
+          presenterX = HALL_W * 0.5;
+          doorOpenProgress = 0;
+          whiteFlash = 0;
+          doorTransTimer = 0;
+          shownRemembrances = new Set();
+          remembranceOpen = false;
+          nearGrave = false;
+          finaleTimer = 0;
+          tributeShown = false;
+          sparkles = [];
+          popups = [];
+          pressed.clear();
+
+          // Start Dr. Soetomo at the lower-center floor facing the Surya Wirawan Scout Leader!
+          player.x = HALL_W * 0.5;
+          player.y = 1020;
+          player.dir = 'down';
+          player.moving = false;
+          player.frame = 0;
+          player.frameElapsed = 0;
+
+          prologueOverlay.classList.add('hidden');
+          theEndScreen.classList.remove('visible');
+          tributeOverlay.classList.remove('visible');
+          ceremonyDialog.classList.remove('visible');
+          gravePromptBtn.classList.add('hidden');
+          remembranceBubble.classList.remove('visible');
+          whiteVeil.style.opacity = '0';
+
+          hud.classList.remove('hidden');
+          objectiveBar.classList.remove('hidden');
+          objectiveText.textContent = UI.objBadge;
+          dpadControls.classList.remove('hidden');
+
+          if (window.ParindraAudio) {
+            if (window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
+            window.ParindraAudio.setTrack('arc5');
+          }
+        }
+
+        function completeBadgeCeremony() {
+          if (!ceremonyOpen) return;
+          ceremonyOpen = false;
+          badgeCollected = true;
+          ceremonyDialog.classList.remove('visible');
+          objectiveBar.classList.remove('hidden');
+          whiteFlash = 0.85;
+          whiteVeil.style.opacity = '0.85';
+          objectiveText.textContent = UI.objDoor;
+          spawnSparkles(HALL_W * 0.5, 860, 28);
+          popups.push({ text: UI.badgePickup, x: HALL_W * 0.5, y: 740, life: 0, dur: 2.1 });
+          if (window.ParindraAudio) {
+            if (window.ParindraAudio.playCollectSfx) window.ParindraAudio.playCollectSfx();
+          }
+        }
+
+        function enterProcessionRoom() {
+          phase = 'room2-walk';
+          pressed.clear();
+          dpadControls.classList.remove('hidden');
+          objectiveBar.classList.remove('hidden');
+          objectiveText.textContent = UI.objProcession;
+          // Place Dr. Soetomo at the bottom of the stone pathway — player walks freely upward!
+          player.x = PATH_W * 0.5;
+          player.y = 2565;
+          player.dir = 'up';
+          player.moving = false;
+          player.frame = 0;
+          player.frameElapsed = 0;
+          camY = 2340;
+          shownRemembrances = new Set();
+          remembranceOpen = false;
+          nearGrave = false;
+          sparkles = [];
+          popups = [];
+        }
+
+        function closeRemembrance() {
+          if (!remembranceOpen) return;
+          remembranceOpen = false;
+          remembranceBubble.classList.remove('visible');
+          objectiveBar.classList.remove('hidden');
+          if (window.ParindraAudio && window.ParindraAudio.playTypeTick) {
+            window.ParindraAudio.playTypeTick();
+          }
+        }
+
+        function startFinaleOrbit() {
+          if (phase !== 'room2-walk' || !nearGrave || remembranceOpen) return;
+          phase = 'finale';
+          finaleTimer = 0;
+          tributeShown = false;
+          pressed.clear();
+          player.moving = false;
+          player.dir = 'up';
+          dpadControls.classList.add('hidden');
+          gravePromptBtn.classList.add('hidden');
+          objectiveBar.classList.add('hidden');
+          remembranceBubble.classList.remove('visible');
+          if (window.ParindraAudio && window.ParindraAudio.playFinaleChord) {
+            window.ParindraAudio.playFinaleChord();
+          }
+          spawnSparkles(PATH_W * 0.5, 1140, 26);
+        }
+
+        // ── UPDATE LOOP ───────────────────────────────────────────────────
+        function update(dt) {
+          elapsed += dt;
+
+          if (phase === 'prologue') {
+            renderPrologBackdrop(dt);
+            return;
+          }
+
+          if (whiteFlash > 0) {
+            whiteFlash = Math.max(0, whiteFlash - dt * 0.85);
+            if (phase === 'room1') whiteVeil.style.opacity = whiteFlash.toFixed(3);
+          }
+
+          for (let i = sparkles.length - 1; i >= 0; i--) {
+            const sp = sparkles[i];
+            sp.life += dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            if (sp.life >= sp.dur) sparkles.splice(i, 1);
+          }
+          for (let i = popups.length - 1; i >= 0; i--) {
+            const pp = popups[i];
+            pp.life += dt;
+            pp.y -= 44 * dt;
+            if (pp.life >= pp.dur) popups.splice(i, 1);
+          }
+
+          // ── ROOM 1: BARE EMPTY CONGRESS HALL ───────────────────────────
+          if (phase === 'room1') {
+            for (const m of motes) {
+              m.x += m.vx * dt;
+              m.y += m.vy * dt;
+              if (m.x > HALL_W) m.x = 0;
+              if (m.y < 100) m.y = HALL_H - 80;
+            }
+
+            let dx = 0, dy = 0;
+            if (!ceremonyOpen) {
+              if (pressed.has('left')) dx -= 1;
+              if (pressed.has('right')) dx += 1;
+              if (pressed.has('up')) dy -= 1;
+              if (pressed.has('down')) dy += 1;
+            }
+
+            player.moving = dx !== 0 || dy !== 0;
+            if (player.moving) {
+              const len = Math.hypot(dx, dy);
+              dx /= len; dy /= len;
+              if (Math.abs(dx) >= Math.abs(dy)) player.dir = dx < 0 ? 'left' : 'right';
+              else player.dir = dy < 0 ? 'up' : 'down';
+
+              const spd = 300;
+              player.x = Math.max(190, Math.min(HALL_W - 190, player.x + dx * spd * dt));
+              player.y = Math.max(845, Math.min(1040, player.y + dy * spd * dt));
+
+              player.frameElapsed += dt;
+              if (player.frameElapsed >= 0.14) {
+                player.frameElapsed -= 0.14;
+                player.frame = (player.frame + 1) % 4;
+              }
+            } else {
+              player.frame = 0;
+              player.frameElapsed = 0;
+              if (!ceremonyOpen) player.dir = 'down'; // Stand facing screen when stopped
+            }
+
+            // Approach the Surya Wirawan Scout Leader in the center to begin the badge honor ceremony!
+            if (!badgeCollected && !ceremonyOpen && Math.hypot(player.x - presenterX, player.y - 890) < 110) {
+              ceremonyOpen = true;
+              pressed.clear();
+              player.moving = false;
+              player.dir = 'up'; // Face the Scout Leader respectfully during the ceremony!
+              objectiveBar.classList.add('hidden');
+              ceremonyDialog.classList.add('visible');
+            }
+
+            // After giving the badge, the Scout Leader steps gracefully aside saluting as the white doorway opens!
+            if (badgeCollected) {
+              presenterX += (775 - presenterX) * Math.min(1, dt * 3.8);
+              if (doorOpenProgress < 1) {
+                doorOpenProgress = Math.min(1, doorOpenProgress + dt * 0.85);
+              }
+            }
+
+            // Enter glowing white doorway on the center back wall!
+            if (badgeCollected && !ceremonyOpen && doorOpenProgress > 0.75) {
+              if (Math.abs(player.x - HALL_W * 0.5) < 94 && player.y <= 870) {
+                phase = 'door-transition';
+                doorTransTimer = 0;
+                pressed.clear();
+                player.moving = false;
+                if (window.ParindraAudio && window.ParindraAudio.playTransitionSfx) {
+                  window.ParindraAudio.playTransitionSfx();
+                }
+              }
+            }
+            return;
+          }
+
+          // ── WHITE DOOR TRANSITION INTO ROOM 2 ──────────────────────────
+          if (phase === 'door-transition') {
+            doorTransTimer += dt;
+            if (doorTransTimer < 0.9) {
+              whiteVeil.style.opacity = Math.min(1, doorTransTimer / 0.85).toFixed(3);
+            } else if (doorTransTimer < 1.25) {
+              whiteVeil.style.opacity = '1';
+              if (player.y !== 2565) enterProcessionRoom();
+            } else {
+              const fadeOut = Math.max(0, 1 - (doorTransTimer - 1.25) / 0.95);
+              whiteVeil.style.opacity = fadeOut.toFixed(3);
+              if (fadeOut <= 0) {
+                whiteVeil.style.opacity = '0';
+              }
+            }
+            return;
+          }
+
+          // ── ROOM 2: AUTOMATIC MEMORIAL PROCESSION (BOTTOM -> TOP) ──────
+          for (const pt of petals) {
+            pt.x += (pt.vx + Math.sin(elapsed * 1.4 + pt.phase) * 14) * dt;
+            pt.y += pt.vy * dt;
+            if (pt.x > PATH_W + 20) pt.x = -20;
+            if (pt.y > PATH_H + 20) pt.y = -20;
+          }
+
+          if (phase === 'room2-walk') {
+            // Smooth fade-out of white veil if still finishing transition
+            const curOp = parseFloat(whiteVeil.style.opacity || '0');
+            if (curOp > 0) whiteVeil.style.opacity = Math.max(0, curOp - dt * 1.1).toFixed(3);
+
+            // Free player walking strictly within the stone pathway (invisible walls block the lawns & crowd!)
+            let dx = 0, dy = 0;
+            if (!remembranceOpen) {
+              if (pressed.has('left')) dx -= 1;
+              if (pressed.has('right')) dx += 1;
+              if (pressed.has('up')) dy -= 1;
+              if (pressed.has('down')) dy += 1;
+            }
+
+            player.moving = dx !== 0 || dy !== 0;
+            if (player.moving) {
+              const len = Math.hypot(dx, dy);
+              dx /= len; dy /= len;
+              if (Math.abs(dx) >= Math.abs(dy)) player.dir = dx < 0 ? 'left' : 'right';
+              else player.dir = dy < 0 ? 'up' : 'down';
+
+              const walkSpeed = 200;
+              // Invisible walls strictly confining Dr. Soetomo to the central stone pathway (x: 625..887, y: 1355..2625)
+              player.x = Math.max(625, Math.min(887, player.x + dx * walkSpeed * dt));
+              player.y = Math.max(1355, Math.min(2625, player.y + dy * walkSpeed * dt));
+
+              player.frameElapsed += dt;
+              if (player.frameElapsed >= 0.15) {
+                player.frameElapsed -= 0.15;
+                player.frame = (player.frame + 1) % 4;
+              }
+            } else {
+              player.frame = 0;
+              player.frameElapsed = 0;
+            }
+
+            // Soft ethereal white luminous particles drifting peacefully out of Dr. Soetomo!
+            if (Math.random() < dt * (player.moving ? 16 : 8)) {
+              sparkles.push({
+                x: player.x + (Math.random() - 0.5) * 62,
+                y: player.y - 32 - Math.random() * 105,
+                vx: (Math.random() - 0.5) * 28,
+                vy: -22 - Math.random() * 34,
+                size: 4 + Math.floor(Math.random() * 4),
+                life: 0,
+                dur: 1.05 + Math.random() * 0.55,
+                color: Math.random() < 0.7 ? '#ffffff' : '#fff7dc',
+              });
+            }
+
+            // Trigger each remembrance speech box ONCE by distance — pauses player until they press E!
+            if (!remembranceOpen) {
+              for (let i = 0; i < UI.remembrances.length; i++) {
+                const rem = UI.remembrances[i];
+                if (!shownRemembrances.has(i) && player.y <= rem.y) {
+                  shownRemembrances.add(i);
+                  remembranceOpen = true;
+                  pressed.clear();
+                  player.moving = false;
+                  objectiveBar.classList.add('hidden');
+                  remembranceSpeaker.textContent = rem.speaker;
+                  remembranceTag.textContent = rem.tag;
+                  remembranceText.textContent = rem.text;
+                  remembranceBubble.classList.remove('left', 'right');
+                  remembranceBubble.classList.add(rem.side, 'visible');
+                  break;
+                }
+              }
+            }
+
+            // Smooth camera follows Dr. Soetomo up and down the pathway
+            const targetCamY = Math.max(1040, player.y - 160);
+            camY += (targetCamY - camY) * Math.min(1, dt * 4.2);
+
+            // Show "Press E to Remember" when standing in front of Makam dr. Soetomo!
+            nearGrave = player.y <= 1425 && !remembranceOpen;
+            gravePromptBtn.classList.toggle('hidden', !nearGrave);
+            return;
+          }
+
+          // ── GRAND FINALE: 5 ITEMS ORBITING -> TRIBUTE TEXT -> PURE WHITE -> THE END ──
+          if (phase === 'finale') {
+            finaleTimer += dt;
+            camY += (1010 - camY) * Math.min(1, dt * 2.2);
+
+            // Continuous rising warm golden sparkles around the 5 orbiting items
+            if (finaleTimer < 9.5 && Math.random() < dt * 26) {
+              const ang = Math.random() * Math.PI * 2;
+              const rad = 110 + Math.random() * 110;
+              sparkles.push({
+                x: PATH_W * 0.5 + Math.cos(ang) * rad,
+                y: 1125 + Math.sin(ang) * rad * 0.68,
+                vx: (Math.random() - 0.5) * 40,
+                vy: -35 - Math.random() * 55,
+                size: 5 + Math.floor(Math.random() * 5),
+                life: 0,
+                dur: 0.9 + Math.random() * 0.4,
+                color: Math.random() < 0.5 ? '#ffffff' : '#f6d573',
+              });
+            }
+
+            // At 3.6s: Fade in the moving tribute text right before the screen swells to white!
+            if (finaleTimer >= 3.6 && !tributeShown) {
+              tributeShown = true;
+              tributeOverlay.classList.add('visible');
+            }
+
+            // Gently brighten the warm white glow behind the tribute text (3.6s -> 8.8s),
+            // then swell fully to pure white (8.8s -> 11.2s) -> THE END!
+            if (finaleTimer >= 8.8) {
+              tributeOverlay.classList.remove('visible');
+              const whiteT = Math.min(1, (finaleTimer - 8.8) / 2.2);
+              whiteVeil.style.opacity = whiteT.toFixed(3);
+              if (finaleTimer >= 11.4) {
+                phase = 'the-end';
+                theEndScreen.classList.add('visible');
+              }
+            } else if (finaleTimer >= 2.2) {
+              const glowT = Math.min(0.45, ((finaleTimer - 2.2) / 6.6) * 0.45);
+              whiteVeil.style.opacity = glowT.toFixed(3);
+            }
+            return;
+          }
+        }
+
+        // ── DRAW LOOP ─────────────────────────────────────────────────────
+        function drawPlayerSprite(wx, wy, heightPx, forceIdleDown = false) {
+          if (!isReady(walkImg)) return;
+          const useDir = (forceIdleDown && !player.moving) ? 'down' : player.dir;
+          const anim = ANIMATION[useDir] || ANIMATION.down;
+          // In drsoetomo_char.png, Row 3 (up) col 1 is the true standing-still pose (feet together, arms down)!
+          const idleFrame = useDir === 'up' ? 1 : 0;
+          const frameIdx = player.moving ? anim.frames[player.frame % anim.frames.length] : idleFrame;
+          const drawW = Math.round((CELL.width / CELL.height) * heightPx);
+          const shoeOffset = anim.row <= 1 ? Math.round(heightPx * 0.038) : 0;
+
+          // Unified grounded foot shadow right beneath Dr. Soetomo's shoes
+          window.ParindraPlayer.drawGroundShadow(ctx, wx, wy, heightPx, 0);
+
+          ctx.save();
+          ctx.translate(Math.round(wx), Math.round(wy));
+          if (player.moving && anim.flip) ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            walkImg,
+            frameIdx * CELL.width, anim.row * CELL.height, CELL.width, CELL.height,
+            Math.round(-drawW * 0.5), -heightPx + shoeOffset, drawW, heightPx
+          );
+          ctx.restore();
+        }
+
+        function draw() {
+          const cw = canvas.width;
+          const ch = canvas.height;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#14100d';
+          ctx.fillRect(0, 0, cw, ch);
+
+          if (phase === 'prologue' || phase === 'the-end') return;
+
+          // ── RENDER ROOM 1: BARE EMPTY CONGRESS HALL ────────────────────
+          if (phase === 'room1' || (phase === 'door-transition' && doorTransTimer < 1.05)) {
+            const scale = Math.max(cw / HALL_W, ch / HALL_H);
+            const offX = (cw - HALL_W * scale) * 0.5;
+            const offY = (ch - HALL_H * scale) * 0.5;
+
+            ctx.save();
+            ctx.translate(offX, offY);
+            ctx.scale(scale, scale);
+
+            if (isReady(hallImg)) {
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(hallImg, 0, 0, HALL_W, HALL_H);
+            }
+
+            // Glowing White Doorway opening on the center back wall after badge pickup!
+            if (doorOpenProgress > 0) {
+              const dw = Math.round(138 * Math.min(1, doorOpenProgress * 1.15));
+              const dh = 264;
+              const dx = Math.round(HALL_W * 0.5 - dw * 0.5);
+              const dy = 830 - dh;
+
+              // Warm light spilling onto the wooden floor
+              const floorGrad = ctx.createRadialGradient(HALL_W * 0.5, 835, 16, HALL_W * 0.5, 895, 220);
+              floorGrad.addColorStop(0, `rgba(255, 252, 240, ${(0.68 * doorOpenProgress).toFixed(2)})`);
+              floorGrad.addColorStop(1, 'rgba(255, 252, 240, 0)');
+              ctx.fillStyle = floorGrad;
+              ctx.beginPath();
+              ctx.ellipse(HALL_W * 0.5, 875, 210, 72, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Outer radiant doorway aura
+              const aura = ctx.createRadialGradient(HALL_W * 0.5, dy + dh * 0.5, 30, HALL_W * 0.5, dy + dh * 0.5, 210);
+              aura.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * doorOpenProgress).toFixed(2)})`);
+              aura.addColorStop(0.55, `rgba(255, 246, 210, ${(0.42 * doorOpenProgress).toFixed(2)})`);
+              aura.addColorStop(1, 'rgba(255, 246, 210, 0)');
+              ctx.fillStyle = aura;
+              ctx.fillRect(HALL_W * 0.5 - 220, dy - 60, 440, dh + 120);
+
+              // Crisp arched/framed pure white doorway
+              ctx.fillStyle = '#fff9eb';
+              ctx.fillRect(dx - 6, dy - 6, dw + 12, dh + 6);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(dx, dy, dw, dh);
+
+              if (doorOpenProgress >= 0.85) {
+                const bob = Math.sin(elapsed * 4.2) * 5;
+                ctx.font = '700 22px "PixelOperator", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#1d1b18';
+                ctx.fillText(UI.doorHint, HALL_W * 0.5 + 2, dy - 22 + bob + 2);
+                ctx.fillStyle = '#fff7cf';
+                ctx.fillText(UI.doorHint, HALL_W * 0.5, dy - 22 + bob);
+              }
+            }
+
+            // Depth-sorted Room 1 Ceremony: Surya Wirawan honor guard (left & right), Scout Leader presenter, and Dr. Soetomo!
+            const hallDrawables = [];
+            for (const sc of HALL_SCOUTS) hallDrawables.push({ sortY: sc.y, kind: 'hallScout', sc });
+            hallDrawables.push({ sortY: 888, kind: 'presenter' });
+            hallDrawables.push({ sortY: player.y, kind: 'player' });
+            hallDrawables.sort((a, b) => a.sortY - b.sortY);
+
+            for (const item of hallDrawables) {
+              if (item.kind === 'player') {
+                drawPlayerSprite(player.x, player.y, 256, !ceremonyOpen);
+              } else if (item.kind === 'hallScout') {
+                if (!isReady(scoutImg)) continue;
+                const sc = item.sc;
+                const h = 252;
+                const w = Math.round((sc.rect.w / sc.rect.h) * h);
+                window.ParindraPlayer.drawGroundShadow(ctx, sc.x, sc.y, h, 0);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(scoutImg, sc.rect.x, sc.rect.y, sc.rect.w, sc.rect.h, Math.round(sc.x - w * 0.5), Math.round(sc.y - h), w, h);
+              } else if (item.kind === 'presenter') {
+                if (!isReady(presenterImg)) continue;
+                const fr = PRESENTER_FRAMES[badgeCollected ? 1 : 0];
+                const h = 258;
+                const w = Math.round((fr.w / fr.h) * h);
+                const py = 888;
+                window.ParindraPlayer.drawGroundShadow(ctx, presenterX, py, h, 0);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(presenterImg, fr.x, fr.y, fr.w, fr.h, Math.round(presenterX - w * 0.5), Math.round(py - h), w, h);
+
+                // Gentle bobbing golden "!" marker above the Scout Leader before the ceremony!
+                if (!badgeCollected && !ceremonyOpen) {
+                  const bob = Math.sin(elapsed * 4.2) * 6;
+                  const mx = Math.round(presenterX);
+                  const my = Math.round(py - h - 22 + bob);
+                  ctx.fillStyle = '#1d1b18';
+                  ctx.fillRect(mx - 14, my - 16, 28, 30);
+                  ctx.fillStyle = '#f6d573';
+                  ctx.fillRect(mx - 11, my - 13, 22, 24);
+                  ctx.fillStyle = '#8f2d2a';
+                  ctx.font = '700 22px "PixelOperator", monospace';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText('!', mx, my);
+                }
+              }
+            }
+
+            // Sunlit drifting dust motes
+            for (const m of motes) {
+              const al = 0.28 + Math.sin(elapsed * 2 + m.phase) * 0.16;
+              ctx.fillStyle = `rgba(255, 243, 198, ${al.toFixed(2)})`;
+              ctx.fillRect(Math.round(m.x), Math.round(m.y), m.size, m.size);
+            }
+
+            // Sparkles & floating pickup text
+            for (const sp of sparkles) {
+              const al = Math.max(0, 1 - sp.life / sp.dur);
+              ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = sp.color;
+              ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+              ctx.restore();
+            }
+            for (const pp of popups) {
+              const al = Math.max(0, 1 - pp.life / pp.dur);
+              ctx.save(); ctx.globalAlpha = al;
+              ctx.font = '700 28px "PixelOperator", monospace';
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#1d1b18'; ctx.fillText(pp.text, pp.x + 2, pp.y + 2);
+              ctx.fillStyle = '#f6d573'; ctx.fillText(pp.text, pp.x, pp.y);
+              ctx.restore();
+            }
+
+            ctx.restore();
+            return;
+          }
+
+          // ── RENDER ROOM 2: MEMORIAL PATHWAY & MAKAM DR. SOETOMO ────────
+          // Fit the 1512px-wide courtyard cleanly across viewport width with comfortable vertical framing!
+          const scale = Math.max(cw / PATH_W, ch / 1380);
+          const halfViewH = (ch / scale) * 0.5;
+          const clampedCamY = Math.max(halfViewH, Math.min(PATH_H - halfViewH, camY));
+
+          ctx.save();
+          ctx.translate(cw * 0.5, ch * 0.5);
+          ctx.scale(scale, scale);
+          ctx.translate(-PATH_W * 0.5, -clampedCamY);
+
+          if (isReady(pathImg)) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(pathImg, 0, 0, PATH_W, PATH_H);
+          }
+
+          // Depth-sorted Parindra members, Surya Wirawan scouts, and Dr. Soetomo!
+          const drawables = [];
+          for (const n of PATH_NPCS) drawables.push({ sortY: n.y, kind: 'npc', npc: n });
+          drawables.push({ sortY: player.y, kind: 'player' });
+          drawables.sort((a, b) => a.sortY - b.sortY);
+
+          for (const item of drawables) {
+            if (item.kind === 'player') {
+              drawPlayerSprite(player.x, player.y, 166, false);
+            } else {
+              if (!isReady(grievingImg)) continue;
+              const n = item.npc;
+              const ch = n.char;
+              // Tight exact character crop so every mourner's shoes rest flush on their ground shadow!
+              const h = Math.round((ch.h / 489) * 164);
+              const w = Math.round((ch.w / ch.h) * h);
+              // Flip horizontally whenever natural facing doesn't face inward toward the pathway!
+              const wantFace = n.side === 'left' ? 'right' : 'left';
+              const flipX = ch.faces !== wantFace;
+
+              window.ParindraPlayer.drawGroundShadow(ctx, n.x, n.y, h, 0);
+
+              ctx.save();
+              ctx.translate(Math.round(n.x), Math.round(n.y));
+              if (flipX) ctx.scale(-1, 1);
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(grievingImg, ch.x, ch.y, ch.w, ch.h, Math.round(-w * 0.5), -h, w, h);
+              ctx.restore();
+            }
+          }
+
+          // Gentle floating white & soft-yellow frangipani petals
+          for (const pt of petals) {
+            ctx.fillStyle = pt.size > 6 ? 'rgba(255, 252, 240, 0.85)' : 'rgba(246, 226, 152, 0.8)';
+            ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+          }
+
+          // ── GRAND FINALE: ALL 5 COLLECTED ITEMS LIT UP & ORBITING IN A CIRCLE! ──
+          if (phase === 'finale') {
+            const centerX = PATH_W * 0.5;
+            const centerY = 1130; // Centered gracefully over Makam dr. Soetomo & Dr. Soetomo
+            const riseT = Math.min(1, finaleTimer / 1.4);
+            const easeRise = 1 - Math.pow(1 - riseT, 3);
+            const orbitRadius = (65 + 135 * easeRise) + Math.max(0, finaleTimer - 4.5) * 14;
+            const orbitAngle = finaleTimer * (0.85 + Math.min(1.8, finaleTimer * 0.16));
+
+            // Expanding golden-white radiant aura from the grave center
+            const auraR = 140 + finaleTimer * 58;
+            const auraAlpha = Math.min(0.82, 0.25 + finaleTimer * 0.08);
+            const aura = ctx.createRadialGradient(centerX, centerY, 18, centerX, centerY, auraR);
+            aura.addColorStop(0, `rgba(255, 255, 242, ${auraAlpha.toFixed(2)})`);
+            aura.addColorStop(0.5, `rgba(246, 213, 115, ${(auraAlpha * 0.45).toFixed(2)})`);
+            aura.addColorStop(1, 'rgba(255, 245, 200, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, auraR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Luminous connecting ring behind the 5 orbiting items
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 244, 190, ${(0.55 * easeRise).toFixed(2)})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY, orbitRadius, orbitRadius * 0.62, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Draw all 5 glowing artifacts orbiting smoothly in a circle!
+            FIVE_ITEMS.forEach((it, idx) => {
+              const ang = orbitAngle + (idx / FIVE_ITEMS.length) * Math.PI * 2;
+              const ix = centerX + Math.cos(ang) * orbitRadius;
+              const iy = centerY + Math.sin(ang) * orbitRadius * 0.62 - 32 * easeRise;
+              const itemSize = Math.round(74 * (0.4 + 0.6 * easeRise));
+
+              // Individual golden halo behind each item
+              const g = ctx.createRadialGradient(ix, iy, 6, ix, iy, itemSize * 0.95);
+              g.addColorStop(0, 'rgba(255, 252, 224, 0.92)');
+              g.addColorStop(0.55, 'rgba(242, 201, 92, 0.45)');
+              g.addColorStop(1, 'rgba(242, 201, 92, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(ix, iy, itemSize * 0.95, 0, Math.PI * 2);
+              ctx.fill();
+
+              const itImg = it.getImg ? it.getImg() : it.img;
+              if (isReady(itImg)) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(itImg, Math.round(ix - itemSize * 0.5), Math.round(iy - itemSize * 0.5), itemSize, itemSize);
+              }
+            });
+          }
+
+          // Golden sparkles
+          for (const sp of sparkles) {
+            const al = Math.max(0, 1 - sp.life / sp.dur);
+            ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = sp.color;
+            ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          prologBgCanvas.width = window.innerWidth;
+          prologBgCanvas.height = window.innerHeight;
+        }
+
+        function loop(now) {
+          const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+          lastTime = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        // ── INPUTS ────────────────────────────────────────────────────────
+        prologCard.addEventListener('click', () => {
+          if (phase === 'prologue' && !prologTypingDone) finishPrologTyping();
+        });
+        startBtn.addEventListener('click', () => {
+          if (prologTypingDone) startArc5();
+          else finishPrologTyping();
+        });
+        gravePromptBtn.addEventListener('click', startFinaleOrbit);
+        ceremonyBtn.addEventListener('click', completeBadgeCeremony);
+        remembranceNextBtn.addEventListener('click', closeRemembrance);
+
+        dpadButtons.forEach((btn) => {
+          const dir = btn.dataset.direction;
+          const down = (e) => { e.preventDefault(); if (phase === 'room1' || phase === 'room2-walk') { pressed.add(dir); btn.classList.add('active'); } };
+          const up = () => { pressed.delete(dir); btn.classList.remove('active'); };
+          btn.addEventListener('pointerdown', down);
+          btn.addEventListener('pointerup', up);
+          btn.addEventListener('pointerleave', up);
+          btn.addEventListener('pointercancel', up);
+        });
+
+        window.addEventListener('keydown', (event) => {
+          const k = event.key.toLowerCase();
+          if (phase === 'prologue') {
+            if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
+              event.preventDefault();
+              if (!prologTypingDone) finishPrologTyping();
+              else startArc5();
+            }
+            return;
+          }
+          if (phase === 'room2-walk') {
+            if (remembranceOpen) {
+              if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
+                event.preventDefault();
+                closeRemembrance();
+              }
+              return;
+            }
+            if (nearGrave && (k === 'e' || event.key === 'Enter')) {
+              event.preventDefault();
+              startFinaleOrbit();
+              return;
+            }
+            const dir = keyMap[event.key];
+            if (dir) {
+              event.preventDefault();
+              pressed.add(dir);
+            }
+          }
+          if (phase === 'room1') {
+            if (ceremonyOpen) {
+              if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
+                event.preventDefault();
+                completeBadgeCeremony();
+              }
+              return;
+            }
+            const dir = keyMap[event.key];
+            if (dir) {
+              event.preventDefault();
+              pressed.add(dir);
+            }
+          }
+          if (k === 'f') {
+            event.preventDefault();
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else document.documentElement.requestFullscreen().catch(() => {});
+          }
+        });
+
+        window.addEventListener('keyup', (event) => {
+          const dir = keyMap[event.key];
+          if (dir) {
+            event.preventDefault();
+            pressed.delete(dir);
+          }
+        });
+
+        window.addEventListener('blur', () => pressed.clear());
+        window.addEventListener('resize', resize);
+
+        inventory.mount({ assetPrefix: ASSETS });
+        if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
+        if (window.ParindraAudio) window.ParindraAudio.start('prologue');
+        resize();
+        startPrologTyping();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
