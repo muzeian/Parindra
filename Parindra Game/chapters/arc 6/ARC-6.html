@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parindra — Sertifikat Penyelesaian (Arc 6)</title>
+    <style>
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "PixelOperator";
+        src: url("../../assets/fonts/PixelOperator-Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      * { box-sizing: border-box; }
+
+      :root {
+        --ink: #1d1b18;
+        --paper: #f7f1e3;
+        --gold: #e3b64e;
+        --gold-dark: #a67c2e;
+        --crimson: #8f2d2a;
+        --muted: #5c4b39;
+      }
+
+      html, body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        background: #17120e;
+        color: var(--ink);
+        font-family: "PixelOperator", "Courier New", monospace;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: clamp(14px, 2.5vw, 28px);
+        background-image:
+          radial-gradient(circle at 50% 18%, rgba(227, 182, 78, 0.16), transparent 58%),
+          repeating-linear-gradient(0deg, rgba(255, 245, 220, 0.025) 0 2px, transparent 2px 6px);
+      }
+
+      /* ── A5 LANDSCAPE CERTIFICATE (210mm x 148mm) ───────────────────── */
+      .certificate-stage {
+        width: min(860px, 95vw);
+        aspect-ratio: 210 / 148;
+        background: var(--paper);
+        border: 5px solid var(--ink);
+        box-shadow:
+          0 0 0 4px var(--gold),
+          0 0 0 8px var(--ink),
+          0 16px 42px rgba(0, 0, 0, 0.65);
+        padding: clamp(12px, 2vw, 20px);
+        position: relative;
+        display: flex;
+      }
+
+      .cert-inner {
+        flex: 1;
+        border: 3px solid var(--ink);
+        outline: 2px dashed var(--gold-dark);
+        outline-offset: -8px;
+        background: linear-gradient(180deg, #fffcf2 0%, #f1e6cd 100%);
+        padding: clamp(14px, 2.2vw, 24px) clamp(18px, 2.8vw, 30px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .corner {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: var(--crimson);
+        border: 2px solid var(--ink);
+      }
+      .corner.tl { top: 8px; left: 8px; }
+      .corner.tr { top: 8px; right: 8px; }
+      .corner.bl { bottom: 8px; left: 8px; }
+      .corner.br { bottom: 8px; right: 8px; }
+
+      /* Simple Header: Parindra Logo ONLY + Title */
+      .cert-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(12px, 2vw, 20px);
+        border-bottom: 3px solid var(--ink);
+        padding-bottom: clamp(8px, 1.2vw, 12px);
+      }
+      .cert-logo {
+        width: clamp(50px, 6.8vw, 68px);
+        height: clamp(50px, 6.8vw, 68px);
+        object-fit: contain;
+        image-rendering: pixelated;
+        flex-shrink: 0;
+      }
+      .cert-title {
+        margin: 0;
+        font-size: clamp(24px, 3.5vw, 38px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+        line-height: 1.05;
+      }
+
+      /* Clean Middle Section: Big Selfie Frame + Concise Text */
+      .cert-body {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: clamp(16px, 2.8vw, 30px);
+        align-items: center;
+        margin: clamp(8px, 1.4vw, 14px) 0;
+        flex: 1;
+      }
+
+      .photo-frame {
+        width: 100%;
+        max-width: 320px;
+        aspect-ratio: 4 / 3;
+        justify-self: center;
+        background: #231d18;
+        border: 4px solid var(--ink);
+        box-shadow: 0 0 0 3px var(--gold), 5px 5px 0 rgba(29, 27, 24, 0.35);
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+      #cameraVideo, #photoCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #cameraVideo { transform: scaleX(-1); }
+      #photoCanvas { display: none; }
+      #photoCanvas.captured { display: block; }
+      #cameraVideo.hidden { display: none; }
+
+      .camera-placeholder {
+        position: relative;
+        z-index: 2;
+        padding: 12px;
+        text-align: center;
+        color: #f0e4cc;
+        font-size: clamp(13px, 1.5vw, 16px);
+        line-height: 1.4;
+      }
+      .camera-placeholder.hidden { display: none; }
+
+      .shutter-flash {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .shutter-flash.flash { opacity: 0.95; transition: none; }
+
+      .cert-info {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 1.6vw, 16px);
+        text-align: left;
+      }
+      .cert-desc {
+        margin: 0;
+        font-size: clamp(18px, 2.2vw, 24px);
+        line-height: 1.45;
+        color: var(--ink);
+      }
+      .cert-date {
+        margin: 0;
+        font-size: clamp(15px, 1.7vw, 19px);
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+
+      /* Footer: BIGGER 5 Items + BIGGER Museum dr. Soetomo */
+      .cert-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        border-top: 3px solid var(--ink);
+        padding-top: clamp(8px, 1.3vw, 12px);
+      }
+      .artifacts-row {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 1.4vw, 14px);
+      }
+      .artifact-badge {
+        width: clamp(50px, 6.8vw, 66px);
+        height: clamp(50px, 6.8vw, 66px);
+        background: #fffaf0;
+        border: 3px solid var(--ink);
+        display: grid;
+        place-items: center;
+        padding: 4px;
+      }
+      .artifact-badge img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      .cert-sign {
+        text-align: right;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+      .cert-sign strong {
+        display: block;
+        font-size: clamp(20px, 2.7vw, 28px);
+        color: var(--crimson);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .cert-sign span {
+        font-size: clamp(13px, 1.5vw, 16px);
+        color: var(--muted);
+      }
+
+      /* ── TWO ACTION BUTTONS ONLY (Take Picture & Print) ─────────────── */
+      .booth-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .booth-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 28px;
+        border: 4px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "PixelOperator", monospace;
+        font-size: clamp(18px, 2.2vw, 23px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow: 0 5px 0 var(--ink);
+        cursor: pointer;
+        user-select: none;
+      }
+      .booth-btn.camera { background: var(--gold); }
+      .booth-btn.print { background: var(--crimson); color: #fff8ea; }
+      .booth-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+      .booth-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+      /* ── PRINT STYLES: CLEAN A5 LANDSCAPE CERTIFICATE ONLY ──────────── */
+      @page {
+        size: A5 landscape;
+        margin: 0;
+      }
+      @media print {
+        html, body {
+          width: 210mm;
+          height: 148mm;
+          margin: 0;
+          padding: 0;
+          background: #ffffff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .booth-actions {
+          display: none !important;
+        }
+        .certificate-stage {
+          width: 210mm !important;
+          height: 148mm !important;
+          max-width: none !important;
+          aspect-ratio: auto !important;
+          box-shadow: none !important;
+          border: 4px solid #1d1b18 !important;
+          padding: 6mm !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- A5 LANDSCAPE CERTIFICATE -->
+    <main class="certificate-stage" id="certificateStage" aria-label="Sertifikat Penyelesaian Tapak Tilas Parindra">
+      <div class="cert-inner">
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+
+        <div class="cert-header">
+          <img class="cert-logo" src="../Homepage/Logo%20Parindra.png" alt="Logo Parindra" />
+          <h1 class="cert-title" id="certTitle">SERTIFIKAT PENYELESAIAN</h1>
+        </div>
+
+        <div class="cert-body">
+          <div class="photo-frame" id="photoFrame">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="photoCanvas"></canvas>
+            <div class="camera-placeholder" id="cameraPlaceholder">Menyiapkan kamera...</div>
+            <div class="shutter-flash" id="shutterFlash"></div>
+          </div>
+
+          <div class="cert-info">
+            <p class="cert-desc" id="certDesc">
+              Telah menyelesaikan perjalanan sejarah Tapak Tilas Parindra bersama dr. Soetomo (1935 – 1938).
+            </p>
+            <p class="cert-date" id="certDate">Surabaya</p>
+          </div>
+        </div>
+
+        <div class="cert-footer">
+          <div class="artifacts-row" aria-label="5 Artefak Perjalanan">
+            <div class="artifact-badge" title="Arc 1 · Foto Kongres Fusi">
+              <img src="../arc%201/photo-item.png" alt="Foto Kongres Fusi" />
+            </div>
+            <div class="artifact-badge" title="Arc 2 · Corong Rapat Akbar">
+              <img src="../arc%202/Corong.png" alt="Corong Rapat Akbar" />
+            </div>
+            <div class="artifact-badge" title="Arc 3 · Surat Diplomatik">
+              <img src="../arc%203/map-scroll.png" alt="Surat Diplomatik" />
+            </div>
+            <div class="artifact-badge" title="Arc 4 · Koran Soeara Oemoem">
+              <img src="../arc%204/koran.png" alt="Koran Soeara Oemoem" />
+            </div>
+            <div class="artifact-badge" title="Arc 5 · Lencana Surya Wirawan">
+              <img src="../arc%205/surya-wirawan-badge.png" alt="Lencana Surya Wirawan" />
+            </div>
+          </div>
+          <div class="cert-sign">
+            <strong id="signTitle">MUSEUM DR. SOETOMO</strong>
+            <span id="signSub">Surabaya</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TWO BUTTONS ONLY: TAKE PICTURE & PRINT (PRINT RESTARTS GAME AUTOMATICALLY!) -->
+    <div class="booth-actions">
+      <button class="booth-btn camera" id="takePhotoBtn" type="button">📷 AMBIL FOTO</button>
+      <button class="booth-btn print" id="printBtn" type="button">🖨️ CETAK SERTIFIKAT</button>
+    </div>
+
+    <script src="../../js/i18n.js"></script>
+    <script src="../../js/chiptune-audio.js"></script>
+    <script src="../../js/pixel-transition.js"></script>
+    <script>
+      (() => {
+        'use strict';
+
+        const i18n = window.ParindraI18n;
+        const isEn = i18n ? i18n.getLang() === 'en' : false;
+
+        const UI = isEn ? {
+          pageTitle: 'Parindra — Completion Certificate (Arc 6)',
+          title: 'CERTIFICATE OF COMPLETION',
+          desc: 'Has completed the historical journey of Tapak Tilas Parindra with dr. Soetomo (1935 – 1938).',
+          takePhoto: '📷 TAKE PICTURE',
+          retakePhoto: '🔄 RETAKE PICTURE',
+          printBtn: '🖨️ PRINT CERTIFICATE',
+          camWaiting: 'Starting camera...',
+          camUnavailable: 'Camera unavailable.\nYou can still print your certificate.',
+        } : {
+          pageTitle: 'Parindra — Sertifikat Penyelesaian (Arc 6)',
+          title: 'SERTIFIKAT PENYELESAIAN',
+          desc: 'Telah menyelesaikan perjalanan sejarah Tapak Tilas Parindra bersama dr. Soetomo (1935 – 1938).',
+          takePhoto: '📷 AMBIL FOTO',
+          retakePhoto: '🔄 ULANGI FOTO',
+          printBtn: '🖨️ CETAK SERTIFIKAT',
+          camWaiting: 'Menyiapkan kamera...',
+          camUnavailable: 'Kamera tidak terdeteksi.\nAnda tetap dapat mencetak sertifikat.',
+        };
+
+        document.title = UI.pageTitle;
+        document.getElementById('certTitle').textContent = UI.title;
+        document.getElementById('certDesc').textContent = UI.desc;
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString(isEn ? 'en-GB' : 'id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+        document.getElementById('certDate').textContent = `Surabaya, ${dateStr}`;
+
+        const video = document.getElementById('cameraVideo');
+        const photoCanvas = document.getElementById('photoCanvas');
+        const photoCtx = photoCanvas.getContext('2d');
+        const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+        const shutterFlash = document.getElementById('shutterFlash');
+        const takePhotoBtn = document.getElementById('takePhotoBtn');
+        const printBtn = document.getElementById('printBtn');
+
+        takePhotoBtn.textContent = UI.takePhoto;
+        printBtn.textContent = UI.printBtn;
+        cameraPlaceholder.textContent = UI.camWaiting;
+
+        let stream = null;
+        let hasPhoto = false;
+        let cameraReady = false;
+        let printTriggered = false;
+
+        async function initCamera() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            cameraPlaceholder.textContent = UI.camUnavailable;
+            takePhotoBtn.disabled = true;
+            return;
+          }
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
+              audio: false,
+            });
+            video.srcObject = stream;
+            video.addEventListener('loadedmetadata', () => {
+              cameraReady = true;
+              cameraPlaceholder.classList.add('hidden');
+            }, { once: true });
+          } catch {
+            cameraPlaceholder.textContent = UI.camUnavailable;
+            takePhotoBtn.disabled = true;
+          }
+        }
+
+        function captureOrRetake() {
+          if (!cameraReady) return;
+          if (!hasPhoto) {
+            const w = video.videoWidth || 640;
+            const h = video.videoHeight || 480;
+            photoCanvas.width = w;
+            photoCanvas.height = h;
+            photoCtx.save();
+            photoCtx.translate(w, 0);
+            photoCtx.scale(-1, 1);
+            photoCtx.drawImage(video, 0, 0, w, h);
+            photoCtx.restore();
+
+            hasPhoto = true;
+            photoCanvas.classList.add('captured');
+            video.classList.add('hidden');
+            takePhotoBtn.textContent = UI.retakePhoto;
+
+            shutterFlash.classList.add('flash');
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => shutterFlash.classList.remove('flash'));
+            });
+            if (window.ParindraAudio && window.ParindraAudio.playCollectSfx) {
+              window.ParindraAudio.playCollectSfx();
+            }
+          } else {
+            hasPhoto = false;
+            photoCanvas.classList.remove('captured');
+            video.classList.remove('hidden');
+            takePhotoBtn.textContent = UI.takePhoto;
+            if (window.ParindraAudio && window.ParindraAudio.playTypeTick) {
+              window.ParindraAudio.playTypeTick();
+            }
+          }
+        }
+
+        function restartToStartMenu() {
+          if (stream) {
+            stream.getTracks().forEach((t) => t.stop());
+            stream = null;
+          }
+          if (window.ParindraTransition && window.ParindraTransition.navigate) {
+            window.ParindraTransition.navigate('../Homepage/index.html');
+          } else {
+            window.location.href = '../Homepage/index.html';
+          }
+        }
+
+        function handlePrint() {
+          if (printTriggered) return;
+          printTriggered = true;
+          printBtn.disabled = true;
+          takePhotoBtn.disabled = true;
+
+          if (cameraReady && !hasPhoto) {
+            captureOrRetake();
+          }
+
+          let restarted = false;
+          const finishAndRestart = () => {
+            if (restarted) return;
+            restarted = true;
+            window.setTimeout(restartToStartMenu, 350);
+          };
+
+          window.addEventListener('afterprint', finishAndRestart, { once: true });
+          window.print();
+          window.setTimeout(finishAndRestart, 900);
+        }
+
+        takePhotoBtn.addEventListener('click', captureOrRetake);
+        printBtn.addEventListener('click', handlePrint);
+
+        if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
+        if (window.ParindraAudio) window.ParindraAudio.start('arc5');
+        initCamera();
+      })();
+    </script>
+  </body>
+</html>
