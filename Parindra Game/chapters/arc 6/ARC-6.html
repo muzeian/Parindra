@@ -271,6 +271,73 @@
       .booth-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
       .booth-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
+      /* ── PRINTING IN PROGRESS OVERLAY (screen only — never printed!) ── */
+      .printing-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9000;
+        background: rgba(20, 15, 11, 0.92);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .printing-overlay.visible { display: flex; }
+      .printing-card {
+        width: min(520px, 92vw);
+        background: var(--paper);
+        border: 5px solid var(--ink);
+        box-shadow: 0 0 0 4px var(--gold), 0 12px 36px rgba(0, 0, 0, 0.7);
+        padding: 28px 32px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .printing-icon {
+        width: 68px;
+        height: 68px;
+        object-fit: contain;
+        image-rendering: pixelated;
+        animation: printPulse 1.1s ease-in-out infinite;
+      }
+      .printing-title {
+        margin: 0;
+        font-size: clamp(22px, 3vw, 30px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--crimson);
+      }
+      .printing-sub {
+        margin: 0;
+        font-size: clamp(16px, 2vw, 20px);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      .printing-bar {
+        width: 100%;
+        height: 14px;
+        border: 3px solid var(--ink);
+        background: #dfd3b8;
+        overflow: hidden;
+      }
+      .printing-bar-fill {
+        width: 45%;
+        height: 100%;
+        background: var(--gold);
+        animation: printSlide 1.2s ease-in-out infinite;
+      }
+      @keyframes printPulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes printSlide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(250%); }
+      }
+
       /* ── PRINT STYLES: CLEAN A5 LANDSCAPE CERTIFICATE ONLY ──────────── */
       @page {
         size: A5 landscape;
@@ -286,7 +353,8 @@
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
         }
-        .booth-actions {
+        .booth-actions,
+        .printing-overlay {
           display: none !important;
         }
         .certificate-stage {
@@ -363,6 +431,16 @@
       <button class="booth-btn print" id="printBtn" type="button">🖨️ CETAK SERTIFIKAT</button>
     </div>
 
+    <!-- PRINTING IN PROGRESS OVERLAY (hidden on printed A5 paper) -->
+    <div class="printing-overlay" id="printingOverlay" role="status" aria-live="assertive">
+      <div class="printing-card">
+        <img class="printing-icon" src="../Homepage/Logo%20Parindra.png" alt="Parindra" />
+        <h2 class="printing-title" id="printingTitle">MENCETAK SERTIFIKAT...</h2>
+        <p class="printing-sub" id="printingSub">Mohon tunggu sebentar, sertifikat A5 Anda sedang dikirim ke printer.</p>
+        <div class="printing-bar" aria-hidden="true"><div class="printing-bar-fill"></div></div>
+      </div>
+    </div>
+
     <script src="../../js/i18n.js"></script>
     <script src="../../js/chiptune-audio.js"></script>
     <script src="../../js/pixel-transition.js"></script>
@@ -380,6 +458,10 @@
           takePhoto: '📷 TAKE PICTURE',
           retakePhoto: '🔄 RETAKE PICTURE',
           printBtn: '🖨️ PRINT CERTIFICATE',
+          printingTitle: 'PRINTING CERTIFICATE...',
+          printingSub: 'Please wait a moment while your A5 certificate prints.',
+          printingDone: 'PRINT SENT! RETURNING TO MENU...',
+          printingFail: 'Printer error — returning to start menu...',
           camWaiting: 'Starting camera...',
           camUnavailable: 'Camera unavailable.\nYou can still print your certificate.',
         } : {
@@ -389,6 +471,10 @@
           takePhoto: '📷 AMBIL FOTO',
           retakePhoto: '🔄 ULANGI FOTO',
           printBtn: '🖨️ CETAK SERTIFIKAT',
+          printingTitle: 'MENCETAK SERTIFIKAT...',
+          printingSub: 'Mohon tunggu sebentar, sertifikat A5 Anda sedang dicetak.',
+          printingDone: 'BERHASIL DICETAK! KEMBALI KE MENU AWAL...',
+          printingFail: 'Kendala printer — kembali ke menu awal...',
           camWaiting: 'Menyiapkan kamera...',
           camUnavailable: 'Kamera tidak terdeteksi.\nAnda tetap dapat mencetak sertifikat.',
         };
@@ -412,9 +498,14 @@
         const shutterFlash = document.getElementById('shutterFlash');
         const takePhotoBtn = document.getElementById('takePhotoBtn');
         const printBtn = document.getElementById('printBtn');
+        const printingOverlay = document.getElementById('printingOverlay');
+        const printingTitle = document.getElementById('printingTitle');
+        const printingSub = document.getElementById('printingSub');
 
         takePhotoBtn.textContent = UI.takePhoto;
         printBtn.textContent = UI.printBtn;
+        printingTitle.textContent = UI.printingTitle;
+        printingSub.textContent = UI.printingSub;
         cameraPlaceholder.textContent = UI.camWaiting;
 
         let stream = null;
@@ -428,9 +519,13 @@
             takePhotoBtn.disabled = true;
             return;
           }
+          const preferredCam = localStorage.getItem('parindra_preferred_camera_id') || '';
           try {
+            const videoConstraints = preferredCam
+              ? { deviceId: { ideal: preferredCam }, width: { ideal: 960 }, height: { ideal: 720 } }
+              : { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } };
             stream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
+              video: videoConstraints,
               audio: false,
             });
             video.srcObject = stream;
@@ -486,13 +581,18 @@
             stream = null;
           }
           if (window.ParindraTransition && window.ParindraTransition.navigate) {
-            window.ParindraTransition.navigate('../Homepage/index.html');
+            window.ParindraTransition.navigate('../Homepage/index.html', {
+              title: 'PARINDRA',
+              subtitle: isEn ? 'Thank You for Visiting · Museum dr. Soetomo' : 'Terima Kasih Telah Berkunjung · Museum dr. Soetomo',
+              delayMs: 1800,
+              playStartSfx: true,
+            });
           } else {
             window.location.href = '../Homepage/index.html';
           }
         }
 
-        function handlePrint() {
+        async function handlePrint() {
           if (printTriggered) return;
           printTriggered = true;
           printBtn.disabled = true;
@@ -502,16 +602,32 @@
             captureOrRetake();
           }
 
+          // Show "Printing in Progress" screen overlay (excluded from printed A5 sheet via @media print!)
+          printingTitle.textContent = UI.printingTitle;
+          printingSub.textContent = UI.printingSub;
+          printingOverlay.classList.add('visible');
+
+          // Electron Desktop Mode: silent A5 print directly to default/selected Windows printer!
+          if (window.ParindraDesktop && window.ParindraDesktop.printSilent) {
+            const preferredPrinter = localStorage.getItem('parindra_preferred_printer') || '';
+            const res = await window.ParindraDesktop.printSilent({ deviceName: preferredPrinter });
+            printingSub.textContent = (res && res.ok) ? UI.printingDone : UI.printingFail;
+            window.setTimeout(restartToStartMenu, 1800);
+            return;
+          }
+
+          // Regular Browser fallback
           let restarted = false;
           const finishAndRestart = () => {
             if (restarted) return;
             restarted = true;
-            window.setTimeout(restartToStartMenu, 350);
+            printingSub.textContent = UI.printingDone;
+            window.setTimeout(restartToStartMenu, 900);
           };
 
           window.addEventListener('afterprint', finishAndRestart, { once: true });
           window.print();
-          window.setTimeout(finishAndRestart, 900);
+          window.setTimeout(finishAndRestart, 1400);
         }
 
         takePhotoBtn.addEventListener('click', captureOrRetake);
