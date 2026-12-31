@@ -565,13 +565,6 @@
       </div>
     </div>
 
-    <div class="controls hidden" id="dpadControls" aria-label="Kontrol arah">
-      <button class="control up" data-direction="up" aria-label="Ke atas">▲</button>
-      <button class="control left" data-direction="left" aria-label="Ke kiri">◀</button>
-      <button class="control down" data-direction="down" aria-label="Ke bawah">▼</button>
-      <button class="control right" data-direction="right" aria-label="Ke kanan">▶</button>
-    </div>
-
     <div class="remembrance-bubble left" id="remembranceBubble" aria-live="polite">
       <div class="remembrance-head">
         <span id="remembranceSpeaker">KEPANDUAN SURYA WIRAWAN</span>
@@ -765,12 +758,16 @@
           return img;
         }
 
-        const hallImg = loadImg('congress-empty.jpeg'); // 2616 x 1472
-        const pathImg = loadImg('grave-walk.jpeg');     // 1512 x 2688
+        const hallImg = loadImg('congress-empty.jpeg');       // 2616 x 1472
+        const pathImg = loadImg('grave-walk-assets.jpeg');    // 1512 x 2688 (clean courtyard without foreground trees)
+        const pathFgImg = loadImg('grave-assets.png');        // 1512 x 2688 (transparent foreground trees, bushes & lanterns!)
         const badgeImg = loadImg('surya-wirawan-badge.png');
         const scoutImg = loadImg('surya-wirawan-scout.png');            // 2048 x 2048 (2x2 hall ceremony scouts)
         const presenterImg = loadImg('surya-wirawan-scout-badge.png');  // 2816 x 1408 (2 frames: giving badge -> salute!)
-        const grievingImg = loadImg('grieving-NPC.png');                // 1728 x 2304 (4x4 = 16 unique grieving mourners!)
+        const grievingImg = loadImg('grieving-NPC.png');                // 1728 x 2304 (4x4 = 16 grieving mourners)
+        const moreGrievingImg = loadImg('more-grieving-NPC.png');       // 1728 x 2304 (4x4 = 16 more grieving mourners!)
+        // Optional 4x4 animated grieving sheets (grieving-anim-1..8.png): played automatically when present!
+        const grievingAnimImgs = Array.from({ length: 8 }, (_, i) => loadImg(`grieving-anim-${i + 1}.png`));
         const arc1PhotoFallback = buildArc1PhotoIcon();
         const arc1PhotoImg = loadImg('../arc%201/photo-item.png'); // Upgraded 1935 Congress photo icon!
         const walkImg = loadImg(ASSETS + 'character/drsoetomo_char.png');
@@ -808,25 +805,44 @@
           { name: 'Arc 5 · Lencana Surya Wirawan', img: badgeImg },
         ];
 
-        // All 16 unique grieving/flower-holding mourners from grieving-NPC.png (1728x2304, exact tight shoe-to-hat bounds!)
-        // Exact tight bounds guarantee every single mourner's shoes rest flush on their ground shadow!
+        // All 32 unique grieving/flower-holding mourners (16 from grieving-NPC.png + 16 from more-grieving-NPC.png)
+        // Exact tight bounds guarantee every mourner's shoes rest flush on their ground shadow!
+        // Each entry also maps to its optional 4x4 animated sheet (grieving-anim-1..8.png, row 0..3).
         const GRIEVING_CHARS = [
-          { x: 123,  y: 78,   w: 198, h: 489, faces: 'right' }, // 0: White suit man holding flowers
-          { x: 531,  y: 102,  w: 237, h: 468, faces: 'right' }, // 1: Navy kebaya woman crying
-          { x: 960,  y: 96,   w: 222, h: 474, faces: 'right' }, // 2: Blangkon man bowed in prayer
-          { x: 1380, y: 96,   w: 246, h: 474, faces: 'left'  }, // 3: Cream headscarf woman holding white flower
-          { x: 84,   y: 642,  w: 237, h: 489, faces: 'left'  }, // 4: Cream shirt man holding flowers
-          { x: 540,  y: 672,  w: 234, h: 465, faces: 'left'  }, // 5: Maroon kebaya woman crying
-          { x: 978,  y: 663,  w: 204, h: 471, faces: 'left'  }, // 6: White shirt & tie gentleman bowed
-          { x: 1404, y: 672,  w: 213, h: 462, faces: 'left'  }, // 7: Grey headscarf older woman holding flowers
-          { x: 129,  y: 1191, w: 222, h: 501, faces: 'right' }, // 8: Batik shirt man holding flowers
-          { x: 525,  y: 1212, w: 231, h: 477, faces: 'right' }, // 9: Green kebaya woman crying
-          { x: 984,  y: 1197, w: 195, h: 495, faces: 'left'  }, // 10: Elder gentleman with tasbih
-          { x: 1386, y: 1218, w: 222, h: 471, faces: 'left'  }, // 11: Dark-blue kebaya headscarf woman holding flower
-          { x: 138,  y: 1800, w: 189, h: 432, faces: 'right' }, // 12: Young boy in peci holding white flower
-          { x: 540,  y: 1776, w: 219, h: 456, faces: 'left'  }, // 13: Black kebaya young woman crying
-          { x: 990,  y: 1746, w: 183, h: 486, faces: 'left'  }, // 14: Elder dark-suit gentleman bowed
-          { x: 1401, y: 1785, w: 219, h: 447, faces: 'left'  }, // 15: Elder batik-headscarf woman holding flowers
+          // Sheet 0: grieving-NPC.png (anim sheets 0..3)
+          { sheet: 0, animIdx: 0, animRow: 0, x: 123,  y: 78,   w: 198, h: 489, faces: 'right', crying: false },
+          { sheet: 0, animIdx: 0, animRow: 1, x: 531,  y: 102,  w: 237, h: 468, faces: 'right', crying: true  },
+          { sheet: 0, animIdx: 0, animRow: 2, x: 960,  y: 96,   w: 222, h: 474, faces: 'right', crying: false },
+          { sheet: 0, animIdx: 0, animRow: 3, x: 1380, y: 96,   w: 246, h: 474, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 1, animRow: 0, x: 84,   y: 642,  w: 237, h: 489, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 1, animRow: 1, x: 540,  y: 672,  w: 234, h: 465, faces: 'left',  crying: true  },
+          { sheet: 0, animIdx: 1, animRow: 2, x: 978,  y: 663,  w: 204, h: 471, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 1, animRow: 3, x: 1404, y: 672,  w: 213, h: 462, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 2, animRow: 0, x: 129,  y: 1191, w: 222, h: 501, faces: 'right', crying: false },
+          { sheet: 0, animIdx: 2, animRow: 1, x: 525,  y: 1212, w: 231, h: 477, faces: 'right', crying: true  },
+          { sheet: 0, animIdx: 2, animRow: 2, x: 984,  y: 1197, w: 195, h: 495, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 2, animRow: 3, x: 1386, y: 1218, w: 222, h: 471, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 3, animRow: 0, x: 138,  y: 1800, w: 189, h: 432, faces: 'right', crying: false },
+          { sheet: 0, animIdx: 3, animRow: 1, x: 540,  y: 1776, w: 219, h: 456, faces: 'left',  crying: true  },
+          { sheet: 0, animIdx: 3, animRow: 2, x: 990,  y: 1746, w: 183, h: 486, faces: 'left',  crying: false },
+          { sheet: 0, animIdx: 3, animRow: 3, x: 1401, y: 1785, w: 219, h: 447, faces: 'left',  crying: false },
+          // Sheet 1: more-grieving-NPC.png (anim sheets 4..7)
+          { sheet: 1, animIdx: 4, animRow: 0, x: 123,  y: 78,   w: 198, h: 489, faces: 'right', crying: false },
+          { sheet: 1, animIdx: 4, animRow: 1, x: 519,  y: 102,  w: 249, h: 468, faces: 'right', crying: true  },
+          { sheet: 1, animIdx: 4, animRow: 2, x: 960,  y: 96,   w: 222, h: 474, faces: 'right', crying: false },
+          { sheet: 1, animIdx: 4, animRow: 3, x: 1380, y: 96,   w: 246, h: 474, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 5, animRow: 0, x: 84,   y: 642,  w: 237, h: 489, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 5, animRow: 1, x: 540,  y: 672,  w: 240, h: 465, faces: 'left',  crying: true  },
+          { sheet: 1, animIdx: 5, animRow: 2, x: 987,  y: 660,  w: 189, h: 474, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 5, animRow: 3, x: 1404, y: 672,  w: 213, h: 462, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 6, animRow: 0, x: 129,  y: 1191, w: 222, h: 501, faces: 'right', crying: false },
+          { sheet: 1, animIdx: 6, animRow: 1, x: 525,  y: 1212, w: 231, h: 477, faces: 'right', crying: true  },
+          { sheet: 1, animIdx: 6, animRow: 2, x: 984,  y: 1197, w: 195, h: 495, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 6, animRow: 3, x: 1386, y: 1224, w: 222, h: 465, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 7, animRow: 0, x: 138,  y: 1800, w: 189, h: 432, faces: 'right', crying: false },
+          { sheet: 1, animIdx: 7, animRow: 1, x: 540,  y: 1779, w: 213, h: 453, faces: 'left',  crying: true  },
+          { sheet: 1, animIdx: 7, animRow: 2, x: 990,  y: 1755, w: 213, h: 477, faces: 'left',  crying: false },
+          { sheet: 1, animIdx: 7, animRow: 3, x: 1401, y: 1785, w: 219, h: 447, faces: 'left',  crying: false },
         ];
 
         // Densely packed, organically randomized grieving crowd filling BOTH left & right sides of the 1512x2688 pathway!
@@ -849,26 +865,28 @@
               y: Math.round(y),
               char: GRIEVING_CHARS[charIdx % GRIEVING_CHARS.length],
               side,
+              phase: rand() * Math.PI * 2,
             });
             return true;
           };
 
           // 1. Dense front edge hugging both sides of the stone pathway so the walkway feels truly lined with mourners
           for (let y = 1565; y <= 2615; y += 84) {
-            tryPlace(530 + (rand() - 0.5) * 34, y + (rand() - 0.5) * 30, 'left', Math.floor(rand() * 16));
-            tryPlace(982 + (rand() - 0.5) * 34, y + (rand() - 0.5) * 30, 'right', Math.floor(rand() * 16));
+            tryPlace(530 + (rand() - 0.5) * 34, y + (rand() - 0.5) * 30, 'left', Math.floor(rand() * GRIEVING_CHARS.length));
+            tryPlace(982 + (rand() - 0.5) * 34, y + (rand() - 0.5) * 30, 'right', Math.floor(rand() * GRIEVING_CHARS.length));
           }
 
           // 2. Organic random scatter packing the entire left & right courtyard lawns behind the front line!
-          for (let i = 0; i < 360; i++) {
+          for (let i = 0; i < 380; i++) {
             const side = i % 2 === 0 ? 'left' : 'right';
             const y = 1580 + rand() * 1055;
-            // Slightly narrower X range near the top wooden gate (y < 1680) so nobody overlaps the gate walls
+            // Slightly narrower X range near the top wooden gate (y < 1685) and clear of bottom-left tree trunk & outer wreaths!
             const nearGate = y < 1685;
             const x = side === 'left'
-              ? (nearGate ? 340 + rand() * 190 : 215 + rand() * 320)
-              : (nearGate ? 982 + rand() * 190 : 977 + rand() * 320);
-            tryPlace(x, y, side, Math.floor(rand() * 16));
+              ? (nearGate ? 345 + rand() * 185 : 245 + rand() * 290)
+              : (nearGate ? 982 + rand() * 185 : 977 + rand() * 290);
+            if (side === 'left' && x < 345 && y > 2240) continue; // Keep clear of bottom-left frangipani tree trunk
+            tryPlace(x, y, side, Math.floor(rand() * GRIEVING_CHARS.length));
           }
           return list;
         })();
@@ -886,7 +904,7 @@
         const objectiveBar = document.getElementById('objectiveBar');
         const objectiveText = document.getElementById('objectiveText');
         const dpadControls = document.getElementById('dpadControls');
-        const dpadButtons = Array.from(dpadControls.querySelectorAll('.control'));
+        const dpadButtons = dpadControls ? Array.from(dpadControls.querySelectorAll('.control')) : [];
         const remembranceBubble = document.getElementById('remembranceBubble');
         const remembranceSpeaker = document.getElementById('remembranceSpeaker');
         const remembranceTag = document.getElementById('remembranceTag');
@@ -1135,6 +1153,28 @@
           }
         }
 
+        let startingArc5 = false;
+        function beginArc5WithIntro() {
+          if (startingArc5) return;
+          startingArc5 = true;
+          const launch = () => {
+            startingArc5 = false;
+            startArc5();
+          };
+          if (window.ParindraTransition && window.ParindraTransition.play) {
+            if (window.ParindraAudio && window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
+            window.ParindraTransition.play({
+              title: isEn ? 'Eternal Legacy of dr. Soetomo' : 'Warisan Abadi dr. Soetomo',
+              subtitle: isEn ? 'Surabaya, May – June 1938' : 'Surabaya, Mei – Juni 1938',
+              holdDuration: 1.8,
+              playSfx: false,
+              onMidpoint: launch,
+            });
+          } else {
+            launch();
+          }
+        }
+
         function startArc5() {
           phase = 'room1';
           badgeCollected = false;
@@ -1171,7 +1211,7 @@
           hud.classList.remove('hidden');
           objectiveBar.classList.remove('hidden');
           objectiveText.textContent = UI.objBadge;
-          dpadControls.classList.remove('hidden');
+          if (dpadControls) dpadControls.classList.remove('hidden');
 
           if (window.ParindraAudio) {
             if (window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
@@ -1198,7 +1238,7 @@
         function enterProcessionRoom() {
           phase = 'room2-walk';
           pressed.clear();
-          dpadControls.classList.remove('hidden');
+          if (dpadControls) dpadControls.classList.remove('hidden');
           objectiveBar.classList.remove('hidden');
           objectiveText.textContent = UI.objProcession;
           // Place Dr. Soetomo at the bottom of the stone pathway — player walks freely upward!
@@ -1234,7 +1274,7 @@
           pressed.clear();
           player.moving = false;
           player.dir = 'up';
-          dpadControls.classList.add('hidden');
+          if (dpadControls) dpadControls.classList.add('hidden');
           gravePromptBtn.classList.add('hidden');
           objectiveBar.classList.add('hidden');
           remembranceBubble.classList.remove('visible');
@@ -1688,25 +1728,64 @@
             if (item.kind === 'player') {
               drawPlayerSprite(player.x, player.y, 166, false);
             } else {
-              if (!isReady(grievingImg)) continue;
               const n = item.npc;
               const ch = n.char;
-              // Tight exact character crop so every mourner's shoes rest flush on their ground shadow!
-              const h = Math.round((ch.h / 489) * 164);
-              const w = Math.round((ch.w / ch.h) * h);
-              // Flip horizontally whenever natural facing doesn't face inward toward the pathway!
               const wantFace = n.side === 'left' ? 'right' : 'left';
               const flipX = ch.faces !== wantFace;
 
-              window.ParindraPlayer.drawGroundShadow(ctx, n.x, n.y, h, 0);
+              // Prefer real 4-frame animated sheet (grieving-anim-1..8.png) if dropped into arc 5 folder!
+              const animSheet = grievingAnimImgs[ch.animIdx];
+              if (isReady(animSheet)) {
+                const cw = animSheet.naturalWidth / 4;
+                const chCell = animSheet.naturalHeight / 4;
+                const frameCol = Math.floor(elapsed * 2.6 + n.phase) % 4;
+                const h = 166;
+                const w = Math.round((cw / chCell) * h);
+                window.ParindraPlayer.drawGroundShadow(ctx, n.x, n.y, h, 0);
+                ctx.save();
+                ctx.translate(Math.round(n.x), Math.round(n.y));
+                if (flipX) ctx.scale(-1, 1);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(animSheet, frameCol * cw, ch.animRow * chCell, cw, chCell, Math.round(-w * 0.5), -h, w, h);
+                ctx.restore();
+                continue;
+              }
+
+              const srcImg = ch.sheet === 1 ? moreGrievingImg : grievingImg;
+              if (!isReady(srcImg)) continue;
+              // Tight exact character crop so every mourner's shoes rest flush on their ground shadow!
+              const baseH = Math.round((ch.h / 489) * 164);
+              const w = Math.round((ch.w / ch.h) * baseH);
+              // Gentle solemn breathing / sobbing micro-motion anchored strictly at the shoes!
+              const breath = Math.round(Math.sin(elapsed * (ch.crying ? 3.8 : 2.1) + n.phase) * 1.5);
+              const drawH = baseH + breath;
+
+              window.ParindraPlayer.drawGroundShadow(ctx, n.x, n.y, baseH, 0);
 
               ctx.save();
               ctx.translate(Math.round(n.x), Math.round(n.y));
               if (flipX) ctx.scale(-1, 1);
               ctx.imageSmoothingEnabled = false;
-              ctx.drawImage(grievingImg, ch.x, ch.y, ch.w, ch.h, Math.round(-w * 0.5), -h, w, h);
+              ctx.drawImage(srcImg, ch.x, ch.y, ch.w, ch.h, Math.round(-w * 0.5), -drawH, w, drawH);
+
+              // Subtle animated glistening pixel tear on crying mourners
+              if (ch.crying) {
+                const tearT = (elapsed * 0.75 + n.phase) % 1;
+                if (tearT < 0.65) {
+                  const ty = -drawH * 0.68 + tearT * 18;
+                  ctx.fillStyle = `rgba(135, 206, 250, ${(0.85 * (1 - tearT / 0.65)).toFixed(2)})`;
+                  ctx.fillRect(ch.faces === 'right' ? 6 : -9, Math.round(ty), 3, 4);
+                }
+              }
               ctx.restore();
             }
+          }
+
+          // Foreground frangipani trees, bushes & stone lanterns drawn cleanly IN FRONT of the crowd!
+          if (isReady(pathFgImg)) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(pathFgImg, 0, 0, PATH_W, PATH_H);
           }
 
           // Gentle floating white & soft-yellow frangipani petals
@@ -1802,12 +1881,33 @@
           if (phase === 'prologue' && !prologTypingDone) finishPrologTyping();
         });
         startBtn.addEventListener('click', () => {
-          if (prologTypingDone) startArc5();
+          if (prologTypingDone) beginArc5WithIntro();
           else finishPrologTyping();
         });
         gravePromptBtn.addEventListener('click', startFinaleOrbit);
         ceremonyBtn.addEventListener('click', completeBadgeCeremony);
         remembranceNextBtn.addEventListener('click', closeRemembrance);
+
+        let exitingToCert = false;
+        const certBtn = document.getElementById('certBtn');
+        if (certBtn) {
+          certBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (exitingToCert) return;
+            exitingToCert = true;
+            if (window.ParindraTransition && window.ParindraTransition.navigate) {
+              window.ParindraTransition.navigate('../arc%206/ARC-6.html', {
+                title: isEn ? 'Certificate of Completion' : 'Sertifikat Penyelesaian',
+                subtitle: 'Museum dr. Soetomo · Surabaya',
+                delayMs: 2200,
+                playStartSfx: true,
+                params: { from: 'arc5' },
+              });
+            } else {
+              window.location.href = '../arc%206/ARC-6.html';
+            }
+          });
+        }
 
         dpadButtons.forEach((btn) => {
           const dir = btn.dataset.direction;
@@ -1825,7 +1925,7 @@
             if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
               event.preventDefault();
               if (!prologTypingDone) finishPrologTyping();
-              else startArc5();
+              else beginArc5WithIntro();
             }
             return;
           }
@@ -1881,6 +1981,20 @@
         window.addEventListener('resize', resize);
 
         inventory.mount({ assetPrefix: ASSETS });
+        window.__PARINDRA_DEBUG_FINISH_ARC__ = () => {
+          if (phase === 'prologue') startArc5();
+          badgeCollected = true;
+          ceremonyOpen = false;
+          ceremonyDialog.classList.remove('visible');
+          enterProcessionRoom();
+          player.x = PATH_W * 0.5;
+          player.y = 1355;
+          camY = 1040;
+          whiteVeil.style.opacity = '0';
+          nearGrave = true;
+          startFinaleOrbit();
+        };
+
         if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
         if (window.ParindraAudio) window.ParindraAudio.start('prologue');
         resize();
