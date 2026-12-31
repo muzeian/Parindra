@@ -664,13 +664,6 @@
 
     <p class="zone-message" id="zoneMessage" aria-live="polite"></p>
 
-    <div class="controls" id="dpadControls" aria-label="Kontrol arah">
-      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
-      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
-      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
-      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
-    </div>
-
     <section class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoTitle" aria-hidden="true">
       <div class="photo-dialog">
         <header class="photo-head">
@@ -1032,6 +1025,8 @@
           return c.toDataURL('image/png');
         }
         const photoIconUrl = '../arc%201/photo-item.png';
+        const scatteredPhotoImg = new Image();
+        scatteredPhotoImg.src = 'photo-item.png';
 
         const player = window.ParindraPlayer.create({
           x: 790,
@@ -1415,7 +1410,7 @@
             holdDuration: 0.24,
             onMidpoint: () => {
               hudBar.classList.add('hidden');
-              dpadControls.classList.add('hidden');
+              if (dpadControls) dpadControls.classList.add('hidden');
               nextPrologue.classList.remove('hidden');
               if (window.ParindraAudio) window.ParindraAudio.setTrack('prologue');
               startInterludeTyping();
@@ -1745,18 +1740,16 @@
 
           ctx.translate(x, y);
           ctx.rotate(photo.tilt);
-          ctx.fillStyle = '#1d1715';
-          ctx.fillRect(-26, -22, 52, 44);
-          ctx.fillStyle = '#f3e7c8';
-          ctx.fillRect(-22, -18, 44, 36);
-          ctx.fillStyle = '#5a3d28';
-          ctx.fillRect(-18, -14, 36, 24);
-          ctx.fillStyle = '#b99364';
-          ctx.fillRect(-15, -11, 30, 12);
-          ctx.fillStyle = '#3a2519';
-          ctx.fillRect(-10, -2, 6, 9);
-          ctx.fillRect(-2, -4, 6, 11);
-          ctx.fillRect(6, -1, 6, 8);
+          if (isReady(scatteredPhotoImg)) {
+            const pSize = 72;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(scatteredPhotoImg, -pSize * 0.5, -pSize * 0.5, pSize, pSize);
+          } else {
+            ctx.fillStyle = '#1d1715';
+            ctx.fillRect(-26, -22, 52, 44);
+            ctx.fillStyle = '#f3e7c8';
+            ctx.fillRect(-22, -18, 44, 36);
+          }
           ctx.restore();
 
           const sparks = [
@@ -1926,6 +1919,16 @@
         updatePhotoHud();
         resize();
         renderSpeechBubble();
+        window.__PARINDRA_DEBUG_FINISH_ARC__ = () => {
+          bubbleOpen = false;
+          speechBubble.classList.add('hidden');
+          modalOpen = false;
+          photoModal.classList.remove('open');
+          PHOTOS.forEach((p) => collectedIds.add(p.id));
+          updatePhotoHud();
+          if (!interludeOpen) enterNextChapterPrologue();
+        };
+
         window.ParindraTransition.revealOnLoad();
         window.ParindraAudio.start('arc1-inside');
         requestAnimationFrame(loop);
