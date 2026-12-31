@@ -198,6 +198,18 @@
         will-change: transform;
       }
 
+      .bumper-walker {
+        position: absolute;
+        left: 50%;
+        top: 6%;
+        height: 49%;
+        width: auto;
+        transform: translateX(-50%);
+        pointer-events: none;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 5px 0 rgba(29, 27, 24, 0.34));
+      }
+
       .continue-btn {
         display: inline-flex;
         align-items: center;
@@ -504,11 +516,12 @@
           <img
             id="bumperArt"
             class="bumper-art"
-            src="bumper-clean.webp"
+            src="bumper-clean.png"
             alt="Napak Tilas Parindra bersama Dr. Soetomo"
             width="904"
             height="624"
           />
+          <canvas id="bumperWalker" class="bumper-walker" width="112" height="150" aria-hidden="true"></canvas>
         </div>
         <button id="continueBtn" class="continue-btn" type="button">
           Tekan tombol apa saja untuk lanjut
@@ -567,9 +580,9 @@
             startPrefix: 'Tekan',
             startSuffix: 'untuk Mulai',
             chapterTitle: 'Kelahiran Parindra',
-            chapterSubtitle: 'Surakarta, Desember 1935',
+            chapterSubtitle: 'Surabaya, Desember 1935',
             prologue: [
-              'Desember 1935. Boedi Oetomo dan PBI bersatu di Solo, melahirkan Partai Indonesia Raya (Parindra) demi Indonesia merdeka. Di garis depan, Dr. Soetomo memimpin langkah perjuangan ini.',
+              'Desember 1935. Boedi Oetomo dan PBI bersatu di Surabaya, melahirkan Partai Indonesia Raya (Parindra) demi Indonesia merdeka. Di garis depan, Dr. Soetomo memimpin langkah perjuangan ini.',
               'Kini, kendalikan Dr. Soetomo menelusuri setiap linimasa, kumpulkan item bersejarahnya, dan satukan kembali kisah ini.',
             ],
             statusBumper: 'Bumper pembuka Napak Tilas Parindra. Tekan tombol apa saja untuk masuk ke prolog.',
@@ -583,9 +596,9 @@
             startPrefix: 'Press',
             startSuffix: 'to Start',
             chapterTitle: 'Birth of Parindra',
-            chapterSubtitle: 'Surakarta, December 1935',
+            chapterSubtitle: 'Surabaya, December 1935',
             prologue: [
-              'December 1935. Boedi Oetomo and PBI united in Solo, giving birth to Partai Indonesia Raya (Parindra) for an independent Indonesia. At the forefront, Dr. Soetomo led this historic struggle.',
+              'December 1935. Boedi Oetomo and PBI united in Surabaya, giving birth to Partai Indonesia Raya (Parindra) for an independent Indonesia. At the forefront, Dr. Soetomo led this historic struggle.',
               'Now, guide Dr. Soetomo across each era of history, gather its historical relics, and piece this story back together.',
             ],
             statusBumper: 'Opening bumper of Napak Tilas Parindra. Press any key to enter the prologue.',
@@ -1124,6 +1137,30 @@
           }
         }
 
+        // Crisp live animated walking Dr. Soetomo on the center of the NAPAK TILAS ribbon!
+        const bumperWalker = document.getElementById('bumperWalker');
+        const walkerCtx = bumperWalker ? bumperWalker.getContext('2d') : null;
+        const walkerSprite = new Image();
+        walkerSprite.src = '../../assets/character/drsoetomo_char.png';
+        const WALKER_FRAMES = [1, 2, 3, 2]; // Right-facing walk cycle (Row 1 of drsoetomo_char.png)
+
+        function renderBumperWalker() {
+          if (!walkerCtx || !walkerSprite.complete || !walkerSprite.naturalWidth) return;
+          const cw = walkerSprite.naturalWidth / 4;
+          const ch = walkerSprite.naturalHeight / 4;
+          const col = reducedMotion ? 0 : WALKER_FRAMES[Math.floor(totalTime * 6.4) % WALKER_FRAMES.length];
+          const stepBounce = reducedMotion ? 0 : (col === 1 || col === 3 ? -3 : 0);
+          walkerCtx.clearRect(0, 0, bumperWalker.width, bumperWalker.height);
+          walkerCtx.imageSmoothingEnabled = false;
+          // Compensate for Dr. Soetomo's Row 1 optical center (~40.2% inside cell) so he stands dead-center between NAPAK & TILAS!
+          const opticalShiftX = Math.round(bumperWalker.width * 0.10);
+          walkerCtx.drawImage(
+            walkerSprite,
+            col * cw, 1 * ch, cw, ch,
+            opticalShiftX, 6 + stepBounce, bumperWalker.width, bumperWalker.height - 6
+          );
+        }
+
         function loop(now) {
           const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
           lastFrameTime = now;
@@ -1131,6 +1168,7 @@
 
           if (scene === 'bumper') {
             renderBumperBg(dt);
+            renderBumperWalker();
           } else {
             renderPrologueBg(dt);
             renderLogoPixelGlow();
