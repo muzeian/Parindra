@@ -582,7 +582,6 @@
       <div class="checkpoint-toast" id="checkpointToast"></div>
     </div>
 
-    <button class="jump-btn hidden" id="jumpBtn" type="button" aria-label="Lompat">▲ LOMPAT</button>
     <button class="celebrate-continue-btn hidden" id="celebrateContinueBtn" type="button">
       <span id="celebratePrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="celebrateSuffix">untuk Lanjut</span>
     </button>
@@ -688,7 +687,7 @@
         document.getElementById('startSuffix').textContent = UI.startSuffix;
         document.getElementById('celebratePrefix').textContent = UI.startPrefix;
         document.getElementById('celebrateSuffix').textContent = UI.continueSuffix;
-        document.getElementById('jumpBtn').textContent = UI.jumpBtn;
+        if (document.getElementById('jumpBtn')) document.getElementById('jumpBtn').textContent = UI.jumpBtn;
         document.getElementById('voyageBarLabel').textContent = UI.barLabel;
 
         // ── WORLD CONSTANTS (1920 x 1080 native, 320 x 180 @ 6x grid) ─────
@@ -1205,6 +1204,28 @@
           });
         }
 
+        let startingVoyage = false;
+        function beginVoyageWithIntro() {
+          if (startingVoyage) return;
+          startingVoyage = true;
+          const launch = () => {
+            startingVoyage = false;
+            startVoyage();
+          };
+          if (window.ParindraTransition && window.ParindraTransition.play) {
+            playSfx('start');
+            window.ParindraTransition.play({
+              title: isEn ? 'Diplomatic Mission & Cross-Continental Study' : 'Misi Diplomatik & Studi Lintas Benua',
+              subtitle: isEn ? 'March 1936 – March 1937' : 'Maret 1936 – Maret 1937',
+              holdDuration: 1.8,
+              playSfx: false,
+              onMidpoint: launch,
+            });
+          } else {
+            launch();
+          }
+        }
+
         function startVoyage() {
           phase = 'countdown';
           countdownTimer = 3.4; // 3 (1s) -> 2 (1s) -> 1 (1s) -> GO! (0.4s)
@@ -1234,7 +1255,7 @@
 
           prologueOverlay.classList.add('hidden');
           hud.classList.remove('hidden');
-          jumpBtn.classList.remove('hidden');
+          if (jumpBtn) jumpBtn.classList.remove('hidden');
           celebrateContinueBtn.classList.add('hidden');
 
           updateHeartsHud();
@@ -1270,26 +1291,40 @@
         }
 
         function finishVoyage() {
+          if (phase === 'victory') return;
           phase = 'victory';
           for (const isl of islands) {
             if (isl.data.hasLetter) isl.scrollCollected = true;
           }
           updateScrollsHud();
-          try {
-            inventory.addItem({
-              id: 'arc3-diplomatic-letter',
-              name: UI.invName(FOREIGN_COUNT, FOREIGN_COUNT),
-              icon: '../arc%203/map-scroll.png',
+          const showVictoryOverlay = () => {
+            hud.classList.add('hidden');
+            if (jumpBtn) jumpBtn.classList.add('hidden');
+            celebrateContinueBtn.classList.add('hidden');
+            soetomoBubbleEl.classList.remove('visible');
+            prologueOverlay.classList.remove('hidden');
+            if (window.ParindraAudio) window.ParindraAudio.setTrack('prologue');
+            startPrologTyping(UI.victoryParagraphs, UI.continueSuffix);
+          };
+          if (window.ParindraTransition && window.ParindraTransition.play) {
+            window.ParindraTransition.play({ holdDuration: 0.24, onMidpoint: showVictoryOverlay });
+          } else {
+            showVictoryOverlay();
+          }
+        }
+
+        let exitingToNext = false;
+        function goToNextArc() {
+          if (exitingToNext) return;
+          exitingToNext = true;
+          if (window.ParindraTransition && window.ParindraTransition.navigate) {
+            window.ParindraTransition.navigate('../arc%204/ARC-4.html', {
+              delayMs: 550,
+              params: { from: 'arc3' },
             });
-          } catch {}
-          hud.classList.add('hidden');
-          jumpBtn.classList.add('hidden');
-          celebrateContinueBtn.classList.add('hidden');
-          soetomoBubbleEl.classList.remove('visible');
-          prologueOverlay.classList.remove('hidden');
-          playSfx('start');
-          if (window.ParindraAudio) window.ParindraAudio.setTrack('prologue');
-          startPrologTyping(UI.victoryParagraphs, UI.replaySuffix);
+          } else {
+            window.location.href = '../arc%204/ARC-4.html';
+          }
         }
 
         // ── JUMP & PARTICLES ──────────────────────────────────────────────
@@ -1611,7 +1646,7 @@
                   phase = 'celebrating';
                   celebrateTimer = 0;
                   stones = [];
-                  jumpBtn.classList.add('hidden');
+                  if (jumpBtn) jumpBtn.classList.add('hidden');
                   showSoetomoBubble(UI.calloutReturn, '1937', 999);
                   voyageStatusEl.textContent = UI.returningHome;
                   playSfx('fanfare');
@@ -2081,17 +2116,20 @@
           if (phase !== 'playing' && !prologTypingDone) finishPrologTyping();
         });
         startBtn.addEventListener('click', () => {
-          if (prologTypingDone) startVoyage();
-          else finishPrologTyping();
+          if (!prologTypingDone) finishPrologTyping();
+          else if (phase === 'victory') goToNextArc();
+          else beginVoyageWithIntro();
         });
 
-        jumpBtn.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          jumpBtn.classList.add('active');
-          triggerJump();
-        });
-        jumpBtn.addEventListener('pointerup', () => jumpBtn.classList.remove('active'));
-        jumpBtn.addEventListener('pointerleave', () => jumpBtn.classList.remove('active'));
+        if (jumpBtn) {
+          jumpBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            jumpBtn.classList.add('active');
+            triggerJump();
+          });
+          jumpBtn.addEventListener('pointerup', () => jumpBtn.classList.remove('active'));
+          jumpBtn.addEventListener('pointerleave', () => jumpBtn.classList.remove('active'));
+        }
         celebrateContinueBtn.addEventListener('click', () => {
           if (phase === 'celebrating' && celebrateTimer >= 1.6) finishVoyage();
         });
@@ -2109,7 +2147,8 @@
             if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
               event.preventDefault();
               if (!prologTypingDone) finishPrologTyping();
-              else startVoyage();
+              else if (phase === 'victory') goToNextArc();
+              else beginVoyageWithIntro();
             }
             return;
           }
@@ -2127,6 +2166,33 @@
         window.addEventListener('resize', resize);
 
         inventory.mount({ assetPrefix: ASSETS });
+        window.__PARINDRA_DEBUG_FINISH_ARC__ = () => {
+          if (phase === 'prologue' || phase === 'countdown') {
+            startVoyage();
+            countdownBannerEl.classList.remove('visible', 'go');
+          }
+          for (const isl of islands) {
+            if (isl.data.hasLetter) isl.scrollCollected = true;
+            if (!isl.data.isFinish) isl.passed = true;
+          }
+          const finishIsl = islands[islands.length - 1];
+          if (finishIsl) {
+            finishIsl.spawned = true;
+            finishIsl.passed = false;
+            finishIsl.bannerShown = true;
+            finishIsl.x = WORLD_W - finishIsl.w;
+          }
+          voyageTime = TOTAL_DURATION;
+          stones = [];
+          updateScrollsHud();
+          phase = 'celebrating';
+          celebrateTimer = 0;
+          if (jumpBtn) jumpBtn.classList.add('hidden');
+          showSoetomoBubble(UI.calloutReturn, '1937', 999);
+          voyageStatusEl.textContent = UI.returningHome;
+          playSfx('fanfare');
+        };
+
         if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
         if (window.ParindraAudio) window.ParindraAudio.start('prologue');
         resize();
