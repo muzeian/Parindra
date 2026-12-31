@@ -502,13 +502,6 @@
       </aside>
     </div>
 
-    <div class="controls hidden" id="dpadControls" aria-label="Kontrol arah">
-      <button class="control up" data-direction="up" aria-label="Ke atas">▲</button>
-      <button class="control left" data-direction="left" aria-label="Ke kiri">◀</button>
-      <button class="control down" data-direction="down" aria-label="Ke bawah">▼</button>
-      <button class="control right" data-direction="right" aria-label="Ke kanan">▶</button>
-    </div>
-
     <button class="zoom-btn hidden" id="zoomBtn" type="button">🔍 ZOOM OUT [SPASI]</button>
     <button class="celebrate-continue-btn hidden" id="celebrateContinueBtn" type="button">
       <span id="celebratePrefix">Tekan</span> <kbd class="keycap">E</kbd> <span id="celebrateSuffix">untuk Lanjut</span>
@@ -848,7 +841,7 @@
         const checklistItemsEl = document.getElementById('checklistItems');
         const checklistCountEl = document.getElementById('checklistCount');
         const dpadControls = document.getElementById('dpadControls');
-        const dpadButtons = Array.from(dpadControls.querySelectorAll('.control'));
+        const dpadButtons = dpadControls ? Array.from(dpadControls.querySelectorAll('.control')) : [];
         const zoomBtn = document.getElementById('zoomBtn');
         const celebrateContinueBtn = document.getElementById('celebrateContinueBtn');
 
@@ -1117,6 +1110,28 @@
           });
         }
 
+        let startingGame = false;
+        function beginGameWithIntro() {
+          if (startingGame) return;
+          startingGame = true;
+          const launch = () => {
+            startingGame = false;
+            startGame();
+          };
+          if (window.ParindraTransition && window.ParindraTransition.play) {
+            if (window.ParindraAudio && window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
+            window.ParindraTransition.play({
+              title: isEn ? 'First Parindra Congress & Consolidation Tour' : 'Kongres I Parindra & Safari Konsolidasi',
+              subtitle: isEn ? 'May 1937 – Early 1938' : 'Mei 1937 – Awal 1938',
+              holdDuration: 1.8,
+              playSfx: false,
+              onMidpoint: launch,
+            });
+          } else {
+            launch();
+          }
+        }
+
         function startGame() {
           phase = 'playing';
           collected = new Set();
@@ -1148,7 +1163,7 @@
 
           prologueOverlay.classList.add('hidden');
           hud.classList.remove('hidden');
-          dpadControls.classList.remove('hidden');
+          if (dpadControls) dpadControls.classList.remove('hidden');
           zoomBtn.classList.remove('hidden');
           celebrateContinueBtn.classList.add('hidden');
 
@@ -1159,18 +1174,37 @@
         }
 
         function triggerVictory() {
+          if (phase === 'victory') return;
           phase = 'victory';
           pressed.clear();
-          hud.classList.add('hidden');
-          dpadControls.classList.add('hidden');
-          zoomBtn.classList.add('hidden');
-          celebrateContinueBtn.classList.add('hidden');
-          prologueOverlay.classList.remove('hidden');
-          if (window.ParindraAudio) {
-            if (window.ParindraAudio.playStartSfx) window.ParindraAudio.playStartSfx();
-            window.ParindraAudio.setTrack('prologue');
+          const showVictoryOverlay = () => {
+            hud.classList.add('hidden');
+            if (dpadControls) dpadControls.classList.add('hidden');
+            zoomBtn.classList.add('hidden');
+            celebrateContinueBtn.classList.add('hidden');
+            prologueOverlay.classList.remove('hidden');
+            if (window.ParindraAudio) window.ParindraAudio.setTrack('prologue');
+            startPrologTyping(UI.victoryParagraphs, UI.continueSuffix);
+          };
+          if (window.ParindraTransition && window.ParindraTransition.play) {
+            window.ParindraTransition.play({ holdDuration: 0.24, onMidpoint: showVictoryOverlay });
+          } else {
+            showVictoryOverlay();
           }
-          startPrologTyping(UI.victoryParagraphs, UI.replaySuffix);
+        }
+
+        let exitingToNext = false;
+        function goToNextArc() {
+          if (exitingToNext) return;
+          exitingToNext = true;
+          if (window.ParindraTransition && window.ParindraTransition.navigate) {
+            window.ParindraTransition.navigate('../arc%205/ARC-5.html', {
+              delayMs: 550,
+              params: { from: 'arc4' },
+            });
+          } else {
+            window.location.href = '../arc%205/ARC-5.html';
+          }
         }
 
         // ── UPDATE LOOP ───────────────────────────────────────────────────
@@ -1266,7 +1300,7 @@
                 player.moving = false;
                 player.dir = 'down';
                 zoomedIn = true;
-                dpadControls.classList.add('hidden');
+                if (dpadControls) dpadControls.classList.add('hidden');
                 zoomBtn.classList.add('hidden');
                 if (window.ParindraAudio && window.ParindraAudio.playVictoryFanfare) {
                   window.ParindraAudio.playVictoryFanfare();
@@ -1762,8 +1796,9 @@
           if (phase !== 'playing' && !prologTypingDone) finishPrologTyping();
         });
         startBtn.addEventListener('click', () => {
-          if (prologTypingDone) startGame();
-          else finishPrologTyping();
+          if (!prologTypingDone) finishPrologTyping();
+          else if (phase === 'victory') goToNextArc();
+          else beginGameWithIntro();
         });
         zoomBtn.addEventListener('click', toggleZoom);
         celebrateContinueBtn.addEventListener('click', () => {
@@ -1793,7 +1828,8 @@
             if (k === 'e' || event.code === 'Space' || event.key === 'Enter') {
               event.preventDefault();
               if (!prologTypingDone) finishPrologTyping();
-              else startGame();
+              else if (phase === 'victory') goToNextArc();
+              else beginGameWithIntro();
             }
             return;
           }
@@ -1827,6 +1863,25 @@
         window.addEventListener('resize', resize);
 
         inventory.mount({ assetPrefix: ASSETS });
+        window.__PARINDRA_DEBUG_FINISH_ARC__ = () => {
+          if (phase === 'prologue') startGame();
+          CITIES.forEach((c) => { collected.add(c.id); npcReveal[c.id] = 1; });
+          updateHud();
+          giveAnim = null;
+          pressed.clear();
+          player.moving = false;
+          player.onOcean = false;
+          player.dir = 'down';
+          zoomedIn = true;
+          if (dpadControls) dpadControls.classList.add('hidden');
+          zoomBtn.classList.add('hidden');
+          phase = 'celebrating';
+          celebrateTimer = 0;
+          if (window.ParindraAudio && window.ParindraAudio.playVictoryFanfare) {
+            window.ParindraAudio.playVictoryFanfare();
+          }
+        };
+
         if (window.ParindraTransition) window.ParindraTransition.revealOnLoad();
         if (window.ParindraAudio) window.ParindraAudio.start('prologue');
         resize();
