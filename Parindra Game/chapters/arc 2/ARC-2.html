@@ -344,13 +344,6 @@
       <div class="dialogue-next" id="dialogueNext">Tekan E untuk lanjut ▸</div>
     </div>
 
-    <div class="controls" aria-label="Kontrol arah">
-      <button class="control up" data-direction="up" aria-label="Berjalan ke atas">▲</button>
-      <button class="control left" data-direction="left" aria-label="Berjalan ke kiri">◀</button>
-      <button class="control down" data-direction="down" aria-label="Berjalan ke bawah">▼</button>
-      <button class="control right" data-direction="right" aria-label="Berjalan ke kanan">▶</button>
-    </div>
-
     <p class="sr-only" id="status" aria-live="polite">Gunakan tombol arah atau WASD untuk berjalan ke kiri dan kanan menjelajahi Rapat Akbar GNI, lalu tekan E untuk mengobrol dengan warga bertanda.</p>
 
     <script src="../../js/i18n.js"></script>
@@ -928,11 +921,9 @@
               completedAll = true;
               player.clear();
               window.setTimeout(() => {
-                window.ParindraTransition.play({
-                  title: UI.endTitle,
-                  subtitle: UI.endSubtitle,
-                  holdDuration: 2.4,
-                  stayClosed: true,
+                window.ParindraTransition.navigate('../arc%203/ARC-3.html', {
+                  delayMs: 550,
+                  params: { from: 'arc2' },
                 });
               }, 1300);
             }
@@ -1457,6 +1448,22 @@
         inventory.mount({ assetPrefix: ASSETS });
         player.bindControls(buttons, { isLocked: () => Boolean(activeDialog) || completedAll });
         updateCorongHud();
+        window.__PARINDRA_DEBUG_FINISH_ARC__ = () => {
+          if (completedAll) return;
+          activeDialog = null;
+          dialogueBox.classList.remove('open');
+          QUEST_NPCS.forEach((n) => { n.completed = true; });
+          collectedCount = QUEST_NPCS.length;
+          activeQuestIdx = QUEST_NPCS.length;
+          completedAll = true;
+          updateCorongHud();
+          player.clear();
+          window.ParindraTransition.navigate('../arc%203/ARC-3.html', {
+            delayMs: 550,
+            params: { from: 'arc2' },
+          });
+        };
+
         window.ParindraTransition.revealOnLoad();
         window.ParindraAudio.start('arc2');
         resize();
